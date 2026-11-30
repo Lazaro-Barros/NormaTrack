@@ -42,6 +42,7 @@ class LocalMeasurementRepository implements MeasurementRepository {
   $MeasurementsTable get _measurements => _db.measurements;
   $CompaniesTable get _companies => _db.companies;
   $CompanyModulesTable get _modules => _db.companyModules;
+  $TreatmentStationsTable get _stations => _db.treatmentStations;
 
   // Leitura -----------------------------------------------------------------
 
@@ -184,18 +185,18 @@ class LocalMeasurementRepository implements MeasurementRepository {
   Future<MeasurementParameter> createParameter(
     String companyId,
     MeasurementContext context,
-    MeasurementParameterInput input,
-  ) => _db.transaction(() async {
+    MeasurementParameterInput input, {
+    String? stationId,
+  }) => _db.transaction(() async {
     final company =
         await (_db.select(_companies)
               ..where((c) => c.id.equals(companyId) & c.deletedAt.isNull()))
             .getSingleOrNull();
     if (company == null) throw CompanyNotFoundException(companyId);
     await _checkModuleEnabled(companyId, context);
-    final data = await _validated(companyId, context, input);
-    final siblings = await (_db.select(
-      _parameters,
-    )..where((p) => _ofGroup(p, companyId, context))).get();
+    final station = await _stationFor(companyId, context, stationId);
+    final data = await _validated(companyId, context, input, station: station);
+    final siblings = await _siblings(companyId, context, stationId);
     final position = siblings.isEmpty
         ? 0
         : siblings.map((p) => p.position).max + 1;
@@ -218,6 +219,7 @@ class LocalMeasurementRepository implements MeasurementRepository {
             limitMin: Value(data.limitMin),
             limitMax: Value(data.limitMax),
             wasteClass: Value(data.wasteClass?.code),
+            stationId: Value(stationId),
           ),
         );
     return (await findParameter(id))!;
@@ -229,11 +231,15 @@ class LocalMeasurementRepository implements MeasurementRepository {
     MeasurementParameterInput input,
   ) => _db.transaction(() async {
     final current = parameterFromRow(await _requireLive(id));
+    final stationId = current.stationId;
     final data = await _validated(
       current.companyId,
       current.context,
       input,
       exceptId: id,
+      station: stationId == null
+          ? null
+          : await _stationFor(current.companyId, current.context, stationId),
     );
     if (data == current.toInput()) return current;
     if (data.frequency != current.frequency && await _hasMeasurements(id)) {
@@ -441,19 +447,69 @@ class LocalMeasurementRepository implements MeasurementRepository {
           .getSingleOrNull() !=
       null;
 
+  /// A estação viva do parâmetro; `null` nos contextos sem estação.
+  Future<TreatmentStationRow?> _stationFor(
+    String companyId,
+    MeasurementContext context,
+    String? stationId,
+  ) async {
+    if (!context.usesStation) {
+      if (stationId == null) return null;
+      throw ArgumentError.value(stationId, 'stationId', 'contexto sem estação');
+    }
+    if (stationId == null) {
+      throw ArgumentError.notNull('stationId');
+    }
+    final row =
+        await (_db.select(_stations)
+              ..where((s) => s.id.equals(stationId) & s.deletedAt.isNull()))
+            .getSingleOrNull();
+    if (row == null) throw StationNotFoundException(stationId);
+    if (row.companyId != companyId || row.context != context.code) {
+      throw ArgumentError.value(
+        stationId,
+        'stationId',
+        'estação de outra empresa ou tipo',
+      );
+    }
+    return row;
+  }
+
+  /// Parâmetros não excluídos do mesmo grupo: empresa e contexto, e a estação
+  /// quando houver.
+  Future<List<MeasurementParameterRow>> _siblings(
+    String companyId,
+    MeasurementContext context,
+    String? stationId,
+  ) =>
+      (_db.select(_parameters)..where((p) {
+            var where = _ofGroup(p, companyId, context);
+            if (stationId != null) where &= p.stationId.equals(stationId);
+            return where;
+          }))
+          .get();
+
   Future<MeasurementParameterInput> _validated(
     String companyId,
     MeasurementContext context,
     MeasurementParameterInput input, {
     String? exceptId,
+    TreatmentStationRow? station,
   }) async {
     final data = normalizeParameterInput(input);
     final errors = validateParameter(data, context);
+    const badFrequency = ParameterFieldError(
+      ParameterField.frequency,
+      ParameterFieldErrorType.invalid,
+    );
+    if (station != null &&
+        data.frequency.code != station.frequency &&
+        !errors.contains(badFrequency)) {
+      errors.add(badFrequency);
+    }
     if (data.name.isNotEmpty) {
       final key = normalizeForSearch(data.name);
-      final siblings = await (_db.select(
-        _parameters,
-      )..where((p) => _ofGroup(p, companyId, context))).get();
+      final siblings = await _siblings(companyId, context, station?.id);
       if (siblings.any(
         (p) => p.id != exceptId && normalizeForSearch(p.name) == key,
       )) {

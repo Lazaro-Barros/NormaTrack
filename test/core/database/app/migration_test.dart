@@ -11,6 +11,7 @@ import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
+import 'generated/schema_v5.dart' as v5;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -333,6 +334,86 @@ void main() {
             note: 'Fábrica parada',
           ),
         ]);
+      },
+    );
+  });
+
+  // A v5 cria as estações e acrescenta `station_id` nulo (task 017); o que a
+  // v4 tinha continua igual.
+  test('migration from v4 to v5 does not corrupt data', () async {
+    const at = '2026-11-30T12:00:00.000Z';
+    const company = v4.CompaniesData(
+      id: 'c1',
+      createdAt: at,
+      updatedAt: at,
+      legalName: 'Alfa',
+    );
+    const type = v4.MeasurementParametersData(
+      id: 'p1',
+      createdAt: at,
+      updatedAt: at,
+      companyId: 'c1',
+      context: 'waste',
+      name: 'Óleo usado',
+      unit: 'kg',
+      frequency: 'weekly',
+      position: 0,
+      startDate: '2026-11-18',
+      wasteClass: 'class_i',
+    );
+    const record = v4.MeasurementsData(
+      id: 'm1',
+      createdAt: at,
+      updatedAt: at,
+      parameterId: 'p1',
+      periodStart: '2026-11-23',
+      value: 310,
+      storedValue: 0,
+    );
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 4,
+      newVersion: 5,
+      createOld: v4.DatabaseAtV4.new,
+      createNew: v5.DatabaseAtV5.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(oldDb.companies, company);
+        batch.insert(oldDb.measurementParameters, type);
+        batch.insert(oldDb.measurements, record);
+      },
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.measurementParameters).get(), [
+          const v5.MeasurementParametersData(
+            id: 'p1',
+            createdAt: at,
+            updatedAt: at,
+            companyId: 'c1',
+            context: 'waste',
+            name: 'Óleo usado',
+            unit: 'kg',
+            frequency: 'weekly',
+            position: 0,
+            startDate: '2026-11-18',
+            wasteClass: 'class_i',
+          ),
+        ]);
+        expect(await newDb.select(newDb.measurements).get(), [
+          const v5.MeasurementsData(
+            id: 'm1',
+            createdAt: at,
+            updatedAt: at,
+            parameterId: 'p1',
+            periodStart: '2026-11-23',
+            value: 310,
+            storedValue: 0,
+          ),
+        ]);
+        expect(await newDb.select(newDb.treatmentStations).get(), isEmpty);
+        expect(
+          await newDb.select(newDb.treatmentStationSchedules).get(),
+          isEmpty,
+        );
       },
     );
   });

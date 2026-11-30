@@ -10,6 +10,7 @@ import 'package:normatrack/features/measurements/domain/measurement_period.dart'
 import 'package:normatrack/features/measurements/domain/measurement_repository.dart';
 import 'package:normatrack/features/measurements/domain/measurement_validation.dart';
 import 'package:normatrack/features/measurements/domain/pending_launch.dart';
+import 'package:normatrack/features/measurements/domain/treatment_station.dart';
 import 'package:normatrack/features/measurements/domain/waste_class.dart';
 
 import 'fake_company_repository.dart';
@@ -44,26 +45,73 @@ class FakeMeasurementRepository implements MeasurementRepository {
     MeasurementContext context = MeasurementContext.noise,
     MeasurementFrequency frequency = MeasurementFrequency.weekly,
     WasteClass? wasteClass,
+    String? stationId,
+    String? unit,
+    double? limitMin,
   }) {
     final id = 'p${_nextId++}';
-    final position = _group(companyId, context).length;
+    final position = _siblings(companyId, context, stationId).length;
     _parameters[id] = MeasurementParameter(
       id: id,
       companyId: companyId,
       context: context,
       name: name,
-      unit: context.defaultUnit,
+      unit: unit ?? context.defaultUnit,
       frequency: frequency,
       position: position,
       startDate: startDate ?? DateTime(2026, 9, 1),
+      limitMin: limitMin,
       limitMax: limitMax,
       wasteClass: wasteClass,
+      stationId: stationId,
       archivedAt: archived ? _now : null,
       createdAt: _now,
       updatedAt: _now,
     );
     _notify();
     return _parameters[id]!;
+  }
+
+  /// Estações do `FakeTreatmentStationRepository`, que se registra aqui.
+  TreatmentStation? Function(String id)? stationById;
+
+  /// Parâmetros da estação (usado pelo repositório falso de estações).
+  Iterable<MeasurementParameter> parametersOfStation(String stationId) =>
+      _parameters.values.where((p) => p.stationId == stationId);
+
+  /// Se algum parâmetro da estação tem medição.
+  bool stationHasMeasurements(String stationId) {
+    final ids = {for (final p in parametersOfStation(stationId)) p.id};
+    return _measurements.values.any((m) => ids.contains(m.parameterId));
+  }
+
+  void changeStationFrequency(
+    String stationId,
+    MeasurementFrequency frequency,
+  ) {
+    for (final p in parametersOfStation(stationId).toList()) {
+      final input = p.toInput();
+      _parameters[p.id] = _copy(
+        p,
+        input: MeasurementParameterInput(
+          name: input.name,
+          unit: input.unit,
+          frequency: frequency,
+          startDate: input.startDate,
+          limitMin: input.limitMin,
+          limitMax: input.limitMax,
+        ),
+      );
+    }
+    _notify();
+  }
+
+  void deleteStationParameters(String stationId) {
+    for (final p in parametersOfStation(stationId).toList()) {
+      _parameters.remove(p.id);
+      _measurements.removeWhere((_, m) => m.parameterId == p.id);
+    }
+    _notify();
   }
 
   /// Grava uma medição sem validar (dados de partida dos testes).
@@ -108,8 +156,9 @@ class FakeMeasurementRepository implements MeasurementRepository {
   Future<MeasurementParameter> createParameter(
     String companyId,
     MeasurementContext context,
-    MeasurementParameterInput input,
-  ) async {
+    MeasurementParameterInput input, {
+    String? stationId,
+  }) async {
     final companies = this.companies;
     if (companies != null) {
       final company = await companies.findById(companyId);
@@ -118,7 +167,10 @@ class FakeMeasurementRepository implements MeasurementRepository {
         throw MeasurementModuleNotEnabledException(companyId, context.module);
       }
     }
-    final data = _validated(companyId, context, input);
+    if (context.usesStation != (stationId != null)) {
+      throw ArgumentError.value(stationId, 'stationId');
+    }
+    final data = _validated(companyId, context, input, stationId: stationId);
     final id = 'p${_nextId++}';
     _parameters[id] = MeasurementParameter(
       id: id,
@@ -127,11 +179,12 @@ class FakeMeasurementRepository implements MeasurementRepository {
       name: data.name,
       unit: data.unit,
       frequency: data.frequency,
-      position: _group(companyId, context).length,
+      position: _siblings(companyId, context, stationId).length,
       startDate: data.startDate,
       limitMin: data.limitMin,
       limitMax: data.limitMax,
       wasteClass: data.wasteClass,
+      stationId: stationId,
       createdAt: _now,
       updatedAt: _now,
     );
@@ -150,6 +203,7 @@ class FakeMeasurementRepository implements MeasurementRepository {
       current.context,
       input,
       exceptId: id,
+      stationId: current.stationId,
     );
     if (data.frequency != current.frequency &&
         _measurements.values.any((m) => m.parameterId == id)) {
@@ -292,19 +346,42 @@ class FakeMeasurementRepository implements MeasurementRepository {
   MeasurementParameter _require(String id) =>
       _parameters[id] ?? (throw MeasurementParameterNotFoundException(id));
 
+  Iterable<MeasurementParameter> _siblings(
+    String companyId,
+    MeasurementContext context,
+    String? stationId,
+  ) => _group(companyId, context).where((p) => p.stationId == stationId);
+
   MeasurementParameterInput _validated(
     String companyId,
     MeasurementContext context,
     MeasurementParameterInput input, {
     String? exceptId,
+    String? stationId,
   }) {
     final data = normalizeParameterInput(input);
     final errors = validateParameter(data, context);
+    if (stationId != null) {
+      final station = stationById?.call(stationId);
+      if (stationById != null && station == null) {
+        throw StationNotFoundException(stationId);
+      }
+      const badFrequency = ParameterFieldError(
+        ParameterField.frequency,
+        ParameterFieldErrorType.invalid,
+      );
+      if (station != null &&
+          data.frequency != station.frequency &&
+          !errors.contains(badFrequency)) {
+        errors.add(badFrequency);
+      }
+    }
     final key = normalizeForSearch(data.name);
     if (data.name.isNotEmpty &&
-        _group(
+        _siblings(
           companyId,
           context,
+          stationId,
         ).any((p) => p.id != exceptId && normalizeForSearch(p.name) == key)) {
       errors.add(
         const ParameterFieldError(
@@ -339,6 +416,7 @@ class FakeMeasurementRepository implements MeasurementRepository {
       limitMin: i.limitMin,
       limitMax: i.limitMax,
       wasteClass: i.wasteClass,
+      stationId: p.stationId,
       archivedAt: unarchive ? null : (archivedAt ?? p.archivedAt),
       createdAt: p.createdAt,
       updatedAt: _now,

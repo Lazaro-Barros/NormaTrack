@@ -219,6 +219,7 @@ class LocalCompanyRepository implements CompanyRepository {
     );
     await _deleteDeadlines(id, now);
     await _deleteMeasurements(id, now);
+    await _deleteStations(id, now);
   });
 
   /// Prazos da empresa e os lembretes deles (task 006).
@@ -256,6 +257,31 @@ class LocalCompanyRepository implements CompanyRepository {
           ..where((p) => p.companyId.equals(companyId) & p.deletedAt.isNull()))
         .write(
           MeasurementParametersCompanion(
+            deletedAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+  }
+
+  /// Estações de ETE/ETA da empresa e os dias delas (task 017).
+  Future<void> _deleteStations(String companyId, DateTime now) async {
+    final stations = _db.treatmentStations;
+    final schedules = _db.treatmentStationSchedules;
+    final ids = _db.selectOnly(stations)
+      ..addColumns([stations.id])
+      ..where(stations.companyId.equals(companyId));
+    await (_db.update(
+      schedules,
+    )..where((s) => s.stationId.isInQuery(ids) & s.deletedAt.isNull())).write(
+      TreatmentStationSchedulesCompanion(
+        deletedAt: Value(now),
+        updatedAt: Value(now),
+      ),
+    );
+    await (_db.update(stations)
+          ..where((s) => s.companyId.equals(companyId) & s.deletedAt.isNull()))
+        .write(
+          TreatmentStationsCompanion(
             deletedAt: Value(now),
             updatedAt: Value(now),
           ),

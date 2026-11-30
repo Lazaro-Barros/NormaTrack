@@ -76,6 +76,7 @@ class MeasurementParameter {
     this.limitMin,
     this.limitMax,
     this.wasteClass,
+    this.stationId,
     this.archivedAt,
     required this.createdAt,
     required this.updatedAt,
@@ -98,6 +99,10 @@ class MeasurementParameter {
 
   /// Classe do tipo de resíduo; `null` fora de resíduos.
   final WasteClass? wasteClass;
+
+  /// Estação do parâmetro de ETE ou ETA; `null` nos outros contextos. Não
+  /// muda depois de criado.
+  final String? stationId;
 
   /// UTC. `null` = ativo.
   final DateTime? archivedAt;
@@ -140,6 +145,7 @@ class MeasurementParameter {
       other.companyId == companyId &&
       other.context == context &&
       other.position == position &&
+      other.stationId == stationId &&
       other.archivedAt == archivedAt &&
       other.createdAt == createdAt &&
       other.updatedAt == updatedAt &&
@@ -151,6 +157,7 @@ class MeasurementParameter {
     companyId,
     context,
     position,
+    stationId,
     archivedAt,
     createdAt,
     updatedAt,

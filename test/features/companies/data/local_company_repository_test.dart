@@ -12,11 +12,14 @@ import 'package:normatrack/features/deadlines/data/local_deadline_repository.dar
 import 'package:normatrack/features/deadlines/domain/deadline.dart';
 import 'package:normatrack/features/deadlines/domain/deadline_category.dart';
 import 'package:normatrack/features/measurements/data/local_measurement_repository.dart';
+import 'package:normatrack/features/measurements/data/local_treatment_station_repository.dart';
 import 'package:normatrack/features/measurements/domain/measurement.dart';
 import 'package:normatrack/features/measurements/domain/measurement_context.dart';
 import 'package:normatrack/features/measurements/domain/measurement_frequency.dart';
 import 'package:normatrack/features/measurements/domain/measurement_parameter.dart';
 import 'package:normatrack/features/measurements/domain/measurement_period.dart';
+import 'package:normatrack/features/measurements/domain/treatment_station.dart';
+import 'package:normatrack/features/measurements/domain/weekdays.dart';
 
 void main() {
   late AppDatabase db;
@@ -605,6 +608,52 @@ void main() {
         m.parameterId == parameters[a]!.id ? now : isNull,
         reason: m.parameterId,
       );
+    }
+  });
+
+  test('delete exclui as estações e os dias só da empresa', () async {
+    final stations = LocalTreatmentStationRepository(
+      db,
+      clock: () => now,
+      newId: () => 'id-${++nextId}',
+    );
+    Future<String> withStation(String name) async {
+      final c = await repo.create(
+        CompanyInput(
+          legalName: name,
+          enabledModules: {ModuleType.environmental},
+        ),
+      );
+      await stations.createStation(
+        c.id,
+        MeasurementContext.water,
+        const TreatmentStationInput(
+          name: 'ETA',
+          frequency: MeasurementFrequency.daily,
+          weekdays: Weekdays.all,
+        ),
+        today: DateTime(2026, 1, 1),
+      );
+      return c.id;
+    }
+
+    final a = await withStation('A');
+    await withStation('B');
+    tick();
+    await repo.delete(a);
+
+    final rows = await db.select(db.treatmentStations).get();
+    final deleted = {for (final r in rows) r.id: r.companyId == a};
+    for (final r in rows) {
+      expect(r.deletedAt, r.companyId == a ? now : isNull);
+    }
+    final schedules = await db.select(db.treatmentStationSchedules).get();
+    expect(schedules, hasLength(2));
+    for (final s in schedules) {
+      expect(s.deletedAt, deleted[s.stationId]! ? now : isNull);
+    }
+    for (final p in await db.select(db.measurementParameters).get()) {
+      expect(p.deletedAt, p.companyId == a ? now : isNull);
     }
   });
 }

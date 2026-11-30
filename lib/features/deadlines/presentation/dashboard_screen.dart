@@ -110,8 +110,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     List<PendingLaunch> pending,
     Map<String, String> names,
   ) {
+    // TODO(RF-AMB-07): pendências de ETE e ETA entram na task 020, com a
+    // tela de lançamento e os dias de medição de cada ETA.
+    final launchable = pending.where((p) => !p.context.usesStation);
     final groups = [
-      for (final g in groupPendingLaunches(pending))
+      for (final g in groupPendingLaunches(launchable))
         if (names.containsKey(g.companyId)) g,
     ];
     // `sort` não é estável: desempata pelo contexto depois do nome.

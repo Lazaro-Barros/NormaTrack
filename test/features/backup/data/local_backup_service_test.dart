@@ -15,12 +15,15 @@ import 'package:normatrack/features/deadlines/data/local_deadline_repository.dar
 import 'package:normatrack/features/deadlines/domain/deadline.dart';
 import 'package:normatrack/features/deadlines/domain/deadline_category.dart';
 import 'package:normatrack/features/measurements/data/local_measurement_repository.dart';
+import 'package:normatrack/features/measurements/data/local_treatment_station_repository.dart';
 import 'package:normatrack/features/measurements/domain/measurement.dart';
 import 'package:normatrack/features/measurements/domain/measurement_context.dart';
 import 'package:normatrack/features/measurements/domain/measurement_frequency.dart';
 import 'package:normatrack/features/measurements/domain/measurement_parameter.dart';
 import 'package:normatrack/features/measurements/domain/measurement_period.dart';
+import 'package:normatrack/features/measurements/domain/treatment_station.dart';
 import 'package:normatrack/features/measurements/domain/waste_class.dart';
+import 'package:normatrack/features/measurements/domain/weekdays.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../../../core/database/app/generated/schema.dart';
@@ -233,6 +236,19 @@ void main() {
       );
     });
 
+    test('v5 sem as tabelas de estações', () async {
+      final schema = await SchemaVerifier(GeneratedHelper()).schemaAt(4);
+      final path = await service.stagingPath();
+      schema.rawDatabase
+        ..execute('PRAGMA user_version = 5')
+        ..execute('VACUUM INTO ?', [path])
+        ..close();
+      expect(
+        await failureOf(() => service.inspect(path)),
+        BackupFailure.notABackup,
+      );
+    });
+
     test('versão mais nova que a do app', () async {
       final path = await otherBackup('Futuro');
       sqlite3.open(path)
@@ -421,7 +437,7 @@ void main() {
       expect(restored.single.periodStart, DateTime(2026, 11, 23));
     });
 
-    test('backup v3 com medição de ruído é migrado para v4', () async {
+    test('backup v3 com medição de ruído é migrado', () async {
       await company('Alfa');
       const at = '2026-11-20T10:00:00.000Z';
       final schema = await SchemaVerifier(GeneratedHelper()).schemaAt(3);
@@ -472,7 +488,102 @@ void main() {
       expect((measured.value, measured.stored), (61.8, null));
     });
 
-    test('backup v4 com resíduo faz ida e volta', () async {
+    test('backup v4 com resíduo é migrado para a versão atual', () async {
+      const at = '2026-11-30T10:00:00.000Z';
+      final schema = await SchemaVerifier(GeneratedHelper()).schemaAt(4);
+      schema.rawDatabase
+        ..execute(
+          "INSERT INTO companies (id, created_at, updated_at, legal_name) "
+          "VALUES ('v4', '$at', '$at', 'Delta')",
+        )
+        ..execute(
+          "INSERT INTO company_modules (id, created_at, updated_at, "
+          "company_id, module_type, enabled) "
+          "VALUES ('m4', '$at', '$at', 'v4', 'environmental', 1)",
+        )
+        ..execute(
+          "INSERT INTO measurement_parameters (id, created_at, updated_at, "
+          "company_id, context, name, unit, frequency, position, start_date, "
+          "waste_class) VALUES ('p4', '$at', '$at', 'v4', 'waste', 'Óleo', "
+          "'kg', 'weekly', 0, '2026-11-16', 'class_i')",
+        )
+        ..execute(
+          "INSERT INTO measurements (id, created_at, updated_at, "
+          "parameter_id, period_start, value, stored_value) "
+          "VALUES ('x4', '$at', '$at', 'p4', '2026-11-16', 310, 0)",
+        )
+        ..execute('PRAGMA user_version = 4');
+      final staging = await service.stagingPath();
+      schema.rawDatabase.execute('VACUUM INTO ?', [staging]);
+      schema.rawDatabase.close();
+
+      final summary = await service.inspect(staging);
+      expect(summary.schemaVersion, 4);
+      expect(summary.lastChangeAt, DateTime.utc(2026, 11, 30, 10));
+      await service.restore(staging);
+
+      expect(await names(), ['Delta']);
+      await current.validateDatabaseSchema();
+      final repo = LocalMeasurementRepository(
+        current,
+        clock: () => now,
+        newId: () => 'id-${++nextId}',
+      );
+      final type =
+          (await repo.watchParameters('v4', MeasurementContext.waste).first)
+              .single;
+      expect((type.wasteClass, type.stationId), (WasteClass.classI, null));
+      final m =
+          (await repo.watchMeasurements('v4', MeasurementContext.waste).first)
+              .single;
+      expect((m.value, m.stored), (310.0, 0.0));
+    });
+
+    test('backup com estação faz ida e volta', () async {
+      final alfa = await company('Alfa');
+      LocalTreatmentStationRepository stations() =>
+          LocalTreatmentStationRepository(
+            current,
+            clock: () => now,
+            newId: () => 'id-${++nextId}',
+          );
+      now = DateTime.utc(2026, 11, 26, 19);
+      final eta = await stations().createStation(
+        alfa,
+        MeasurementContext.water,
+        TreatmentStationInput(
+          name: 'SAAE de Jucás',
+          frequency: MeasurementFrequency.daily,
+          weekdays: Weekdays([1, 2, 3, 4, 5]),
+        ),
+        today: DateTime(2026, 11, 26),
+      );
+      final file = await service.create();
+      // A estação é a alteração mais recente.
+      expect(
+        (await service.inspect(file.path)).lastChangeAt,
+        DateTime.utc(2026, 11, 26, 19),
+      );
+      final saved = File(file.path).copySync('${dir.path}/alfa.ntbackup');
+      await service.restore(await otherBackup('Beta'));
+      final staging = await service.stagingPath();
+      saved.copySync(staging);
+      await service.restore(staging);
+
+      expect(await stations().findStation(eta.id), eta);
+      final params = await LocalMeasurementRepository(
+        current,
+        clock: () => now,
+        newId: () => 'id-${++nextId}',
+      ).watchParameters(alfa, MeasurementContext.water).first;
+      expect(params.map((p) => (p.name, p.stationId)), [
+        ('pH', eta.id),
+        ('Cloro', eta.id),
+        ('Turbidez', eta.id),
+      ]);
+    });
+
+    test('backup com resíduo faz ida e volta', () async {
       final alfa = await company('Alfa');
       final repo = LocalMeasurementRepository(
         current,

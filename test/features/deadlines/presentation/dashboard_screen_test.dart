@@ -540,5 +540,26 @@ void main() {
       expect(find.text('Agosto/2026'), findsOneWidget);
       expect(find.text('Entulho'), findsOneWidget);
     });
+
+    // Até a task 020, sem tela de lançamento nem a regra dos dias da ETA.
+    testWidgets('ETE e ETA ainda não aparecem', (tester) async {
+      for (final (context, frequency) in [
+        (MeasurementContext.effluent, MeasurementFrequency.weekly),
+        (MeasurementContext.water, MeasurementFrequency.daily),
+      ]) {
+        measurements.seedPoint(
+          beta,
+          'pH',
+          context: context,
+          frequency: frequency,
+          stationId: 's1',
+          startDate: DateTime(2026, 9, 1),
+        );
+      }
+      await pumpWithPending(tester);
+
+      expect(find.byType(PendingRow), findsNWidgets(2));
+      expect(find.textContaining('Controle da ET'), findsNothing);
+    });
   });
 }

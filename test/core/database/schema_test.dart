@@ -29,6 +29,8 @@ void main() {
       'deadlines_previous_live',
       'measurement_parameters_company_context',
       'measurements_parameter_period_live',
+      'treatment_stations_company',
+      'treatment_station_schedules_station_start',
     ]) {
       final index = await db
           .customSelect(

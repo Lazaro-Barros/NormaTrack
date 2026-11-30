@@ -7,6 +7,7 @@ import 'package:normatrack/features/companies/domain/company.dart';
 import 'package:normatrack/features/companies/domain/company_repository.dart';
 import 'package:normatrack/features/companies/domain/module_type.dart';
 import 'package:normatrack/features/measurements/data/local_measurement_repository.dart';
+import 'package:normatrack/features/measurements/data/local_treatment_station_repository.dart';
 import 'package:normatrack/features/measurements/domain/measurement.dart';
 import 'package:normatrack/features/measurements/domain/measurement_context.dart';
 import 'package:normatrack/features/measurements/domain/measurement_frequency.dart';
@@ -15,12 +16,14 @@ import 'package:normatrack/features/measurements/domain/measurement_period.dart'
 import 'package:normatrack/features/measurements/domain/measurement_repository.dart';
 import 'package:normatrack/features/measurements/domain/measurement_validation.dart';
 import 'package:normatrack/features/measurements/domain/pending_launch.dart';
+import 'package:normatrack/features/measurements/domain/treatment_station.dart';
 import 'package:normatrack/features/measurements/domain/waste_class.dart';
 
 void main() {
   late AppDatabase db;
   late LocalCompanyRepository companies;
   late LocalMeasurementRepository repo;
+  late LocalTreatmentStationRepository stations;
   late DateTime now;
   late int nextId;
 
@@ -44,6 +47,7 @@ void main() {
     String newId() => 'id-${++nextId}';
     companies = LocalCompanyRepository(db, clock: clock, newId: newId);
     repo = LocalMeasurementRepository(db, clock: clock, newId: newId);
+    stations = LocalTreatmentStationRepository(db, clock: clock, newId: newId);
   });
 
   tearDown(() => db.close());
@@ -77,11 +81,22 @@ void main() {
     MeasurementContext context = noise,
     MeasurementFrequency frequency = weekly,
     DateTime? start,
+    String? stationId,
   }) => repo.createParameter(
     companyId,
     context,
     input(name, frequency: frequency, start: start),
+    stationId: stationId,
   );
+
+  /// Estação ETE semanal; devolve o id.
+  Future<String> ete(String companyId, [String name = 'ETE']) async =>
+      (await stations.createStation(
+        companyId,
+        MeasurementContext.effluent,
+        TreatmentStationInput(name: name, frequency: weekly),
+        today: today,
+      )).id;
 
   Future<List<MeasurementParameter>> params(
     String companyId, {
@@ -140,7 +155,12 @@ void main() {
         ),
       );
       // Outro contexto e outra empresa podem.
-      await param(c, 'Galpão B', context: MeasurementContext.effluent);
+      await param(
+        c,
+        'Galpão B',
+        context: MeasurementContext.effluent,
+        stationId: await ete(c),
+      );
       await param(await company('Beta'), 'Galpão B');
     });
 
@@ -188,6 +208,110 @@ void main() {
     });
   });
 
+  group('parâmetro de estação', () {
+    const effluent = MeasurementContext.effluent;
+
+    test('vai para a estação, com posição e nome próprios dela', () async {
+      final c = await company('Alfa');
+      final a = await ete(c, 'ETE A');
+      final b = await ete(c, 'ETE B');
+      // A ETE nasce com pH (posição 0) e Vazão (1).
+      final cal = await param(c, 'Cal', context: effluent, stationId: a);
+      expect(cal.stationId, a);
+      expect(cal.position, 2);
+      final other = await param(c, 'Cal', context: effluent, stationId: b);
+      expect(other.position, 2);
+      expect(await repo.findParameter(cal.id), cal);
+
+      await expectLater(
+        param(c, 'cal', context: effluent, stationId: a),
+        throwsA(
+          validation([
+            const ParameterFieldError(
+              ParameterField.name,
+              ParameterFieldErrorType.duplicate,
+            ),
+          ]),
+        ),
+      );
+      await expectLater(
+        repo.updateParameter(cal.id, input('pH', unit: null)),
+        throwsA(isA<MeasurementValidationException>()),
+      );
+    });
+
+    test('a frequência é a da estação, ao criar e ao editar', () async {
+      final c = await company('Alfa');
+      final s = await ete(c);
+      final invalid = validation([
+        const ParameterFieldError(
+          ParameterField.frequency,
+          ParameterFieldErrorType.invalid,
+        ),
+      ]);
+      await expectLater(
+        param(
+          c,
+          'Cal',
+          context: effluent,
+          stationId: s,
+          frequency: MeasurementFrequency.monthly,
+        ),
+        throwsA(invalid),
+      );
+      final cal = await param(c, 'Cal', context: effluent, stationId: s);
+      await expectLater(
+        repo.updateParameter(
+          cal.id,
+          input('Cal', frequency: MeasurementFrequency.monthly),
+        ),
+        throwsA(invalid),
+      );
+      final renamed = await repo.updateParameter(
+        cal.id,
+        input('Cal virgem', unit: 'kg'),
+      );
+      expect(renamed.stationId, s);
+    });
+
+    test('estação faltando, sobrando, excluída ou de outro grupo', () async {
+      final c = await company('Alfa');
+      final s = await ete(c);
+      await expectLater(
+        param(c, 'Cal', context: effluent),
+        throwsArgumentError,
+      );
+      await expectLater(param(c, 'Ponto', stationId: s), throwsArgumentError);
+      await expectLater(
+        param(c, 'Cal', context: MeasurementContext.water, stationId: s),
+        throwsArgumentError,
+      );
+      await expectLater(
+        param(await company('Beta'), 'Cal', context: effluent, stationId: s),
+        throwsArgumentError,
+      );
+      await expectLater(
+        param(c, 'Cal', context: effluent, stationId: 'nada'),
+        throwsA(isA<StationNotFoundException>()),
+      );
+      await stations.deleteStation(s);
+      await expectLater(
+        param(c, 'Cal', context: effluent, stationId: s),
+        throwsA(isA<StationNotFoundException>()),
+      );
+    });
+
+    test('estação arquivada aceita parâmetro', () async {
+      final c = await company('Alfa');
+      final s = await ete(c);
+      await stations.archiveStation(s);
+      expect(
+        (await param(c, 'Cal', context: effluent, stationId: s)).stationId,
+        s,
+      );
+    });
+  });
+
   group('updateParameter', () {
     test('altera os dados e o updatedAt; sem mudança não grava', () async {
       final c = await company('Alfa');
@@ -225,11 +349,24 @@ void main() {
 
     test('frequência trava com medição viva e libera sem', () async {
       final c = await company('Alfa');
-      // Ruídos só aceita semanal: a troca é testada num parâmetro da ETE.
-      final p = await param(c, 'Ponto 1', context: MeasurementContext.effluent);
-      final monthly = input('Ponto 1', frequency: MeasurementFrequency.monthly);
+      // Ruídos só aceita semanal e a ETE segue a estação: a troca é testada
+      // num tipo de resíduo.
+      MeasurementParameterInput type(MeasurementFrequency f) =>
+          MeasurementParameterInput(
+            name: 'Óleo usado',
+            unit: 'kg',
+            frequency: f,
+            startDate: DateTime(2026, 11, 18),
+            wasteClass: WasteClass.classI,
+          );
+      final p = await repo.createParameter(
+        c,
+        MeasurementContext.waste,
+        type(weekly),
+      );
+      final monthly = type(MeasurementFrequency.monthly);
       await repo.savePeriod(w47, {
-        p.id: const MeasurementEntry(value: 60),
+        p.id: const MeasurementEntry(value: 60, stored: 0),
       }, today: today);
       await expectLater(
         repo.updateParameter(p.id, monthly),
@@ -428,11 +565,16 @@ void main() {
     test('parâmetro excluído ou de outra frequência', () async {
       final c = await company('Alfa');
       final p = await param(c, 'Ponto 1');
-      final monthly = await param(
+      final monthly = await repo.createParameter(
         c,
-        'Mensal',
-        context: MeasurementContext.effluent,
-        frequency: MeasurementFrequency.monthly,
+        MeasurementContext.waste,
+        MeasurementParameterInput(
+          name: 'Entulho',
+          unit: 'kg',
+          frequency: MeasurementFrequency.monthly,
+          startDate: DateTime(2026, 11, 18),
+          wasteClass: WasteClass.classIIB,
+        ),
       );
       await repo.deleteParameter(p.id);
       await expectLater(

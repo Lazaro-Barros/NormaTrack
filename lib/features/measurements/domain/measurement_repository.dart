@@ -20,13 +20,19 @@ abstract interface class MeasurementRepository {
   /// `null` se não existe ou está excluído.
   Future<MeasurementParameter?> findParameter(String id);
 
-  /// Vai para o fim da lista. Lança [MeasurementValidationException],
-  /// [CompanyNotFoundException] ou [MeasurementModuleNotEnabledException].
+  /// Vai para o fim da lista. Nos contextos com estação, [stationId] é
+  /// obrigatório, a frequência é a da estação, e o nome e a posição valem
+  /// dentro dela; nos outros, [stationId] é `null`. Lança
+  /// [MeasurementValidationException], [CompanyNotFoundException],
+  /// [MeasurementModuleNotEnabledException], [StationNotFoundException] ou
+  /// [ArgumentError] (estação faltando, sobrando ou de outra empresa ou
+  /// tipo).
   Future<MeasurementParameter> createParameter(
     String companyId,
     MeasurementContext context,
-    MeasurementParameterInput input,
-  );
+    MeasurementParameterInput input, {
+    String? stationId,
+  });
 
   /// Também arquivado. Não muda posição, contexto nem arquivamento. Mudar a
   /// frequência com medições vivas dá `frequency/locked`. Lança

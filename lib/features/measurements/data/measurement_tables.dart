@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/converters.dart';
 import '../../companies/data/company_tables.dart';
+import 'station_tables.dart';
 
 @TableIndex.sql(
   'CREATE INDEX measurement_parameters_company_context ON '
@@ -27,6 +28,11 @@ class MeasurementParameters extends Table with EntityColumns {
 
   /// `WasteClass.code`; só no contexto `waste` (v4, task 016).
   TextColumn get wasteClass => text().nullable()();
+
+  /// Estação do parâmetro; só nos contextos `effluent` e `water` (v5,
+  /// task 017).
+  TextColumn get stationId =>
+      text().nullable().references(TreatmentStations, #id)();
 }
 
 // Uma medição viva por parâmetro e período.

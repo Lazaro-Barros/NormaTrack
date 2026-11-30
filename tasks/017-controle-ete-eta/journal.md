@@ -50,3 +50,16 @@ Entradas em ordem cronológica, mais recentes no fim. Não apagar entradas antig
 
 **Decidido** (desvio do plano)
 - A mudança do `MeasurementContext` veio para o passo 1 (a validação da estação depende das frequências).
+
+## 2026-11-30 — passo 2: tabelas, migração v5, repositórios e backup
+
+**Feito**
+- `treatment_stations` e `treatment_station_schedules` (`station_tables.dart`), `measurement_parameters.station_id`; schema v5 com `from4To5`, `drift_schema_v5.json`, `schema_v5.dart`. `make-migrations` de novo: sem diff.
+- `LocalTreatmentStationRepository` (padrões na mesma transação, frequência travada com medição, vigência dos dias, cascata). `LocalMeasurementRepository.createParameter` com `stationId`: nome, posição e frequência por estação.
+- Excluir empresa leva estações e dias; backup exige as tabelas novas na v5.
+- Painel filtra os contextos com estação até a 020.
+- `FakeTreatmentStationRepository` e ajustes no fake de medições e no `pumpApp`.
+- Testes: repositório de estações, parâmetro de estação, migração v4 → v5 com dados, índices, backup (v4 migrado, ida e volta com estação, v5 sem as tabelas recusado), cascata da empresa, Painel. 649 verdes. Com o `from4To5` vazio, os testes de migração e de backup antigo falham (arquivo restaurado da cópia).
+
+**Decidido**
+- Os testes do repositório que trocavam a frequência de um parâmetro da ETE passaram a usar um tipo de resíduo: parâmetro de estação não muda de frequência sozinho.

@@ -24,6 +24,7 @@ MeasurementParameter parameterFromRow(MeasurementParameterRow row) =>
         final code? => WasteClass.fromCode(code),
         null => null,
       },
+      stationId: row.stationId,
       archivedAt: row.archivedAt,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,

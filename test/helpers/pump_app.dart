@@ -11,6 +11,7 @@ import 'package:normatrack/features/backup/data/shared_prefs_backup_settings.dar
 import 'package:normatrack/features/companies/data/local_company_repository.dart';
 import 'package:normatrack/features/deadlines/data/local_deadline_repository.dart';
 import 'package:normatrack/features/measurements/data/local_measurement_repository.dart';
+import 'package:normatrack/features/measurements/data/local_treatment_station_repository.dart';
 import 'package:normatrack/main.dart';
 
 import 'fake_backup.dart';
@@ -19,6 +20,7 @@ import 'fake_deadline_repository.dart';
 import 'fake_measurement_repository.dart';
 import 'fake_notification_scheduler.dart';
 import 'fake_notification_settings.dart';
+import 'fake_treatment_station_repository.dart';
 
 /// "Hoje" nos testes: 29/09/2026 em qualquer fuso do Brasil.
 final testNow = DateTime.utc(2026, 9, 29, 12);
@@ -32,6 +34,7 @@ Future<FakeCompanyRepository> pumpApp(
   FakeCompanyRepository? repository,
   FakeDeadlineRepository? deadlineRepository,
   FakeMeasurementRepository? measurementRepository,
+  FakeTreatmentStationRepository? stationRepository,
   FakeNotificationScheduler? notificationScheduler,
   FakeNotificationSettings? notificationSettings,
   FakeBackupService? backupService,
@@ -44,6 +47,13 @@ Future<FakeCompanyRepository> pumpApp(
   final deadlines =
       deadlineRepository ??
       FakeDeadlineRepository(now: testNow, companies: repo);
+  final measurements =
+      stationRepository?.measurements ??
+      measurementRepository ??
+      FakeMeasurementRepository(now: testNow, companies: repo);
+  final stations =
+      stationRepository ??
+      FakeTreatmentStationRepository(measurements, now: testNow);
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -52,10 +62,8 @@ Future<FakeCompanyRepository> pumpApp(
       overrides: [
         companyRepositoryProvider.overrideWithValue(repo),
         deadlineRepositoryProvider.overrideWithValue(deadlines),
-        measurementRepositoryProvider.overrideWithValue(
-          measurementRepository ??
-              FakeMeasurementRepository(now: testNow, companies: repo),
-        ),
+        measurementRepositoryProvider.overrideWithValue(measurements),
+        treatmentStationRepositoryProvider.overrideWithValue(stations),
         clockProvider.overrideWithValue(clock ?? () => testNow),
         notificationSchedulerProvider.overrideWithValue(
           notificationScheduler ?? FakeNotificationScheduler(),

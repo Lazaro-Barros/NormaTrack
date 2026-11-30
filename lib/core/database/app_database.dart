@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../features/companies/data/company_tables.dart';
 import '../../features/deadlines/data/deadline_tables.dart';
 import '../../features/measurements/data/measurement_tables.dart';
+import '../../features/measurements/data/station_tables.dart';
 import 'app_database.steps.dart';
 import 'converters.dart';
 
@@ -19,6 +20,8 @@ part 'app_database.g.dart';
     CompanyAuthorities,
     Deadlines,
     DeadlineReminders,
+    TreatmentStations,
+    TreatmentStationSchedules,
     MeasurementParameters,
     Measurements,
   ],
@@ -27,7 +30,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   /// Versão do schema deste app. Backups com versão maior são recusados.
-  static const currentSchemaVersion = 4;
+  static const currentSchemaVersion = 5;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -64,6 +67,17 @@ class AppDatabase extends _$AppDatabase {
           schema.measurementParameters.wasteClass,
         );
         await m.addColumn(schema.measurements, schema.measurements.storedValue);
+      },
+      // Task 017: estações de ETE/ETA, dias da ETA e vínculo do parâmetro.
+      from4To5: (m, schema) async {
+        await m.createTable(schema.treatmentStations);
+        await m.createTable(schema.treatmentStationSchedules);
+        await m.createIndex(schema.treatmentStationsCompany);
+        await m.createIndex(schema.treatmentStationSchedulesStationStart);
+        await m.addColumn(
+          schema.measurementParameters,
+          schema.measurementParameters.stationId,
+        );
       },
     ),
     beforeOpen: (details) async {

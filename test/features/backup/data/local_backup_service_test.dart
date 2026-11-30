@@ -20,6 +20,7 @@ import 'package:normatrack/features/measurements/domain/measurement_context.dart
 import 'package:normatrack/features/measurements/domain/measurement_frequency.dart';
 import 'package:normatrack/features/measurements/domain/measurement_parameter.dart';
 import 'package:normatrack/features/measurements/domain/measurement_period.dart';
+import 'package:normatrack/features/measurements/domain/waste_class.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../../../core/database/app/generated/schema.dart';
@@ -310,7 +311,7 @@ void main() {
       await current.validateDatabaseSchema();
     });
 
-    test('backup v2 com prazo é migrado para v3', () async {
+    test('backup v2 com prazo é migrado para a versão atual', () async {
       await company('Alfa');
       const at = '2026-11-20T10:00:00.000Z';
       final schema = await SchemaVerifier(GeneratedHelper()).schemaAt(2);
@@ -354,7 +355,10 @@ void main() {
       final version = await current
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(version.read<int>('user_version'), 3);
+      expect(
+        version.read<int>('user_version'),
+        AppDatabase.currentSchemaVersion,
+      );
       await current.validateDatabaseSchema();
       final restored = await deadlines().findById('d2');
       expect(restored!.title, 'Licença de operação');
@@ -415,6 +419,109 @@ void main() {
       expect(restored.single.value, 61.8);
       expect(restored.single.note, 'chuva');
       expect(restored.single.periodStart, DateTime(2026, 11, 23));
+    });
+
+    test('backup v3 com medição de ruído é migrado para v4', () async {
+      await company('Alfa');
+      const at = '2026-11-20T10:00:00.000Z';
+      final schema = await SchemaVerifier(GeneratedHelper()).schemaAt(3);
+      schema.rawDatabase
+        ..execute(
+          "INSERT INTO companies (id, created_at, updated_at, legal_name) "
+          "VALUES ('v3', '$at', '$at', 'Gama')",
+        )
+        ..execute(
+          "INSERT INTO company_modules (id, created_at, updated_at, "
+          "company_id, module_type, enabled) "
+          "VALUES ('m3', '$at', '$at', 'v3', 'environmental', 1)",
+        )
+        ..execute(
+          "INSERT INTO measurement_parameters (id, created_at, updated_at, "
+          "company_id, context, name, unit, frequency, position, start_date) "
+          "VALUES ('p3', '$at', '$at', 'v3', 'noise', 'Portão', 'dB(A)', "
+          "'weekly', 0, '2026-11-16')",
+        )
+        ..execute(
+          "INSERT INTO measurements (id, created_at, updated_at, "
+          "parameter_id, period_start, value) "
+          "VALUES ('x3', '$at', '$at', 'p3', '2026-11-16', 61.8)",
+        )
+        ..execute('PRAGMA user_version = 3');
+      final staging = await service.stagingPath();
+      schema.rawDatabase.execute('VACUUM INTO ?', [staging]);
+      schema.rawDatabase.close();
+
+      expect((await service.inspect(staging)).schemaVersion, 3);
+      await service.restore(staging);
+
+      expect(await names(), ['Gama']);
+      await current.validateDatabaseSchema();
+      final repo = LocalMeasurementRepository(
+        current,
+        clock: () => now,
+        newId: () => 'id-${++nextId}',
+      );
+      final point =
+          (await repo.watchParameters('v3', MeasurementContext.noise).first)
+              .single;
+      expect(point.name, 'Portão');
+      expect(point.wasteClass, null);
+      final measured =
+          (await repo.watchMeasurements('v3', MeasurementContext.noise).first)
+              .single;
+      expect((measured.value, measured.stored), (61.8, null));
+    });
+
+    test('backup v4 com resíduo faz ida e volta', () async {
+      final alfa = await company('Alfa');
+      final repo = LocalMeasurementRepository(
+        current,
+        clock: () => now,
+        newId: () => 'id-${++nextId}',
+      );
+      final oleo = await repo.createParameter(
+        alfa,
+        MeasurementContext.waste,
+        MeasurementParameterInput(
+          name: 'Óleo usado',
+          unit: 'kg',
+          frequency: MeasurementFrequency.weekly,
+          startDate: DateTime(2026, 11, 2),
+          wasteClass: WasteClass.classI,
+        ),
+      );
+      await repo.savePeriod(
+        MeasurementPeriod.containing(
+          MeasurementFrequency.weekly,
+          DateTime(2026, 11, 23),
+        ),
+        {oleo.id: const MeasurementEntry(value: 115, stored: 95)},
+        today: DateTime(2026, 11, 26),
+      );
+      final file = await service.create();
+      final saved = File(file.path).copySync('${dir.path}/alfa.ntbackup');
+      await service.restore(await otherBackup('Beta'));
+      final staging = await service.stagingPath();
+      saved.copySync(staging);
+      await service.restore(staging);
+
+      final restored = LocalMeasurementRepository(
+        current,
+        clock: () => now,
+        newId: () => 'id-${++nextId}',
+      );
+      expect(
+        (await restored.watchParameters(alfa, MeasurementContext.waste).first)
+            .single
+            .wasteClass,
+        WasteClass.classI,
+      );
+      final m =
+          (await restored
+                  .watchMeasurements(alfa, MeasurementContext.waste)
+                  .first)
+              .single;
+      expect((m.value, m.stored), (115.0, 95.0));
     });
 
     test('falha ao reabrir volta aos dados atuais', () async {

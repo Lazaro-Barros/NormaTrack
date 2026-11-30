@@ -1,0 +1,43 @@
+# Journal — 016 Resíduos sólidos e perigosos
+
+## 2026-11-30 — task criada
+
+**Feito**
+- Pasta criada a partir de `_template/`, seguindo a quebra da Fase 2 em `tasks/README.md` (linha 016). Depende de 013, 014 e 015, todas concluídas.
+- Ponto de partida já decidido em C7 (`docs/06-perguntas-em-aberto.md`): tipo de resíduo dentro de cada classe (I, II-A, II-B); "perigosos" = Classe I; unidade kg; cada tipo tem quantidade gerada **e** armazenada; frequência por tipo, padrão semanal.
+
+## 2026-11-30 — refinamento com o usuário
+
+**Decidido** (usuário, AskUserQuestion; registrado em C29 de `docs/06-perguntas-em-aberto.md`)
+- Quantidade armazenada: **só digitada, sem cálculo**. O app guarda gerada e armazenada como digitadas, sem conta entre elas. O significado exato (estoque no fim do período ou entrada no período) vai como pergunta à cliente antes do relatório (task 018).
+- Para um tipo contar como lançado no período, **gerada e armazenada são obrigatórias**; 0 vale. Preencher só uma dá erro no campo vazio. "Sem medição" com motivo vale para o tipo inteiro, como em Ruídos.
+- Tipos semanais e mensais na mesma empresa: **uma linha por frequência** no módulo ("Resíduos semanais" e "Resíduos mensais"; com uma frequência só, apenas "Resíduos"), cada uma abrindo o lançamento do seu período. Frequências oferecidas: semanal e mensal. O Painel já mostra uma linha por frequência (task 015).
+
+## 2026-11-30 — plano e protótipos
+
+**Feito**
+- [plan.md](plan.md) escrito; status → `planejada` (README e índice). Critérios de aceite no README.
+- C29 em `docs/06-perguntas-em-aberto.md` com as decisões do refinamento e as suposições (nome único na empresa entre classes, uma casa decimal em kg, sem limites, tipo desativado para de cobrar) e a pergunta à cliente sobre "armazenada".
+- Protótipos em [prototypes/](prototypes/README.md): lançamento semanal e mensal, tipos de resíduo, sheet do tipo e módulo Ambiental. Conferidos no navegador do app (sem estouro a 390 de largura).
+
+**Decidido**
+- Resíduos entram na base genérica de medições (contexto `waste`, coluna `waste_class` no parâmetro e `stored_value` na medição; migração v3 → v4), em vez de tabelas próprias — reaproveita períodos, pendências, "sem medição", Painel e exclusão em cascata. Vira D016 no fechamento.
+- Linha de lançamento com dois campos num componente novo e genérico, `MeasurementPairInputRow`, em vez de estender o `MeasurementInputRow` (layouts diferentes: campos abaixo do nome, sem número nem limite).
+- Só as funções puras da tela de ruídos são compartilhadas agora (`launch_rows.dart`); generalizar a tela inteira fica para a 017, que traz o terceiro caso.
+
+**Pendente / dúvidas**
+- Aprovação do plano e dos protótipos pelo usuário.
+
+## 2026-11-30 — passo 1: resíduos na base de medições e migração v3 → v4
+
+**Feito**
+- Plano e protótipos aprovados pelo usuário ("Aprovado, implemente"); status → `em andamento`.
+- `WasteClass` (novo), contexto `waste` (Resíduos, kg) e `MeasurementContext.frequencies`; `wasteClass` em `MeasurementParameter`/`Input`; `stored` em `Measurement`/`MeasurementEntry`.
+- `validateParameter(input, context)` e `validateEntry(entry, context)` com as regras do plano; `ParameterField.wasteClass` e `EntryField.stored`.
+- Colunas `measurement_parameters.waste_class` e `measurements.stored_value`; v4 com `from3To4` (`addColumn`), `drift_schema_v4.json`, `schema_v4.dart`. `make-migrations` de novo: sem diff.
+- Repositório local e fake gravam/leem os campos novos; o fake passou a recusar troca de frequência com medição (como o real), para os testes de tela.
+- Testes: enums (`WasteClass`, contexto e frequências), validação de tipo e entrada de resíduo, pendências semanais e mensais separadas, repositório (classe, nome único entre classes, gerada/armazenada, incompleta não grava, armazenada em ruído recusada, exclusão da empresa), migração v3 → v4 com dados, backup v3 → v4 e ida e volta v4 com resíduo. 565 testes verdes.
+
+**Decidido**
+- Dois testes antigos do repositório trocavam um parâmetro de **ruído** para mensal; como ruído agora só aceita semanal, passaram a usar um parâmetro da ETE (o comportamento testado — trava de frequência e período de outra frequência — é o mesmo).
+- `pending_section.dart`: até o passo 4, pendência de resíduos abre o módulo Ambiental (TODO marcado), com ícone `Icons.recycling`.

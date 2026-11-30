@@ -4,22 +4,29 @@ import 'package:meta/meta.dart';
 /// de "sem medição" (C26).
 @immutable
 class MeasurementEntry {
-  const MeasurementEntry({this.value, this.note});
+  const MeasurementEntry({this.value, this.stored, this.note});
 
   final double? value;
+
+  /// Segundo valor, só em resíduos: a quantidade armazenada (`value` é a
+  /// gerada).
+  final double? stored;
 
   /// Com valor: observação. Sem valor: justificativa (obrigatória).
   final String? note;
 
   @override
   bool operator ==(Object other) =>
-      other is MeasurementEntry && other.value == value && other.note == note;
+      other is MeasurementEntry &&
+      other.value == value &&
+      other.stored == stored &&
+      other.note == note;
 
   @override
-  int get hashCode => Object.hash(value, note);
+  int get hashCode => Object.hash(value, stored, note);
 
   @override
-  String toString() => 'MeasurementEntry($value, $note)';
+  String toString() => 'MeasurementEntry($value, $stored, $note)';
 }
 
 /// Medição de um parâmetro num período.
@@ -30,6 +37,7 @@ class Measurement {
     required this.parameterId,
     required this.periodStart,
     this.value,
+    this.stored,
     this.note,
     required this.createdAt,
     required this.updatedAt,
@@ -41,6 +49,9 @@ class Measurement {
   /// Início do período (`MeasurementPeriod.start`). Só a data, local.
   final DateTime periodStart;
   final double? value;
+
+  /// Quantidade armazenada (só em resíduos).
+  final double? stored;
   final String? note;
 
   /// UTC.
@@ -52,7 +63,8 @@ class Measurement {
   /// "Sem medição no período", com justificativa em [note].
   bool get isSkipped => value == null;
 
-  MeasurementEntry toEntry() => MeasurementEntry(value: value, note: note);
+  MeasurementEntry toEntry() =>
+      MeasurementEntry(value: value, stored: stored, note: note);
 
   @override
   bool operator ==(Object other) =>
@@ -61,6 +73,7 @@ class Measurement {
       other.parameterId == parameterId &&
       other.periodStart == periodStart &&
       other.value == value &&
+      other.stored == stored &&
       other.note == note &&
       other.createdAt == createdAt &&
       other.updatedAt == updatedAt;
@@ -71,6 +84,7 @@ class Measurement {
     parameterId,
     periodStart,
     value,
+    stored,
     note,
     createdAt,
     updatedAt,

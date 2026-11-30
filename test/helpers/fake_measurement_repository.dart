@@ -10,6 +10,7 @@ import 'package:normatrack/features/measurements/domain/measurement_period.dart'
 import 'package:normatrack/features/measurements/domain/measurement_repository.dart';
 import 'package:normatrack/features/measurements/domain/measurement_validation.dart';
 import 'package:normatrack/features/measurements/domain/pending_launch.dart';
+import 'package:normatrack/features/measurements/domain/waste_class.dart';
 
 import 'fake_company_repository.dart';
 
@@ -41,6 +42,8 @@ class FakeMeasurementRepository implements MeasurementRepository {
     DateTime? startDate,
     bool archived = false,
     MeasurementContext context = MeasurementContext.noise,
+    MeasurementFrequency frequency = MeasurementFrequency.weekly,
+    WasteClass? wasteClass,
   }) {
     final id = 'p${_nextId++}';
     final position = _group(companyId, context).length;
@@ -50,10 +53,11 @@ class FakeMeasurementRepository implements MeasurementRepository {
       context: context,
       name: name,
       unit: context.defaultUnit,
-      frequency: MeasurementFrequency.weekly,
+      frequency: frequency,
       position: position,
       startDate: startDate ?? DateTime(2026, 9, 1),
       limitMax: limitMax,
+      wasteClass: wasteClass,
       archivedAt: archived ? _now : null,
       createdAt: _now,
       updatedAt: _now,
@@ -67,6 +71,7 @@ class FakeMeasurementRepository implements MeasurementRepository {
     String parameterId,
     DateTime periodStart, {
     double? value,
+    double? stored,
     String? note,
   }) {
     final id = 'm${_nextId++}';
@@ -75,6 +80,7 @@ class FakeMeasurementRepository implements MeasurementRepository {
       parameterId: parameterId,
       periodStart: periodStart,
       value: value,
+      stored: stored,
       note: note,
       createdAt: _now,
       updatedAt: _now,
@@ -125,6 +131,7 @@ class FakeMeasurementRepository implements MeasurementRepository {
       startDate: data.startDate,
       limitMin: data.limitMin,
       limitMax: data.limitMax,
+      wasteClass: data.wasteClass,
       createdAt: _now,
       updatedAt: _now,
     );
@@ -144,6 +151,17 @@ class FakeMeasurementRepository implements MeasurementRepository {
       input,
       exceptId: id,
     );
+    if (data.frequency != current.frequency &&
+        _measurements.values.any((m) => m.parameterId == id)) {
+      throw const MeasurementValidationException(
+        parameterErrors: [
+          ParameterFieldError(
+            ParameterField.frequency,
+            ParameterFieldErrorType.locked,
+          ),
+        ],
+      );
+    }
     _parameters[id] = _copy(current, input: data);
     _notify();
     return _parameters[id]!;
@@ -215,10 +233,10 @@ class FakeMeasurementRepository implements MeasurementRepository {
     final errors = <String, List<EntryFieldError>>{};
     final clean = <String, MeasurementEntry?>{};
     for (final MapEntry(key: id, value: entry) in entries.entries) {
-      _require(id);
+      final context = _require(id).context;
       final e = entry == null ? null : normalizeEntry(entry);
-      if (e != null && validateEntry(e).isNotEmpty) {
-        errors[id] = validateEntry(e);
+      if (e != null && validateEntry(e, context).isNotEmpty) {
+        errors[id] = validateEntry(e, context);
       }
       clean[id] = e;
     }
@@ -231,7 +249,13 @@ class FakeMeasurementRepository implements MeasurementRepository {
         (_, m) => m.parameterId == id && m.periodStart == period.start,
       );
       if (entry != null) {
-        seedMeasurement(id, period.start, value: entry.value, note: entry.note);
+        seedMeasurement(
+          id,
+          period.start,
+          value: entry.value,
+          stored: entry.stored,
+          note: entry.note,
+        );
       }
     }
     _notify();
@@ -275,7 +299,7 @@ class FakeMeasurementRepository implements MeasurementRepository {
     String? exceptId,
   }) {
     final data = normalizeParameterInput(input);
-    final errors = validateParameter(data);
+    final errors = validateParameter(data, context);
     final key = normalizeForSearch(data.name);
     if (data.name.isNotEmpty &&
         _group(
@@ -314,6 +338,7 @@ class FakeMeasurementRepository implements MeasurementRepository {
       startDate: i.startDate,
       limitMin: i.limitMin,
       limitMax: i.limitMax,
+      wasteClass: i.wasteClass,
       archivedAt: unarchive ? null : (archivedAt ?? p.archivedAt),
       createdAt: p.createdAt,
       updatedAt: _now,

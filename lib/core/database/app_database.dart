@@ -27,7 +27,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   /// Versão do schema deste app. Backups com versão maior são recusados.
-  static const currentSchemaVersion = 3;
+  static const currentSchemaVersion = 4;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -56,6 +56,14 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(schema.measurements);
         await m.createIndex(schema.measurementParametersCompanyContext);
         await m.createIndex(schema.measurementsParameterPeriodLive);
+      },
+      // Task 016: resíduos (classe do tipo e quantidade armazenada).
+      from3To4: (m, schema) async {
+        await m.addColumn(
+          schema.measurementParameters,
+          schema.measurementParameters.wasteClass,
+        );
+        await m.addColumn(schema.measurements, schema.measurements.storedValue);
       },
     ),
     beforeOpen: (details) async {

@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:normatrack/features/measurements/domain/measurement.dart';
+import 'package:normatrack/features/measurements/domain/measurement_context.dart';
 import 'package:normatrack/features/measurements/domain/measurement_frequency.dart';
 import 'package:normatrack/features/measurements/domain/measurement_parameter.dart';
 import 'package:normatrack/features/measurements/domain/measurement_validation.dart';
+import 'package:normatrack/features/measurements/domain/waste_class.dart';
 
 void main() {
   MeasurementParameterInput input({
@@ -11,17 +13,22 @@ void main() {
     double? min,
     double? max,
     DateTime? start,
+    MeasurementFrequency frequency = MeasurementFrequency.weekly,
+    WasteClass? wasteClass,
   }) => MeasurementParameterInput(
     name: name,
     unit: unit,
-    frequency: MeasurementFrequency.weekly,
+    frequency: frequency,
     startDate: start ?? DateTime(2026, 11, 4),
     limitMin: min,
     limitMax: max,
+    wasteClass: wasteClass,
   );
 
-  List<ParameterFieldError> errors(MeasurementParameterInput i) =>
-      validateParameter(normalizeParameterInput(i));
+  List<ParameterFieldError> errors(
+    MeasurementParameterInput i, [
+    MeasurementContext context = MeasurementContext.noise,
+  ]) => validateParameter(normalizeParameterInput(i), context);
 
   group('parâmetro', () {
     test('normaliza espaços, unidade vazia e hora', () {
@@ -73,11 +80,102 @@ void main() {
         ),
       ]);
     });
+
+    test('frequência fora das do contexto', () {
+      const invalid = [
+        ParameterFieldError(
+          ParameterField.frequency,
+          ParameterFieldErrorType.invalid,
+        ),
+      ];
+      expect(errors(input(frequency: MeasurementFrequency.daily)), invalid);
+      expect(
+        errors(
+          input(
+            frequency: MeasurementFrequency.biweekly,
+            wasteClass: WasteClass.classI,
+          ),
+          MeasurementContext.waste,
+        ),
+        invalid,
+      );
+      expect(
+        errors(
+          input(frequency: MeasurementFrequency.daily),
+          MeasurementContext.water,
+        ),
+        isEmpty,
+      );
+    });
+
+    group('resíduo', () {
+      test('válido semanal e mensal, com classe', () {
+        for (final f in [
+          MeasurementFrequency.weekly,
+          MeasurementFrequency.monthly,
+        ]) {
+          expect(
+            errors(
+              input(frequency: f, wasteClass: WasteClass.classIIA),
+              MeasurementContext.waste,
+            ),
+            isEmpty,
+          );
+        }
+      });
+
+      test('classe obrigatória', () {
+        expect(errors(input(), MeasurementContext.waste), [
+          const ParameterFieldError(
+            ParameterField.wasteClass,
+            ParameterFieldErrorType.required,
+          ),
+        ]);
+      });
+
+      test('classe fora de resíduos é inválida', () {
+        expect(errors(input(wasteClass: WasteClass.classI)), [
+          const ParameterFieldError(
+            ParameterField.wasteClass,
+            ParameterFieldErrorType.invalid,
+          ),
+        ]);
+      });
+
+      test('sem limites', () {
+        expect(
+          errors(
+            input(min: 1, max: 2, wasteClass: WasteClass.classI),
+            MeasurementContext.waste,
+          ),
+          [
+            const ParameterFieldError(
+              ParameterField.limitMin,
+              ParameterFieldErrorType.invalid,
+            ),
+            const ParameterFieldError(
+              ParameterField.limitMax,
+              ParameterFieldErrorType.invalid,
+            ),
+          ],
+        );
+      });
+
+      test('normalização preserva a classe', () {
+        expect(
+          normalizeParameterInput(input(wasteClass: WasteClass.classIIB))
+              .wasteClass,
+          WasteClass.classIIB,
+        );
+      });
+    });
   });
 
   group('entrada', () {
-    List<EntryFieldError> entryErrors(MeasurementEntry e) =>
-        validateEntry(normalizeEntry(e));
+    List<EntryFieldError> entryErrors(
+      MeasurementEntry e, [
+      MeasurementContext context = MeasurementContext.noise,
+    ]) => validateEntry(normalizeEntry(e), context);
 
     test('valor 0 é válido, com ou sem nota', () {
       expect(entryErrors(const MeasurementEntry(value: 0)), isEmpty);
@@ -114,6 +212,58 @@ void main() {
         normalizeEntry(const MeasurementEntry(value: 1, note: ' ')).note,
         isNull,
       );
+    });
+
+    test('armazenada fora de resíduos é inválida', () {
+      expect(entryErrors(const MeasurementEntry(value: 1, stored: 2)), [
+        const EntryFieldError(EntryField.stored, EntryFieldErrorType.invalid),
+      ]);
+    });
+
+    group('resíduo', () {
+      List<EntryFieldError> waste(MeasurementEntry e) =>
+          entryErrors(e, MeasurementContext.waste);
+
+      test('gerada e armazenada, 0 vale', () {
+        expect(waste(const MeasurementEntry(value: 115, stored: 95)), isEmpty);
+        expect(waste(const MeasurementEntry(value: 0, stored: 0)), isEmpty);
+      });
+
+      test('só a gerada pede a armazenada', () {
+        expect(waste(const MeasurementEntry(value: 310)), [
+          const EntryFieldError(
+            EntryField.stored,
+            EntryFieldErrorType.required,
+          ),
+        ]);
+      });
+
+      test('só a armazenada pede a gerada', () {
+        expect(waste(const MeasurementEntry(stored: 20)), [
+          const EntryFieldError(EntryField.value, EntryFieldErrorType.required),
+        ]);
+      });
+
+      test('negativos e não finitos são inválidos', () {
+        expect(waste(const MeasurementEntry(value: -1, stored: double.nan)), [
+          const EntryFieldError(EntryField.value, EntryFieldErrorType.invalid),
+          const EntryFieldError(EntryField.stored, EntryFieldErrorType.invalid),
+        ]);
+      });
+
+      test('sem medição com justificativa', () {
+        expect(waste(const MeasurementEntry(note: 'Nada gerado')), isEmpty);
+        expect(waste(const MeasurementEntry()), [
+          const EntryFieldError(EntryField.note, EntryFieldErrorType.required),
+        ]);
+      });
+
+      test('normalização preserva a armazenada', () {
+        expect(
+          normalizeEntry(const MeasurementEntry(value: 1, stored: 2)).stored,
+          2,
+        );
+      });
     });
   });
 }

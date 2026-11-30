@@ -24,6 +24,9 @@ class MeasurementParameters extends Table with EntityColumns {
   RealColumn get limitMin => real().nullable()();
   RealColumn get limitMax => real().nullable()();
   DateTimeColumn get archivedAt => dateTime().nullable()();
+
+  /// `WasteClass.code`; só no contexto `waste` (v4, task 016).
+  TextColumn get wasteClass => text().nullable()();
 }
 
 // Uma medição viva por parâmetro e período.
@@ -41,4 +44,7 @@ class Measurements extends Table with EntityColumns {
   /// `null` = sem medição no período, com justificativa em [note].
   RealColumn get value => real().nullable()();
   TextColumn get note => text().nullable()();
+
+  /// Quantidade armazenada; só no contexto `waste` (v4, task 016).
+  RealColumn get storedValue => real().nullable()();
 }

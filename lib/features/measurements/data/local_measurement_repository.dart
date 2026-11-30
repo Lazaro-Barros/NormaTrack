@@ -217,6 +217,7 @@ class LocalMeasurementRepository implements MeasurementRepository {
             startDate: data.startDate,
             limitMin: Value(data.limitMin),
             limitMax: Value(data.limitMax),
+            wasteClass: Value(data.wasteClass?.code),
           ),
         );
     return (await findParameter(id))!;
@@ -253,6 +254,7 @@ class LocalMeasurementRepository implements MeasurementRepository {
         startDate: Value(data.startDate),
         limitMin: Value(data.limitMin),
         limitMax: Value(data.limitMax),
+        wasteClass: Value(data.wasteClass?.code),
         updatedAt: Value(_clock()),
       ),
     );
@@ -355,7 +357,10 @@ class LocalMeasurementRepository implements MeasurementRepository {
       }
       final clean = entry == null ? null : normalizeEntry(entry);
       if (clean != null) {
-        final entryErrors = validateEntry(clean);
+        final entryErrors = validateEntry(
+          clean,
+          MeasurementContext.fromCode(row.context),
+        );
         if (entryErrors.isNotEmpty) errors[id] = entryErrors;
       }
       normalized[id] = clean;
@@ -391,6 +396,7 @@ class LocalMeasurementRepository implements MeasurementRepository {
                 parameterId: id,
                 periodStart: period.start,
                 value: Value(entry.value),
+                storedValue: Value(entry.stored),
                 note: Value(entry.note),
               ),
             );
@@ -400,6 +406,7 @@ class LocalMeasurementRepository implements MeasurementRepository {
         )..where((m) => m.id.equals(existing.id))).write(
           MeasurementsCompanion(
             value: Value(entry.value),
+            storedValue: Value(entry.stored),
             note: Value(entry.note),
             updatedAt: Value(now),
           ),
@@ -441,7 +448,7 @@ class LocalMeasurementRepository implements MeasurementRepository {
     String? exceptId,
   }) async {
     final data = normalizeParameterInput(input);
-    final errors = validateParameter(data);
+    final errors = validateParameter(data, context);
     if (data.name.isNotEmpty) {
       final key = normalizeForSearch(data.name);
       final siblings = await (_db.select(

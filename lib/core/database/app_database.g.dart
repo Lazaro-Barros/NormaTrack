@@ -3763,6 +3763,17 @@ class $MeasurementParametersTable extends MeasurementParameters
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _wasteClassMeta = const VerificationMeta(
+    'wasteClass',
+  );
+  @override
+  late final GeneratedColumn<String> wasteClass = GeneratedColumn<String>(
+    'waste_class',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3779,6 +3790,7 @@ class $MeasurementParametersTable extends MeasurementParameters
     limitMin,
     limitMax,
     archivedAt,
+    wasteClass,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3883,6 +3895,12 @@ class $MeasurementParametersTable extends MeasurementParameters
         archivedAt.isAcceptableOrUnknown(data['archived_at']!, _archivedAtMeta),
       );
     }
+    if (data.containsKey('waste_class')) {
+      context.handle(
+        _wasteClassMeta,
+        wasteClass.isAcceptableOrUnknown(data['waste_class']!, _wasteClassMeta),
+      );
+    }
     return context;
   }
 
@@ -3953,6 +3971,10 @@ class $MeasurementParametersTable extends MeasurementParameters
         DriftSqlType.dateTime,
         data['${effectivePrefix}archived_at'],
       ),
+      wasteClass: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}waste_class'],
+      ),
     );
   }
 
@@ -3985,6 +4007,9 @@ class MeasurementParameterRow extends DataClass
   final double? limitMin;
   final double? limitMax;
   final DateTime? archivedAt;
+
+  /// `WasteClass.code`; só no contexto `waste` (v4, task 016).
+  final String? wasteClass;
   const MeasurementParameterRow({
     required this.id,
     required this.createdAt,
@@ -4000,6 +4025,7 @@ class MeasurementParameterRow extends DataClass
     this.limitMin,
     this.limitMax,
     this.archivedAt,
+    this.wasteClass,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4032,6 +4058,9 @@ class MeasurementParameterRow extends DataClass
     if (!nullToAbsent || archivedAt != null) {
       map['archived_at'] = Variable<DateTime>(archivedAt);
     }
+    if (!nullToAbsent || wasteClass != null) {
+      map['waste_class'] = Variable<String>(wasteClass);
+    }
     return map;
   }
 
@@ -4059,6 +4088,9 @@ class MeasurementParameterRow extends DataClass
       archivedAt: archivedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(archivedAt),
+      wasteClass: wasteClass == null && nullToAbsent
+          ? const Value.absent()
+          : Value(wasteClass),
     );
   }
 
@@ -4082,6 +4114,7 @@ class MeasurementParameterRow extends DataClass
       limitMin: serializer.fromJson<double?>(json['limitMin']),
       limitMax: serializer.fromJson<double?>(json['limitMax']),
       archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
+      wasteClass: serializer.fromJson<String?>(json['wasteClass']),
     );
   }
   @override
@@ -4102,6 +4135,7 @@ class MeasurementParameterRow extends DataClass
       'limitMin': serializer.toJson<double?>(limitMin),
       'limitMax': serializer.toJson<double?>(limitMax),
       'archivedAt': serializer.toJson<DateTime?>(archivedAt),
+      'wasteClass': serializer.toJson<String?>(wasteClass),
     };
   }
 
@@ -4120,6 +4154,7 @@ class MeasurementParameterRow extends DataClass
     Value<double?> limitMin = const Value.absent(),
     Value<double?> limitMax = const Value.absent(),
     Value<DateTime?> archivedAt = const Value.absent(),
+    Value<String?> wasteClass = const Value.absent(),
   }) => MeasurementParameterRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -4135,6 +4170,7 @@ class MeasurementParameterRow extends DataClass
     limitMin: limitMin.present ? limitMin.value : this.limitMin,
     limitMax: limitMax.present ? limitMax.value : this.limitMax,
     archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
+    wasteClass: wasteClass.present ? wasteClass.value : this.wasteClass,
   );
   MeasurementParameterRow copyWithCompanion(
     MeasurementParametersCompanion data,
@@ -4156,6 +4192,9 @@ class MeasurementParameterRow extends DataClass
       archivedAt: data.archivedAt.present
           ? data.archivedAt.value
           : this.archivedAt,
+      wasteClass: data.wasteClass.present
+          ? data.wasteClass.value
+          : this.wasteClass,
     );
   }
 
@@ -4175,7 +4214,8 @@ class MeasurementParameterRow extends DataClass
           ..write('startDate: $startDate, ')
           ..write('limitMin: $limitMin, ')
           ..write('limitMax: $limitMax, ')
-          ..write('archivedAt: $archivedAt')
+          ..write('archivedAt: $archivedAt, ')
+          ..write('wasteClass: $wasteClass')
           ..write(')'))
         .toString();
   }
@@ -4196,6 +4236,7 @@ class MeasurementParameterRow extends DataClass
     limitMin,
     limitMax,
     archivedAt,
+    wasteClass,
   );
   @override
   bool operator ==(Object other) =>
@@ -4214,7 +4255,8 @@ class MeasurementParameterRow extends DataClass
           other.startDate == this.startDate &&
           other.limitMin == this.limitMin &&
           other.limitMax == this.limitMax &&
-          other.archivedAt == this.archivedAt);
+          other.archivedAt == this.archivedAt &&
+          other.wasteClass == this.wasteClass);
 }
 
 class MeasurementParametersCompanion
@@ -4233,6 +4275,7 @@ class MeasurementParametersCompanion
   final Value<double?> limitMin;
   final Value<double?> limitMax;
   final Value<DateTime?> archivedAt;
+  final Value<String?> wasteClass;
   final Value<int> rowid;
   const MeasurementParametersCompanion({
     this.id = const Value.absent(),
@@ -4249,6 +4292,7 @@ class MeasurementParametersCompanion
     this.limitMin = const Value.absent(),
     this.limitMax = const Value.absent(),
     this.archivedAt = const Value.absent(),
+    this.wasteClass = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MeasurementParametersCompanion.insert({
@@ -4266,6 +4310,7 @@ class MeasurementParametersCompanion
     this.limitMin = const Value.absent(),
     this.limitMax = const Value.absent(),
     this.archivedAt = const Value.absent(),
+    this.wasteClass = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -4291,6 +4336,7 @@ class MeasurementParametersCompanion
     Expression<double>? limitMin,
     Expression<double>? limitMax,
     Expression<DateTime>? archivedAt,
+    Expression<String>? wasteClass,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4308,6 +4354,7 @@ class MeasurementParametersCompanion
       if (limitMin != null) 'limit_min': limitMin,
       if (limitMax != null) 'limit_max': limitMax,
       if (archivedAt != null) 'archived_at': archivedAt,
+      if (wasteClass != null) 'waste_class': wasteClass,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -4327,6 +4374,7 @@ class MeasurementParametersCompanion
     Value<double?>? limitMin,
     Value<double?>? limitMax,
     Value<DateTime?>? archivedAt,
+    Value<String?>? wasteClass,
     Value<int>? rowid,
   }) {
     return MeasurementParametersCompanion(
@@ -4344,6 +4392,7 @@ class MeasurementParametersCompanion
       limitMin: limitMin ?? this.limitMin,
       limitMax: limitMax ?? this.limitMax,
       archivedAt: archivedAt ?? this.archivedAt,
+      wasteClass: wasteClass ?? this.wasteClass,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4395,6 +4444,9 @@ class MeasurementParametersCompanion
     if (archivedAt.present) {
       map['archived_at'] = Variable<DateTime>(archivedAt.value);
     }
+    if (wasteClass.present) {
+      map['waste_class'] = Variable<String>(wasteClass.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4418,6 +4470,7 @@ class MeasurementParametersCompanion
           ..write('limitMin: $limitMin, ')
           ..write('limitMax: $limitMax, ')
           ..write('archivedAt: $archivedAt, ')
+          ..write('wasteClass: $wasteClass, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4513,6 +4566,17 @@ class $MeasurementsTable extends Measurements
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _storedValueMeta = const VerificationMeta(
+    'storedValue',
+  );
+  @override
+  late final GeneratedColumn<double> storedValue = GeneratedColumn<double>(
+    'stored_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4523,6 +4587,7 @@ class $MeasurementsTable extends Measurements
     periodStart,
     value,
     note,
+    storedValue,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4586,6 +4651,15 @@ class $MeasurementsTable extends Measurements
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('stored_value')) {
+      context.handle(
+        _storedValueMeta,
+        storedValue.isAcceptableOrUnknown(
+          data['stored_value']!,
+          _storedValueMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4629,6 +4703,10 @@ class $MeasurementsTable extends Measurements
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      storedValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}stored_value'],
+      ),
     );
   }
 
@@ -4654,6 +4732,9 @@ class MeasurementRow extends DataClass implements Insertable<MeasurementRow> {
   /// `null` = sem medição no período, com justificativa em [note].
   final double? value;
   final String? note;
+
+  /// Quantidade armazenada; só no contexto `waste` (v4, task 016).
+  final double? storedValue;
   const MeasurementRow({
     required this.id,
     required this.createdAt,
@@ -4663,6 +4744,7 @@ class MeasurementRow extends DataClass implements Insertable<MeasurementRow> {
     required this.periodStart,
     this.value,
     this.note,
+    this.storedValue,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4685,6 +4767,9 @@ class MeasurementRow extends DataClass implements Insertable<MeasurementRow> {
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
+    if (!nullToAbsent || storedValue != null) {
+      map['stored_value'] = Variable<double>(storedValue);
+    }
     return map;
   }
 
@@ -4702,6 +4787,9 @@ class MeasurementRow extends DataClass implements Insertable<MeasurementRow> {
           ? const Value.absent()
           : Value(value),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      storedValue: storedValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(storedValue),
     );
   }
 
@@ -4719,6 +4807,7 @@ class MeasurementRow extends DataClass implements Insertable<MeasurementRow> {
       periodStart: serializer.fromJson<DateTime>(json['periodStart']),
       value: serializer.fromJson<double?>(json['value']),
       note: serializer.fromJson<String?>(json['note']),
+      storedValue: serializer.fromJson<double?>(json['storedValue']),
     );
   }
   @override
@@ -4733,6 +4822,7 @@ class MeasurementRow extends DataClass implements Insertable<MeasurementRow> {
       'periodStart': serializer.toJson<DateTime>(periodStart),
       'value': serializer.toJson<double?>(value),
       'note': serializer.toJson<String?>(note),
+      'storedValue': serializer.toJson<double?>(storedValue),
     };
   }
 
@@ -4745,6 +4835,7 @@ class MeasurementRow extends DataClass implements Insertable<MeasurementRow> {
     DateTime? periodStart,
     Value<double?> value = const Value.absent(),
     Value<String?> note = const Value.absent(),
+    Value<double?> storedValue = const Value.absent(),
   }) => MeasurementRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -4754,6 +4845,7 @@ class MeasurementRow extends DataClass implements Insertable<MeasurementRow> {
     periodStart: periodStart ?? this.periodStart,
     value: value.present ? value.value : this.value,
     note: note.present ? note.value : this.note,
+    storedValue: storedValue.present ? storedValue.value : this.storedValue,
   );
   MeasurementRow copyWithCompanion(MeasurementsCompanion data) {
     return MeasurementRow(
@@ -4769,6 +4861,9 @@ class MeasurementRow extends DataClass implements Insertable<MeasurementRow> {
           : this.periodStart,
       value: data.value.present ? data.value.value : this.value,
       note: data.note.present ? data.note.value : this.note,
+      storedValue: data.storedValue.present
+          ? data.storedValue.value
+          : this.storedValue,
     );
   }
 
@@ -4782,7 +4877,8 @@ class MeasurementRow extends DataClass implements Insertable<MeasurementRow> {
           ..write('parameterId: $parameterId, ')
           ..write('periodStart: $periodStart, ')
           ..write('value: $value, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('storedValue: $storedValue')
           ..write(')'))
         .toString();
   }
@@ -4797,6 +4893,7 @@ class MeasurementRow extends DataClass implements Insertable<MeasurementRow> {
     periodStart,
     value,
     note,
+    storedValue,
   );
   @override
   bool operator ==(Object other) =>
@@ -4809,7 +4906,8 @@ class MeasurementRow extends DataClass implements Insertable<MeasurementRow> {
           other.parameterId == this.parameterId &&
           other.periodStart == this.periodStart &&
           other.value == this.value &&
-          other.note == this.note);
+          other.note == this.note &&
+          other.storedValue == this.storedValue);
 }
 
 class MeasurementsCompanion extends UpdateCompanion<MeasurementRow> {
@@ -4821,6 +4919,7 @@ class MeasurementsCompanion extends UpdateCompanion<MeasurementRow> {
   final Value<DateTime> periodStart;
   final Value<double?> value;
   final Value<String?> note;
+  final Value<double?> storedValue;
   final Value<int> rowid;
   const MeasurementsCompanion({
     this.id = const Value.absent(),
@@ -4831,6 +4930,7 @@ class MeasurementsCompanion extends UpdateCompanion<MeasurementRow> {
     this.periodStart = const Value.absent(),
     this.value = const Value.absent(),
     this.note = const Value.absent(),
+    this.storedValue = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MeasurementsCompanion.insert({
@@ -4842,6 +4942,7 @@ class MeasurementsCompanion extends UpdateCompanion<MeasurementRow> {
     required DateTime periodStart,
     this.value = const Value.absent(),
     this.note = const Value.absent(),
+    this.storedValue = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -4857,6 +4958,7 @@ class MeasurementsCompanion extends UpdateCompanion<MeasurementRow> {
     Expression<String>? periodStart,
     Expression<double>? value,
     Expression<String>? note,
+    Expression<double>? storedValue,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4868,6 +4970,7 @@ class MeasurementsCompanion extends UpdateCompanion<MeasurementRow> {
       if (periodStart != null) 'period_start': periodStart,
       if (value != null) 'value': value,
       if (note != null) 'note': note,
+      if (storedValue != null) 'stored_value': storedValue,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -4881,6 +4984,7 @@ class MeasurementsCompanion extends UpdateCompanion<MeasurementRow> {
     Value<DateTime>? periodStart,
     Value<double?>? value,
     Value<String?>? note,
+    Value<double?>? storedValue,
     Value<int>? rowid,
   }) {
     return MeasurementsCompanion(
@@ -4892,6 +4996,7 @@ class MeasurementsCompanion extends UpdateCompanion<MeasurementRow> {
       periodStart: periodStart ?? this.periodStart,
       value: value ?? this.value,
       note: note ?? this.note,
+      storedValue: storedValue ?? this.storedValue,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4925,6 +5030,9 @@ class MeasurementsCompanion extends UpdateCompanion<MeasurementRow> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (storedValue.present) {
+      map['stored_value'] = Variable<double>(storedValue.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4942,6 +5050,7 @@ class MeasurementsCompanion extends UpdateCompanion<MeasurementRow> {
           ..write('periodStart: $periodStart, ')
           ..write('value: $value, ')
           ..write('note: $note, ')
+          ..write('storedValue: $storedValue, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7789,6 +7898,7 @@ typedef $$MeasurementParametersTableCreateCompanionBuilder =
       Value<double?> limitMin,
       Value<double?> limitMax,
       Value<DateTime?> archivedAt,
+      Value<String?> wasteClass,
       Value<int> rowid,
     });
 typedef $$MeasurementParametersTableUpdateCompanionBuilder =
@@ -7807,6 +7917,7 @@ typedef $$MeasurementParametersTableUpdateCompanionBuilder =
       Value<double?> limitMin,
       Value<double?> limitMax,
       Value<DateTime?> archivedAt,
+      Value<String?> wasteClass,
       Value<int> rowid,
     });
 
@@ -7934,6 +8045,11 @@ class $$MeasurementParametersTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get wasteClass => $composableBuilder(
+    column: $table.wasteClass,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$CompaniesTableFilterComposer get companyId {
     final $$CompaniesTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -8057,6 +8173,11 @@ class $$MeasurementParametersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get wasteClass => $composableBuilder(
+    column: $table.wasteClass,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$CompaniesTableOrderingComposer get companyId {
     final $$CompaniesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -8128,6 +8249,11 @@ class $$MeasurementParametersTableAnnotationComposer
 
   GeneratedColumn<DateTime> get archivedAt => $composableBuilder(
     column: $table.archivedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get wasteClass => $composableBuilder(
+    column: $table.wasteClass,
     builder: (column) => column,
   );
 
@@ -8233,6 +8359,7 @@ class $$MeasurementParametersTableTableManager
                 Value<double?> limitMin = const Value.absent(),
                 Value<double?> limitMax = const Value.absent(),
                 Value<DateTime?> archivedAt = const Value.absent(),
+                Value<String?> wasteClass = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MeasurementParametersCompanion(
                 id: id,
@@ -8249,6 +8376,7 @@ class $$MeasurementParametersTableTableManager
                 limitMin: limitMin,
                 limitMax: limitMax,
                 archivedAt: archivedAt,
+                wasteClass: wasteClass,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8267,6 +8395,7 @@ class $$MeasurementParametersTableTableManager
                 Value<double?> limitMin = const Value.absent(),
                 Value<double?> limitMax = const Value.absent(),
                 Value<DateTime?> archivedAt = const Value.absent(),
+                Value<String?> wasteClass = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MeasurementParametersCompanion.insert(
                 id: id,
@@ -8283,6 +8412,7 @@ class $$MeasurementParametersTableTableManager
                 limitMin: limitMin,
                 limitMax: limitMax,
                 archivedAt: archivedAt,
+                wasteClass: wasteClass,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -8391,6 +8521,7 @@ typedef $$MeasurementsTableCreateCompanionBuilder =
       required DateTime periodStart,
       Value<double?> value,
       Value<String?> note,
+      Value<double?> storedValue,
       Value<int> rowid,
     });
 typedef $$MeasurementsTableUpdateCompanionBuilder =
@@ -8403,6 +8534,7 @@ typedef $$MeasurementsTableUpdateCompanionBuilder =
       Value<DateTime> periodStart,
       Value<double?> value,
       Value<String?> note,
+      Value<double?> storedValue,
       Value<int> rowid,
     });
 
@@ -8471,6 +8603,11 @@ class $$MeasurementsTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get storedValue => $composableBuilder(
+    column: $table.storedValue,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8543,6 +8680,11 @@ class $$MeasurementsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get storedValue => $composableBuilder(
+    column: $table.storedValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$MeasurementParametersTableOrderingComposer get parameterId {
     final $$MeasurementParametersTableOrderingComposer composer =
         $composerBuilder(
@@ -8600,6 +8742,11 @@ class $$MeasurementsTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<double> get storedValue => $composableBuilder(
+    column: $table.storedValue,
+    builder: (column) => column,
+  );
 
   $$MeasurementParametersTableAnnotationComposer get parameterId {
     final $$MeasurementParametersTableAnnotationComposer composer =
@@ -8662,6 +8809,7 @@ class $$MeasurementsTableTableManager
                 Value<DateTime> periodStart = const Value.absent(),
                 Value<double?> value = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<double?> storedValue = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MeasurementsCompanion(
                 id: id,
@@ -8672,6 +8820,7 @@ class $$MeasurementsTableTableManager
                 periodStart: periodStart,
                 value: value,
                 note: note,
+                storedValue: storedValue,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8684,6 +8833,7 @@ class $$MeasurementsTableTableManager
                 required DateTime periodStart,
                 Value<double?> value = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<double?> storedValue = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MeasurementsCompanion.insert(
                 id: id,
@@ -8694,6 +8844,7 @@ class $$MeasurementsTableTableManager
                 periodStart: periodStart,
                 value: value,
                 note: note,
+                storedValue: storedValue,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

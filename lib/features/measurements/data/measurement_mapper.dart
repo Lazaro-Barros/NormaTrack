@@ -3,6 +3,7 @@ import '../domain/measurement.dart';
 import '../domain/measurement_context.dart';
 import '../domain/measurement_frequency.dart';
 import '../domain/measurement_parameter.dart';
+import '../domain/waste_class.dart';
 
 // Enums vão para o banco pelo `code` (D007). Código desconhecido vindo do
 // banco lança `ArgumentError`: é corrupção, não entrada do usuário.
@@ -19,6 +20,10 @@ MeasurementParameter parameterFromRow(MeasurementParameterRow row) =>
       startDate: row.startDate,
       limitMin: row.limitMin,
       limitMax: row.limitMax,
+      wasteClass: switch (row.wasteClass) {
+        final code? => WasteClass.fromCode(code),
+        null => null,
+      },
       archivedAt: row.archivedAt,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
@@ -29,6 +34,7 @@ Measurement measurementFromRow(MeasurementRow row) => Measurement(
   parameterId: row.parameterId,
   periodStart: row.periodStart,
   value: row.value,
+  stored: row.storedValue,
   note: row.note,
   createdAt: row.createdAt,
   updatedAt: row.updatedAt,

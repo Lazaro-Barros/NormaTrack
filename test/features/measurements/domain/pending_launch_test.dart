@@ -243,6 +243,54 @@ void main() {
     },
   );
 
+  test('resíduos semanais e mensais cobram em separado', () {
+    final weekly = param(
+      'w',
+      context: MeasurementContext.waste,
+      start: DateTime(2026, 11, 16),
+    );
+    final monthly = param(
+      'mo',
+      context: MeasurementContext.waste,
+      frequency: MeasurementFrequency.monthly,
+      start: DateTime(2026, 10, 5),
+    );
+    final result = pendingLaunches(
+      parameters: [weekly, monthly],
+      measurements: [m('w', DateTime(2026, 11, 16))],
+      today: today,
+    );
+    expect(result, [
+      pending(
+        DateTime(2026, 10, 1),
+        PendingKind.overdue,
+        0,
+        1,
+        context: MeasurementContext.waste,
+        frequency: MeasurementFrequency.monthly,
+      ),
+      pending(
+        DateTime(2026, 11, 1),
+        PendingKind.toLaunch,
+        0,
+        1,
+        context: MeasurementContext.waste,
+        frequency: MeasurementFrequency.monthly,
+      ),
+      pending(
+        DateTime(2026, 11, 23),
+        PendingKind.toLaunch,
+        0,
+        1,
+        context: MeasurementContext.waste,
+      ),
+    ]);
+    expect(
+      [for (final g in groupPendingLaunches(result)) (g.frequency, g.total)],
+      [(MeasurementFrequency.monthly, 2), (MeasurementFrequency.weekly, 1)],
+    );
+  });
+
   group('groupPendingLaunches', () {
     test('vazio', () => expect(groupPendingLaunches(const []), isEmpty));
 

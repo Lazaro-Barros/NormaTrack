@@ -14,6 +14,8 @@ String launchRouteFor(PendingGroup g) => switch (g.context) {
     g.companyId,
     week: g.oldest.period.start,
   ),
+  // TODO(RF-AMB-03): tela de lançamento de resíduos (task 016, passo 4).
+  MeasurementContext.waste => AppRoutes.module(g.companyId, g.context.module),
   // TODO(RF-AMB-07): tela de lançamento da ETE/ETA na task 017.
   MeasurementContext.effluent ||
   MeasurementContext.water => AppRoutes.module(g.companyId, g.context.module),
@@ -21,6 +23,7 @@ String launchRouteFor(PendingGroup g) => switch (g.context) {
 
 IconData _iconFor(MeasurementContext c) => switch (c) {
   MeasurementContext.noise => Icons.graphic_eq,
+  MeasurementContext.waste => Icons.recycling,
   MeasurementContext.effluent ||
   MeasurementContext.water => Icons.water_drop_outlined,
 };

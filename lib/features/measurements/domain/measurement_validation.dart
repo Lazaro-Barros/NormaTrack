@@ -1,9 +1,10 @@
 import 'package:meta/meta.dart';
 
 import 'measurement.dart';
+import 'measurement_context.dart';
 import 'measurement_parameter.dart';
 
-enum ParameterField { name, frequency, limitMin, limitMax }
+enum ParameterField { name, frequency, limitMin, limitMax, wasteClass }
 
 enum ParameterFieldErrorType {
   required,
@@ -33,7 +34,7 @@ class ParameterFieldError {
   String toString() => 'ParameterFieldError(${field.name}, ${type.name})';
 }
 
-enum EntryField { value, note }
+enum EntryField { value, stored, note }
 
 enum EntryFieldErrorType { required, invalid }
 
@@ -75,26 +76,37 @@ MeasurementParameterInput normalizeParameterInput(
     startDate: DateTime(start.year, start.month, start.day),
     limitMin: input.limitMin,
     limitMax: input.limitMax,
+    wasteClass: input.wasteClass,
   );
 }
 
-/// Valida um input já normalizado. Duplicado e frequência travada são
-/// verificados no repositório. Lista vazia = válido.
-List<ParameterFieldError> validateParameter(MeasurementParameterInput input) {
+/// Valida um input já normalizado do [context]. Duplicado e frequência
+/// travada são verificados no repositório. Lista vazia = válido.
+List<ParameterFieldError> validateParameter(
+  MeasurementParameterInput input,
+  MeasurementContext context,
+) {
   final min = input.limitMin;
   final max = input.limitMax;
+  final waste = context == MeasurementContext.waste;
   return [
     if (input.name.isEmpty)
       const ParameterFieldError(
         ParameterField.name,
         ParameterFieldErrorType.required,
       ),
-    if (min != null && !min.isFinite)
+    if (!context.frequencies.contains(input.frequency))
+      const ParameterFieldError(
+        ParameterField.frequency,
+        ParameterFieldErrorType.invalid,
+      ),
+    // TODO(RF-AMB-03): resíduos sem limites (suposição, C29).
+    if (min != null && (waste || !min.isFinite))
       const ParameterFieldError(
         ParameterField.limitMin,
         ParameterFieldErrorType.invalid,
       ),
-    if (max != null && !max.isFinite)
+    if (max != null && (waste || !max.isFinite))
       const ParameterFieldError(
         ParameterField.limitMax,
         ParameterFieldErrorType.invalid,
@@ -104,21 +116,50 @@ List<ParameterFieldError> validateParameter(MeasurementParameterInput input) {
         ParameterField.limitMax,
         ParameterFieldErrorType.limitsInverted,
       ),
+    if (waste && input.wasteClass == null)
+      const ParameterFieldError(
+        ParameterField.wasteClass,
+        ParameterFieldErrorType.required,
+      ),
+    if (!waste && input.wasteClass != null)
+      const ParameterFieldError(
+        ParameterField.wasteClass,
+        ParameterFieldErrorType.invalid,
+      ),
   ];
 }
 
 /// Nota sem espaços sobrando; vazia vira `null`.
-MeasurementEntry normalizeEntry(MeasurementEntry entry) =>
-    MeasurementEntry(value: entry.value, note: _clean(entry.note));
+MeasurementEntry normalizeEntry(MeasurementEntry entry) => MeasurementEntry(
+  value: entry.value,
+  stored: entry.stored,
+  note: _clean(entry.note),
+);
 
-/// Valida uma entrada já normalizada: sem valor, a justificativa é
-/// obrigatória (C26). Lista vazia = válido.
-List<EntryFieldError> validateEntry(MeasurementEntry entry) {
+/// Valida uma entrada já normalizada do [context]: sem valor, a justificativa
+/// é obrigatória (C26); em resíduos, gerada ([MeasurementEntry.value]) e
+/// armazenada ([MeasurementEntry.stored]) vêm juntas e não são negativas
+/// (C29); fora de resíduos não há armazenada. Lista vazia = válido.
+List<EntryFieldError> validateEntry(
+  MeasurementEntry entry,
+  MeasurementContext context,
+) {
   final value = entry.value;
+  final stored = entry.stored;
+  final waste = context == MeasurementContext.waste;
+  bool bad(double v) => !v.isFinite || (waste && v < 0);
   return [
-    if (value == null && entry.note == null)
+    if (value == null && stored == null && entry.note == null)
       const EntryFieldError(EntryField.note, EntryFieldErrorType.required),
-    if (value != null && !value.isFinite)
+    if (value != null && bad(value))
       const EntryFieldError(EntryField.value, EntryFieldErrorType.invalid),
+    if (waste && value == null && stored != null)
+      const EntryFieldError(EntryField.value, EntryFieldErrorType.required),
+    if (!waste && stored != null)
+      const EntryFieldError(EntryField.stored, EntryFieldErrorType.invalid)
+    else if (stored != null && bad(stored))
+      const EntryFieldError(EntryField.stored, EntryFieldErrorType.invalid),
+    if (waste && value != null && stored == null)
+      const EntryFieldError(EntryField.stored, EntryFieldErrorType.required),
   ];
 }

@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 import 'measurement_context.dart';
 import 'measurement_frequency.dart';
 import 'measurement_period.dart';
+import 'waste_class.dart';
 
 /// Resultado de comparar um valor com os limites do parâmetro.
 enum LimitStatus { noLimits, withinLimits, belowMin, aboveMax }
@@ -17,6 +18,7 @@ class MeasurementParameterInput {
     required this.startDate,
     this.limitMin,
     this.limitMax,
+    this.wasteClass,
   });
 
   final String name;
@@ -28,6 +30,9 @@ class MeasurementParameterInput {
   final double? limitMin;
   final double? limitMax;
 
+  /// Só em resíduos (obrigatória lá).
+  final WasteClass? wasteClass;
+
   @override
   bool operator ==(Object other) =>
       other is MeasurementParameterInput &&
@@ -36,16 +41,24 @@ class MeasurementParameterInput {
       other.frequency == frequency &&
       other.startDate == startDate &&
       other.limitMin == limitMin &&
-      other.limitMax == limitMax;
+      other.limitMax == limitMax &&
+      other.wasteClass == wasteClass;
 
   @override
-  int get hashCode =>
-      Object.hash(name, unit, frequency, startDate, limitMin, limitMax);
+  int get hashCode => Object.hash(
+    name,
+    unit,
+    frequency,
+    startDate,
+    limitMin,
+    limitMax,
+    wasteClass,
+  );
 
   @override
   String toString() =>
       'MeasurementParameterInput($name, $unit, ${frequency.code}, $startDate, '
-      '$limitMin..$limitMax)';
+      '$limitMin..$limitMax, ${wasteClass?.code})';
 }
 
 /// Ponto de ruído ou parâmetro de estação (pH, vazão, insumo…) de uma empresa.
@@ -62,6 +75,7 @@ class MeasurementParameter {
     required this.startDate,
     this.limitMin,
     this.limitMax,
+    this.wasteClass,
     this.archivedAt,
     required this.createdAt,
     required this.updatedAt,
@@ -81,6 +95,9 @@ class MeasurementParameter {
   final DateTime startDate;
   final double? limitMin;
   final double? limitMax;
+
+  /// Classe do tipo de resíduo; `null` fora de resíduos.
+  final WasteClass? wasteClass;
 
   /// UTC. `null` = ativo.
   final DateTime? archivedAt;
@@ -113,6 +130,7 @@ class MeasurementParameter {
     startDate: startDate,
     limitMin: limitMin,
     limitMax: limitMax,
+    wasteClass: wasteClass,
   );
 
   @override

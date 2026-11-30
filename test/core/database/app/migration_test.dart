@@ -10,6 +10,7 @@ import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
+import 'generated/schema_v4.dart' as v4;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -236,6 +237,102 @@ void main() {
         );
         expect(await newDb.select(newDb.measurementParameters).get(), isEmpty);
         expect(await newDb.select(newDb.measurements).get(), isEmpty);
+      },
+    );
+  });
+
+  // A v4 só acrescenta colunas nulas (task 016); parâmetros e medições da v3
+  // continuam iguais e as colunas novas ficam nulas.
+  test('migration from v3 to v4 does not corrupt data', () async {
+    const at = '2026-11-26T12:00:00.000Z';
+    const company = v3.CompaniesData(
+      id: 'c1',
+      createdAt: at,
+      updatedAt: at,
+      legalName: 'Alfa',
+    );
+    const parameter = v3.MeasurementParametersData(
+      id: 'p1',
+      createdAt: at,
+      updatedAt: at,
+      companyId: 'c1',
+      context: 'noise',
+      name: 'Portão principal',
+      unit: 'dB(A)',
+      frequency: 'weekly',
+      position: 0,
+      startDate: '2026-11-18',
+      limitMax: 70,
+      archivedAt: at,
+    );
+    const measured = v3.MeasurementsData(
+      id: 'm1',
+      createdAt: at,
+      updatedAt: at,
+      parameterId: 'p1',
+      periodStart: '2026-11-16',
+      value: 61.8,
+      note: 'chuva',
+    );
+    const skipped = v3.MeasurementsData(
+      id: 'm2',
+      createdAt: at,
+      updatedAt: at,
+      deletedAt: at,
+      parameterId: 'p1',
+      periodStart: '2026-11-23',
+      note: 'Fábrica parada',
+    );
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 3,
+      newVersion: 4,
+      createOld: v3.DatabaseAtV3.new,
+      createNew: v4.DatabaseAtV4.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(oldDb.companies, company);
+        batch.insert(oldDb.measurementParameters, parameter);
+        batch.insertAll(oldDb.measurements, [measured, skipped]);
+      },
+      validateItems: (newDb) async {
+        final params = await newDb.select(newDb.measurementParameters).get();
+        expect(params, [
+          const v4.MeasurementParametersData(
+            id: 'p1',
+            createdAt: at,
+            updatedAt: at,
+            companyId: 'c1',
+            context: 'noise',
+            name: 'Portão principal',
+            unit: 'dB(A)',
+            frequency: 'weekly',
+            position: 0,
+            startDate: '2026-11-18',
+            limitMax: 70,
+            archivedAt: at,
+          ),
+        ]);
+        expect(await newDb.select(newDb.measurements).get(), [
+          const v4.MeasurementsData(
+            id: 'm1',
+            createdAt: at,
+            updatedAt: at,
+            parameterId: 'p1',
+            periodStart: '2026-11-16',
+            value: 61.8,
+            note: 'chuva',
+          ),
+          const v4.MeasurementsData(
+            id: 'm2',
+            createdAt: at,
+            updatedAt: at,
+            deletedAt: at,
+            parameterId: 'p1',
+            periodStart: '2026-11-23',
+            note: 'Fábrica parada',
+          ),
+        ]);
       },
     );
   });

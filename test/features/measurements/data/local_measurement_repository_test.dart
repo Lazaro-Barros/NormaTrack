@@ -15,6 +15,7 @@ import 'package:normatrack/features/measurements/domain/measurement_period.dart'
 import 'package:normatrack/features/measurements/domain/measurement_repository.dart';
 import 'package:normatrack/features/measurements/domain/measurement_validation.dart';
 import 'package:normatrack/features/measurements/domain/pending_launch.dart';
+import 'package:normatrack/features/measurements/domain/waste_class.dart';
 
 void main() {
   late AppDatabase db;
@@ -224,7 +225,8 @@ void main() {
 
     test('frequência trava com medição viva e libera sem', () async {
       final c = await company('Alfa');
-      final p = await param(c, 'Ponto 1');
+      // Ruídos só aceita semanal: a troca é testada num parâmetro da ETE.
+      final p = await param(c, 'Ponto 1', context: MeasurementContext.effluent);
       final monthly = input('Ponto 1', frequency: MeasurementFrequency.monthly);
       await repo.savePeriod(w47, {
         p.id: const MeasurementEntry(value: 60),
@@ -429,6 +431,7 @@ void main() {
       final monthly = await param(
         c,
         'Mensal',
+        context: MeasurementContext.effluent,
         frequency: MeasurementFrequency.monthly,
       );
       await repo.deleteParameter(p.id);
@@ -526,4 +529,200 @@ void main() {
       );
     });
   });
+
+  group('resíduos', () {
+    const waste = MeasurementContext.waste;
+
+    MeasurementParameterInput wasteInput(
+      String name,
+      WasteClass? wasteClass, {
+      MeasurementFrequency frequency = weekly,
+    }) => MeasurementParameterInput(
+      name: name,
+      unit: 'kg',
+      frequency: frequency,
+      startDate: DateTime(2026, 11, 18),
+      wasteClass: wasteClass,
+    );
+
+    Future<List<Measurement>> wasteMeasures(String c) =>
+        repo.watchMeasurements(c, waste).first;
+
+    test('cria e edita o tipo com a classe', () async {
+      final c = await company('Alfa');
+      final t = await repo.createParameter(
+        c,
+        waste,
+        wasteInput(' Óleo  usado ', WasteClass.classI),
+      );
+      expect(t.name, 'Óleo usado');
+      expect(t.wasteClass, WasteClass.classI);
+      expect(t.context, waste);
+      final row = await (db.select(
+        db.measurementParameters,
+      )..where((p) => p.id.equals(t.id))).getSingle();
+      expect(row.wasteClass, 'class_i');
+
+      tick();
+      final edited = await repo.updateParameter(
+        t.id,
+        t.toInput().copyWithClass(WasteClass.classIIA),
+      );
+      expect(edited.wasteClass, WasteClass.classIIA);
+      expect(edited.updatedAt, now);
+      expect(
+        (await repo.watchParameters(c, waste).first).single.wasteClass,
+        WasteClass.classIIA,
+      );
+    });
+
+    test('classe obrigatória e nome único entre classes', () async {
+      final c = await company('Alfa');
+      await expectLater(
+        repo.createParameter(c, waste, wasteInput('Papelão', null)),
+        throwsA(
+          validation(const [
+            ParameterFieldError(
+              ParameterField.wasteClass,
+              ParameterFieldErrorType.required,
+            ),
+          ]),
+        ),
+      );
+      await repo.createParameter(
+        c,
+        waste,
+        wasteInput('Papelão', WasteClass.classIIA),
+      );
+      await expectLater(
+        repo.createParameter(
+          c,
+          waste,
+          wasteInput('papelao', WasteClass.classIIB),
+        ),
+        throwsA(
+          validation(const [
+            ParameterFieldError(
+              ParameterField.name,
+              ParameterFieldErrorType.duplicate,
+            ),
+          ]),
+        ),
+      );
+      // Mesmo nome em ruídos não conflita.
+      await param(c, 'Papelão');
+    });
+
+    test('grava gerada e armazenada; só muda o que mudou', () async {
+      final c = await company('Alfa');
+      final t = await repo.createParameter(
+        c,
+        waste,
+        wasteInput('Óleo usado', WasteClass.classI),
+      );
+      await repo.savePeriod(w48, {
+        t.id: const MeasurementEntry(value: 115, stored: 95),
+      }, today: today);
+      final saved = (await wasteMeasures(c)).single;
+      expect((saved.value, saved.stored), (115.0, 95.0));
+      final created = saved.updatedAt;
+
+      tick();
+      await repo.savePeriod(w48, {
+        t.id: const MeasurementEntry(value: 115, stored: 95),
+      }, today: today);
+      expect((await wasteMeasures(c)).single.updatedAt, created);
+
+      tick();
+      await repo.savePeriod(w48, {
+        t.id: const MeasurementEntry(value: 115, stored: 0),
+      }, today: today);
+      final edited = (await wasteMeasures(c)).single;
+      expect(edited.stored, 0);
+      expect(edited.updatedAt, now);
+      final row = await db.select(db.measurements).getSingle();
+      expect(row.storedValue, 0);
+    });
+
+    test('entrada incompleta não grava nada', () async {
+      final c = await company('Alfa');
+      final a = await repo.createParameter(
+        c,
+        waste,
+        wasteInput('Óleo usado', WasteClass.classI),
+      );
+      final b = await repo.createParameter(
+        c,
+        waste,
+        wasteInput('Papelão', WasteClass.classIIA),
+      );
+      await expectLater(
+        repo.savePeriod(w48, {
+          a.id: const MeasurementEntry(value: 10, stored: 5),
+          b.id: const MeasurementEntry(value: 310),
+        }, today: today),
+        throwsA(
+          isA<MeasurementValidationException>().having(
+            (e) => e.entryErrors,
+            'entryErrors',
+            {
+              b.id: [
+                const EntryFieldError(
+                  EntryField.stored,
+                  EntryFieldErrorType.required,
+                ),
+              ],
+            },
+          ),
+        ),
+      );
+      expect(await wasteMeasures(c), isEmpty);
+    });
+
+    test('armazenada em ruído é recusada', () async {
+      final c = await company('Alfa');
+      final p = await param(c, 'Ponto 1');
+      await expectLater(
+        repo.savePeriod(w48, {
+          p.id: const MeasurementEntry(value: 60, stored: 1),
+        }, today: today),
+        throwsA(isA<MeasurementValidationException>()),
+      );
+    });
+
+    test('excluir a empresa exclui tipos e lançamentos', () async {
+      final c = await company('Alfa');
+      final t = await repo.createParameter(
+        c,
+        waste,
+        wasteInput(
+          'Entulho',
+          WasteClass.classIIB,
+          frequency: MeasurementFrequency.monthly,
+        ),
+      );
+      await repo.savePeriod(
+        MeasurementPeriod.containing(MeasurementFrequency.monthly, today),
+        {t.id: const MeasurementEntry(value: 1250, stored: 400)},
+        today: today,
+      );
+      await companies.delete(c);
+      expect(await repo.findParameter(t.id), isNull);
+      final rows = await db.select(db.measurements).get();
+      expect(rows.single.deletedAt, isNotNull);
+    });
+  });
+}
+
+extension on MeasurementParameterInput {
+  MeasurementParameterInput copyWithClass(WasteClass c) =>
+      MeasurementParameterInput(
+        name: name,
+        unit: unit,
+        frequency: frequency,
+        startDate: startDate,
+        limitMin: limitMin,
+        limitMax: limitMax,
+        wasteClass: c,
+      );
 }

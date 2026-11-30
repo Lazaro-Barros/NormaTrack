@@ -24,4 +24,28 @@ void main() {
     expect(find.byType(Divider), findsNWidgets(2));
     expect(find.byType(Card), findsOneWidget);
   });
+
+  testWidgets('legenda à direita na mesma linha quando cabe', (tester) async {
+    await pumpComponent(
+      tester,
+      const SectionCard(title: 'Ativos', caption: '4', children: [Text('a')]),
+    );
+    final title = tester.getRect(find.text('Ativos'));
+    final caption = tester.getRect(find.text('4'));
+    expect(caption.left, greaterThan(title.right));
+    expect(caption.bottom, title.bottom);
+  });
+
+  testWidgets('título longo com legenda não estoura', (tester) async {
+    await pumpComponent(
+      tester,
+      const SectionCard(
+        title: 'Classe II-A · não perigosos, não inertes',
+        caption: '2 de 2',
+        children: [Text('a')],
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text('2 de 2'), findsOneWidget);
+  });
 }

@@ -31,25 +31,26 @@ class SectionCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                // Com legenda, o título fica no tamanho natural e a legenda
-                // quebra linha se não couber (em vez de estourar).
-                children: caption == null
-                    ? [Expanded(child: Text(title, style: text.titleMedium))]
-                    : [
-                        Text(title, style: text.titleMedium),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: Text(
-                            caption,
-                            textAlign: TextAlign.end,
-                            style: AppTypography.tabular(text.bodyMedium),
-                          ),
-                        ),
-                      ],
-              ),
+              if (caption == null)
+                Text(title, style: text.titleMedium)
+              else
+                // Título e legenda na mesma linha quando cabem; senão a
+                // legenda desce e o título longo quebra linha (sem estourar).
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.end,
+                    spacing: AppSpacing.sm,
+                    children: [
+                      Text(title, style: text.titleMedium),
+                      Text(
+                        caption,
+                        style: AppTypography.tabular(text.bodyMedium),
+                      ),
+                    ],
+                  ),
+                ),
               if (description != null) ...[
                 const SizedBox(height: AppSpacing.xs),
                 Text(description, style: text.bodyMedium),

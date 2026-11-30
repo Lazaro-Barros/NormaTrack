@@ -50,3 +50,17 @@
 
 **Decidido**
 - Os rótulos visíveis ("Gerada") ficam fora da semântica; o leitor de tela lê o rótulo completo do campo ("Gerada de Óleo usado"), para não repetir o texto.
+
+## 2026-11-30 — passo 3: tipos de resíduo
+
+**Feito**
+- Rota `AppRoutes.wasteTypes` (`…/ambiental/residuos/tipos`), por enquanto como filha direta do módulo; vira filha de `residuos` no passo 4.
+- `waste_types_screen.dart`: seções por classe ("Classe I · perigosos" etc., com a contagem), "Desativados" com classe e frequência, FAB "Novo tipo", vazio com "Cadastrar tipo". `openWasteTypeSheet` grava, desativa, reativa e exclui (confirmação), e trava a frequência quando o tipo já tem lançamento.
+- `waste_type_sheet.dart`: Nome*, Classe* (I / II-A / II-B, sem escolha inicial, ajuda com exemplos da classe) e Frequência (Semanal | Mensal).
+- `wasteTypesProvider`, `wasteMeasurementsProvider` e rótulos novos em `measurement_labels.dart` (`wasteClassTitle`, `previousPairLabel`, `typesSubtitle`, `wasteRowTitle`, `periodSavedLabel`, `periodNoun`).
+- 9 testes de tela (cadastro, erros, ordem das seções, troca de classe, frequência travada, desativar/reativar/excluir, fonte 2×, módulo desligado).
+
+**Decidido** (desvio do plano, design system)
+- Componente novo **`AppSegmentedField`** em `lib/app/widgets/` (com teste): o plano previa `SegmentedButton` solto na sheet, mas o rótulo com `*` e o erro com ícone só existem em `FieldParts`, que não pode ser usado fora de `lib/app/widgets/`. Documentado em `docs/07-design-system.md`.
+- **`SectionCard`**: título longo com legenda ("Classe II-A · não perigosos, não inertes" + "2") estourava a linha. O cabeçalho virou um `Wrap` com `spaceBetween`: na mesma linha quando cabe (legenda à direita, alinhada embaixo), senão a legenda desce. Teste novo no componente; o resto da suíte segue verde.
+- Snackbars em sequência ficam na fila (comportamento do Material); o teste de excluir confere os dados em vez da mensagem.

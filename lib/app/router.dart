@@ -13,6 +13,7 @@ import '../features/deadlines/presentation/deadline_form_screen.dart';
 import '../features/deadlines/presentation/module_screen.dart';
 import '../features/measurements/presentation/noise_launch_screen.dart';
 import '../features/measurements/presentation/noise_points_screen.dart';
+import '../features/measurements/presentation/waste_types_screen.dart';
 import '../core/utils/date_format.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import 'app_shell.dart';
@@ -38,6 +39,8 @@ abstract final class AppRoutes {
       '${week == null ? '' : '?semana=${isoDate(week)}'}';
   static String noisePoints(String companyId) =>
       '${module(companyId, ModuleType.environmental)}/ruidos/pontos';
+  static String wasteTypes(String companyId) =>
+      '${module(companyId, ModuleType.environmental)}/residuos/tipos';
   static const settings = '/ajustes';
 }
 
@@ -121,6 +124,15 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.dashboard}) {
                                 ),
                               ),
                             ],
+                          ),
+                          // TODO(RF-AMB-03): vira filha de `residuos` no passo 4.
+                          GoRoute(
+                            path: 'residuos/tipos',
+                            parentNavigatorKey: rootKey,
+                            builder: (context, state) => WasteTypesScreen(
+                              companyId: state.pathParameters['id']!,
+                              slug: state.pathParameters['modulo']!,
+                            ),
                           ),
                           GoRoute(
                             path: 'prazos/novo',

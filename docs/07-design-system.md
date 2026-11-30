@@ -131,10 +131,11 @@ Botões, campos, chips, segmentado, interruptores, navegação inferior, snackba
 | `EmptyState` ✅ | Explica o próximo passo e oferece a ação (`FilledButton.tonal`, opcional), dentro de um card branco (onde o tonal tem contraste). `inline: true` devolve só o card, para ficar numa lista com outras seções (task 014) |
 | `BandSegmentedButton` ✅ | Segmentado claro na faixa de cabeçalho (`AppBar.bottom`): segmentos em `onBandSegment` com texto branco, selecionado branco com texto petróleo. Ex.: categoria no formulário de prazo |
 | `FieldErrorText` ✅ | Erro com ícone fora de um campo (ex.: abaixo da lista de lembretes) |
-| `SectionCard` ✅ | Seção de tela: título em frase normal (e legenda à direita, descrição abaixo) sobre um card com os itens separados por divisória |
+| `SectionCard` ✅ | Seção de tela: título em frase normal (e legenda à direita, descrição abaixo) sobre um card com os itens separados por divisória. Título longo quebra linha e, se não couber junto, a legenda desce para a linha de baixo (task 016) |
 | `StatusText` ✅ | Situação em texto colorido com ícone, à direita de um `NavRow`. Sem tom: texto neutro, sem ícone. O texto quebra a linha quando não cabe (task 014) |
 | `InfoRow` ✅ | Dado cadastral: rótulo à esquerda, uma ou mais linhas à direita (1ª em destaque), algarismos tabulares |
 | `AppDropdownField` ✅ | Lista de opções com o layout do `AppTextField`; 1º item limpa o valor (`noneLabel`, padrão "Nenhuma"; "Nenhum" para órgão) |
+| `AppSegmentedField` ✅ | Escolha única entre poucas opções num formulário ou sheet, com o layout do `AppTextField`: rótulo acima (`*` se obrigatório), `SegmentedButton` do tema na largura toda (sem ícone de selecionado; pode começar sem escolha), erro com ícone e ajuda abaixo; sem `onChanged` fica desabilitado. Ex.: classe e frequência do tipo de resíduo (task 016). Na faixa de cabeçalho, use o `BandSegmentedButton` |
 | `AppActionBar` ✅ | Barra de ações no rodapé das telas internas (`Scaffold.bottomNavigationBar`), branca com cantos superiores 24 |
 | `NoticeBanner` ✅ | Aviso dentro da tela, na cor **suave** de um `StatusTone`, com ícone e texto na cor forte; ênfase opcional em negrito (`labelMedium`) depois da mensagem. Sem altura fixa. Ex.: "Os dados ficam só neste aparelho. **Nenhum backup feito ainda.**" em Ajustes (task 012) |
 | `showProgressDialog` ✅ | Diálogo bloqueante com indicador e rótulo ("Restaurando…") enquanto uma operação longa corre; voltar e tocar fora não fecham. Devolve o resultado ou propaga o erro (task 012) |

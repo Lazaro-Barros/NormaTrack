@@ -43,3 +43,23 @@ final pendingLaunchesProvider = StreamProvider.autoDispose
           .watch(measurementRepositoryProvider)
           .watchPendingLaunches(today: today),
     );
+
+/// Tipos de resíduo da empresa, desativados incluídos, na ordem de exibição.
+final wasteTypesProvider = StreamProvider.autoDispose
+    .family<List<MeasurementParameter>, String>(
+      (ref, companyId) => ref
+          .watch(measurementRepositoryProvider)
+          .watchParameters(
+            companyId,
+            MeasurementContext.waste,
+            includeArchived: true,
+          ),
+    );
+
+/// Todos os lançamentos de resíduos da empresa, por período.
+final wasteMeasurementsProvider = StreamProvider.autoDispose
+    .family<List<Measurement>, String>(
+      (ref, companyId) => ref
+          .watch(measurementRepositoryProvider)
+          .watchMeasurements(companyId, MeasurementContext.waste),
+    );

@@ -63,3 +63,8 @@ Entradas em ordem cronológica, mais recentes no fim. Não apagar entradas antig
 
 **Decidido**
 - Os testes do repositório que trocavam a frequência de um parâmetro da ETE passaram a usar um tipo de resíduo: parâmetro de estação não muda de frequência sozinho.
+
+## 2026-11-30 — passo 3: AppMultiChoiceField
+
+**Feito**
+- `lib/app/widgets/app_multi_choice_field.dart` (várias opções com `FilterChip`), com 8 testes (marcar e desmarcar, cores, toque de 48, leitor de tela, erro, desabilitado, fonte 2× e não linear). Documentado em `docs/07-design-system.md`. 657 testes verdes.

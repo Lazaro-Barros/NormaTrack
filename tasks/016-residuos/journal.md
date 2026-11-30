@@ -41,3 +41,12 @@
 **Decidido**
 - Dois testes antigos do repositório trocavam um parâmetro de **ruído** para mensal; como ruído agora só aceita semanal, passaram a usar um parâmetro da ETE (o comportamento testado — trava de frequência e período de outra frequência — é o mesmo).
 - `pending_section.dart`: até o passo 4, pendência de resíduos abre o módulo Ambiental (TODO marcado), com ícone `Icons.recycling`.
+
+## 2026-11-30 — passo 2: MeasurementPairInputRow
+
+**Feito**
+- `lib/app/widgets/measurement_pair_input_row.dart`: nome e anterior com ⋮ em cima; dois campos com rótulo acima, unidade no sufixo e erro com `FieldErrorText` abaixo de cada um; modo sem medição com "Desfazer"; campos empilhados acima de 1,3× de fonte (mesma constante do `MeasurementInputRow`).
+- Teste com 8 casos (rótulos e semântica, lado a lado, erro, menu, sem medição, 2× e não linear sem estouro com nome longo e dois erros, empilhamento em 2×). Componente documentado em `docs/07-design-system.md`.
+
+**Decidido**
+- Os rótulos visíveis ("Gerada") ficam fora da semântica; o leitor de tela lê o rótulo completo do campo ("Gerada de Óleo usado"), para não repetir o texto.

@@ -64,3 +64,17 @@
 - Componente novo **`AppSegmentedField`** em `lib/app/widgets/` (com teste): o plano previa `SegmentedButton` solto na sheet, mas o rótulo com `*` e o erro com ícone só existem em `FieldParts`, que não pode ser usado fora de `lib/app/widgets/`. Documentado em `docs/07-design-system.md`.
 - **`SectionCard`**: título longo com legenda ("Classe II-A · não perigosos, não inertes" + "2") estourava a linha. O cabeçalho virou um `Wrap` com `spaceBetween`: na mesma linha quando cabe (legenda à direita, alinhada embaixo), senão a legenda desce. Teste novo no componente; o resto da suíte segue verde.
 - Snackbars em sequência ficam na fila (comportamento do Material); o teste de excluir confere os dados em vez da mensagem.
+
+## 2026-11-30 — passo 4: lançamento, módulo e Painel
+
+**Feito**
+- `launch_rows.dart` com `savedIn`, `rowsFor` e `previousMeasurement` (funções puras); a tela de ruídos passou a usá-las (os 16 testes dela seguem verdes). O snackbar de ruídos usa `periodSavedLabel` (mesmo texto "Semana 40 salva").
+- `waste_launch_screen.dart`: frequência pela query (`frequencia=semanal|mensal`), período pela query `periodo`; um `SectionCard` por classe com "n de m"; `MeasurementPairInputRow` (Gerada/Armazenada, kg, anterior "120,0 · 80,0 kg"); checagem na tela antes de gravar ("Informe a quantidade" no campo vazio, "Valor inválido"); "sem medição" por tipo e no período (só nos tipos vazios); descartar alterações; vazios "Nenhum tipo neste período" e "Nenhum tipo de resíduo semanal/mensal" com "Cadastrar tipo" já na frequência da tela.
+- Rotas: `AppRoutes.waste(companyId, frequency:, period:)`, `AppRoutes.frequencyFromSlug`; `tipos` virou filha de `residuos` (voltar dos tipos cai no lançamento).
+- `MonitoringSection`: linha "Resíduos" (sem tipos: "Nenhum tipo cadastrado"), ou "Resíduos semanais"/"Resíduos mensais" com "n tipos"; situação por frequência ("2 meses atrasados"). `monitoringStatus` recebe a frequência e o rótulo do vazio.
+- Painel: `launchRouteFor` abre `AppRoutes.waste` com a frequência e o período mais antigo; ícone `Icons.recycling`.
+- Testes: 12 da tela de lançamento, 3 de resíduos no módulo, 1 no Painel (mensal atrasado → "Lançar" abre agosto), rótulos novos. 605 testes verdes.
+
+**Decidido**
+- O título do vazio diz a frequência ("Nenhum tipo de resíduo mensal"), porque a empresa pode ter tipos semanais e nenhum mensal; o plano previa só "Nenhum tipo de resíduo".
+- No Painel o título continua "Resíduos · empresa"; o período ("Semana 40 · …" ou "Agosto/2026 · …") já diferencia as frequências.

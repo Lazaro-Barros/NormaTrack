@@ -8,6 +8,9 @@ import 'package:normatrack/features/companies/domain/company.dart';
 import 'package:normatrack/features/companies/domain/module_type.dart';
 import 'package:normatrack/features/deadlines/domain/deadline.dart';
 import 'package:normatrack/features/deadlines/domain/deadline_category.dart';
+import 'package:normatrack/features/measurements/domain/measurement_context.dart';
+import 'package:normatrack/features/measurements/domain/measurement_frequency.dart';
+import 'package:normatrack/features/measurements/domain/waste_class.dart';
 
 import '../../../helpers/fake_company_repository.dart';
 import '../../../helpers/fake_deadline_repository.dart';
@@ -204,8 +207,9 @@ void main() {
 
   group('Automonitoramento (task 014)', () {
     // `testNow` = 29/09/2026, semana 40 (28/09 a 04/10).
-    String status(WidgetTester tester) =>
-        tester.widget<StatusText>(find.byType(StatusText)).label;
+    // Situação da linha "Ruídos" (a primeira) ou de outra linha [index].
+    String status(WidgetTester tester, [int index = 0]) =>
+        tester.widget<StatusText>(find.byType(StatusText).at(index)).label;
 
     testWidgets('sem pontos: "Nenhum ponto cadastrado" e vazio de prazos', (
       tester,
@@ -214,6 +218,8 @@ void main() {
       expect(find.text('Automonitoramento'), findsOneWidget);
       expect(find.text('Ruídos'), findsOneWidget);
       expect(status(tester), 'Nenhum ponto cadastrado');
+      expect(find.text('Resíduos'), findsOneWidget);
+      expect(status(tester, 1), 'Nenhum tipo cadastrado');
       // Sem prazos, o card vazio fica abaixo da seção.
       expect(find.text('Nenhum prazo em aberto'), findsOneWidget);
       await tester.tap(find.text('Cadastrar prazo'));
@@ -292,6 +298,68 @@ void main() {
       );
       expect(find.text('Automonitoramento'), findsNothing);
       expect(find.text('Nenhum prazo em aberto'), findsOneWidget);
+    });
+
+    group('resíduos (task 016)', () {
+      void seedType(String name, MeasurementFrequency f, {DateTime? start}) =>
+          measurements.seedPoint(
+            companyId,
+            name,
+            context: MeasurementContext.waste,
+            frequency: f,
+            wasteClass: WasteClass.classIIA,
+            startDate: start ?? DateTime(2026, 9, 28),
+          );
+
+      testWidgets('uma frequência: "Resíduos" com tipos e situação', (
+        tester,
+      ) async {
+        seedType('Papelão', MeasurementFrequency.weekly);
+        seedType('Restos', MeasurementFrequency.weekly);
+        await pumpModule(tester);
+        expect(find.text('Resíduos'), findsOneWidget);
+        expect(find.text('2 tipos · semanal'), findsOneWidget);
+        expect(status(tester, 1), 'A lançar');
+
+        await tester.tap(find.text('Resíduos'));
+        await tester.pumpAndSettle();
+        expect(find.text('Semana 40'), findsOneWidget);
+        expect(find.text('Papelão'), findsOneWidget);
+      });
+
+      testWidgets('duas frequências: uma linha cada, com atrasos', (
+        tester,
+      ) async {
+        seedType('Papelão', MeasurementFrequency.weekly);
+        // Mensal desde julho: julho e agosto atrasados, setembro a lançar.
+        seedType(
+          'Entulho',
+          MeasurementFrequency.monthly,
+          start: DateTime(2026, 7, 10),
+        );
+        await pumpModule(tester);
+        expect(find.text('Resíduos semanais'), findsOneWidget);
+        expect(find.text('Resíduos mensais'), findsOneWidget);
+        expect(find.text('1 tipo'), findsNWidgets(2));
+        expect(status(tester, 1), 'A lançar');
+        expect(status(tester, 2), '2 meses atrasados');
+
+        await tester.tap(find.text('Resíduos mensais'));
+        await tester.pumpAndSettle();
+        expect(find.text('Julho/2026'), findsOneWidget);
+        expect(find.text('Entulho'), findsOneWidget);
+        expect(find.text('Papelão'), findsNothing);
+      });
+
+      testWidgets('sem tipos: tocar abre o cadastro pelo vazio', (
+        tester,
+      ) async {
+        await pumpModule(tester);
+        await tester.tap(find.text('Resíduos'));
+        await tester.pumpAndSettle();
+        expect(find.text('Nenhum tipo de resíduo semanal'), findsOneWidget);
+        expect(find.text('Cadastrar tipo'), findsOneWidget);
+      });
     });
   });
 }

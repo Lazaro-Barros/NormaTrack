@@ -11,6 +11,9 @@ import 'package:normatrack/features/companies/domain/company.dart';
 import 'package:normatrack/features/companies/domain/module_type.dart';
 import 'package:normatrack/features/deadlines/domain/deadline.dart';
 import 'package:normatrack/features/deadlines/domain/deadline_category.dart';
+import 'package:normatrack/features/measurements/domain/measurement_context.dart';
+import 'package:normatrack/features/measurements/domain/measurement_frequency.dart';
+import 'package:normatrack/features/measurements/domain/waste_class.dart';
 
 import '../../../helpers/fake_company_repository.dart';
 import '../../../helpers/fake_deadline_repository.dart';
@@ -494,6 +497,48 @@ void main() {
 
       expect(find.text('Lançamentos pendentes'), findsNothing);
       expect(find.text('Nenhum prazo em aberto'), findsOneWidget);
+    });
+
+    testWidgets('resíduos mensais: linha com ícone e "Lançar" no mês', (
+      tester,
+    ) async {
+      // Mensal desde agosto: agosto atrasado, setembro a lançar.
+      measurements.seedPoint(
+        beta,
+        'Entulho',
+        context: MeasurementContext.waste,
+        frequency: MeasurementFrequency.monthly,
+        wasteClass: WasteClass.classIIB,
+        startDate: DateTime(2026, 8, 3),
+      );
+      await pumpWithPending(tester);
+
+      expect(
+        rows(tester),
+        contains((
+          'Resíduos · Beta Alimentos',
+          'Agosto/2026 · 01 a 31/08/2026',
+          '1 mês atrasado',
+        )),
+      );
+      final row = find.ancestor(
+        of: find.text('Resíduos · Beta Alimentos'),
+        matching: find.byType(PendingRow),
+      );
+      expect(
+        find.descendant(of: row, matching: find.byIcon(Icons.recycling)),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.descendant(
+          of: row,
+          matching: find.widgetWithText(FilledButton, 'Lançar'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(BandTitle, 'Resíduos'), findsOne);
+      expect(find.text('Agosto/2026'), findsOneWidget);
+      expect(find.text('Entulho'), findsOneWidget);
     });
   });
 }

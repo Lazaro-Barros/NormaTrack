@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:normatrack/features/measurements/domain/waste_class.dart';
 import 'package:normatrack/app/theme/app_theme.dart';
 import 'package:normatrack/features/measurements/domain/measurement.dart';
 import 'package:normatrack/features/measurements/domain/measurement_context.dart';
@@ -97,32 +98,91 @@ void main() {
   );
 
   test('monitoringStatus', () {
-    expect(monitoringStatus(const [], 0), (
-      label: 'Nenhum ponto cadastrado',
-      tone: null,
-    ));
-    expect(monitoringStatus(const [], 2), (
-      label: 'Em dia',
-      tone: StatusTone.ok,
-    ));
-    expect(monitoringStatus([pending(PendingKind.toLaunch)], 2), (
+    ({String label, StatusTone? tone}) status(
+      List<PendingLaunch> pending,
+      int active, [
+      MeasurementFrequency frequency = weekly,
+    ]) => monitoringStatus(
+      pending,
+      active,
+      frequency: frequency,
+      emptyLabel: 'Nenhum ponto cadastrado',
+    );
+    expect(status(const [], 0), (label: 'Nenhum ponto cadastrado', tone: null));
+    expect(status(const [], 2), (label: 'Em dia', tone: StatusTone.ok));
+    expect(status([pending(PendingKind.toLaunch)], 2), (
       label: 'A lançar',
       tone: StatusTone.dueSoon,
     ));
     expect(
-      monitoringStatus([
-        pending(PendingKind.overdue),
-        pending(PendingKind.toLaunch),
-      ], 2),
+      status([pending(PendingKind.overdue), pending(PendingKind.toLaunch)], 2),
       (label: '1 semana atrasada', tone: StatusTone.overdue),
     );
     expect(
-      monitoringStatus([
-        pending(PendingKind.overdue),
-        pending(PendingKind.overdue),
-      ], 2),
+      status([pending(PendingKind.overdue), pending(PendingKind.overdue)], 2),
       (label: '2 semanas atrasadas', tone: StatusTone.overdue),
     );
+    expect(
+      status(
+        [pending(PendingKind.overdue), pending(PendingKind.overdue)],
+        1,
+        MeasurementFrequency.monthly,
+      ),
+      (label: '2 meses atrasados', tone: StatusTone.overdue),
+    );
+  });
+
+  test('rótulos de resíduos', () {
+    expect(wasteClassTitle(WasteClass.classI), 'Classe I · perigosos');
+    expect(
+      wasteClassTitle(WasteClass.classIIA),
+      'Classe II-A · não perigosos, não inertes',
+    );
+    expect(previousPairLabel(null, 'kg'), isNull);
+    expect(
+      previousPairLabel(
+        Measurement(
+          id: 'm',
+          parameterId: 'p',
+          periodStart: DateTime(2026, 11, 16),
+          value: 120,
+          stored: 80,
+          createdAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+        ),
+        'kg',
+      ),
+      'Anterior: 120,0 · 80,0 kg',
+    );
+    expect(
+      previousPairLabel(
+        Measurement(
+          id: 'm',
+          parameterId: 'p',
+          periodStart: DateTime(2026, 11, 16),
+          note: 'Nada gerado',
+          createdAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+        ),
+        'kg',
+      ),
+      'Anterior: sem medição',
+    );
+    expect(typesSubtitle(1, weekly), '1 tipo · semanal');
+    expect(typesSubtitle(3), '3 tipos');
+    expect(wasteRowTitle(weekly, split: false), 'Resíduos');
+    expect(wasteRowTitle(weekly, split: true), 'Resíduos semanais');
+    expect(
+      wasteRowTitle(MeasurementFrequency.monthly, split: true),
+      'Resíduos mensais',
+    );
+    expect(periodSavedLabel(at(weekly, 2026, 11, 26)), 'Semana 48 salva');
+    expect(
+      periodSavedLabel(at(MeasurementFrequency.monthly, 2026, 11, 26)),
+      'Novembro/2026 salvo',
+    );
+    expect(periodNoun(weekly), 'nesta semana');
+    expect(periodNoun(MeasurementFrequency.monthly), 'neste mês');
   });
 
   test('pointsSubtitle', () {

@@ -1,4 +1,3 @@
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -26,6 +25,7 @@ import '../domain/measurement_parameter.dart';
 import '../domain/measurement_period.dart';
 import '../domain/measurement_repository.dart';
 import '../domain/measurement_validation.dart';
+import 'launch_rows.dart';
 import 'measurement_labels.dart';
 import 'measurement_providers.dart';
 import 'noise_points_screen.dart';
@@ -140,24 +140,6 @@ class _NoiseLaunchState extends ConsumerState<_NoiseLaunch> {
     _drafts.clear();
   }
 
-  /// Medição salva de cada ponto nesta semana.
-  Map<String, Measurement> _savedIn(List<Measurement> all) => {
-    for (final m in all)
-      if (m.periodStart == _period.start) m.parameterId: m,
-  };
-
-  /// Pontos da semana: ativos que já cobravam, mais qualquer ponto com
-  /// medição salva nela.
-  List<MeasurementParameter> _rows(
-    List<MeasurementParameter> points,
-    Map<String, Measurement> saved,
-  ) => [
-    for (final p in points)
-      if ((!p.isArchived && !p.firstPeriod.start.isAfter(_period.start)) ||
-          saved.containsKey(p.id))
-        p,
-  ];
-
   _Draft _draft(String id, Measurement? saved) =>
       _drafts.putIfAbsent(id, () => _Draft(saved));
 
@@ -168,14 +150,6 @@ class _NoiseLaunchState extends ConsumerState<_NoiseLaunch> {
     final draft = _drafts[p.id];
     return draft != null && draft.entry != _savedEntry(saved[p.id]);
   });
-
-  /// Medição mais recente do ponto antes da semana exibida.
-  Measurement? _previous(List<Measurement> all, String id) => all
-      .where(
-        (m) => m.parameterId == id && m.periodStart.isBefore(_period.start),
-      )
-      .sortedBy((m) => m.periodStart)
-      .lastOrNull;
 
   Future<bool> _confirmDiscard() => showConfirmDialog(
     context,
@@ -247,13 +221,13 @@ class _NoiseLaunchState extends ConsumerState<_NoiseLaunch> {
     }
     if (entries.isEmpty) return;
     final messenger = ScaffoldMessenger.of(context);
-    final title = periodTitle(_period);
+    final title = periodSavedLabel(_period);
     setState(() => _saving = true);
     try {
       await ref
           .read(measurementRepositoryProvider)
           .savePeriod(_period, entries, today: ref.read(todayProvider));
-      messenger.showSnackBar(SnackBar(content: Text('$title salva')));
+      messenger.showSnackBar(SnackBar(content: Text(title)));
     } on FuturePeriodException {
       messenger.showSnackBar(
         const SnackBar(content: Text('Não dá para lançar uma semana futura')),
@@ -284,9 +258,11 @@ class _NoiseLaunchState extends ConsumerState<_NoiseLaunch> {
     final pointList = points.value;
     final all = measurements.value;
     final ready = pointList != null && all != null;
-    final saved = ready ? _savedIn(all) : const <String, Measurement>{};
+    final saved = ready
+        ? savedIn(all, pointList, _period)
+        : const <String, Measurement>{};
     final rows = ready
-        ? _rows(pointList, saved)
+        ? rowsFor(pointList, saved, _period)
         : const <MeasurementParameter>[];
     final dirty = ready && _isDirty(rows, saved);
     final today = ref.watch(todayProvider);
@@ -403,7 +379,9 @@ class _NoiseLaunchState extends ConsumerState<_NoiseLaunch> {
               MeasurementInputRow(
                 number: i + 1,
                 name: p.name,
-                previousLabel: previousLabel(_previous(all, p.id)),
+                previousLabel: previousLabel(
+                  previousMeasurement(all, p.id, _period),
+                ),
                 controller: drafts[i].controller,
                 unit: p.unit ?? unit,
                 fieldLabel: 'Valor no ponto ${i + 1}',

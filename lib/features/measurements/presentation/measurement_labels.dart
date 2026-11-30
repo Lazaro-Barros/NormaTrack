@@ -58,18 +58,18 @@ String? limitLabel(MeasurementParameter p, double? value) {
   };
 }
 
-/// Situação de um contexto semanal de medição para a linha do módulo.
+/// Situação de um contexto de medição numa [frequency] para a linha do
+/// módulo; sem parâmetros ativos, [emptyLabel] sem tom.
 ({String label, StatusTone? tone}) monitoringStatus(
   List<PendingLaunch> pending,
-  int activePoints,
-) {
-  if (activePoints == 0) return (label: 'Nenhum ponto cadastrado', tone: null);
+  int activeCount, {
+  required MeasurementFrequency frequency,
+  required String emptyLabel,
+}) {
+  if (activeCount == 0) return (label: emptyLabel, tone: null);
   final overdue = pending.where((p) => p.kind == PendingKind.overdue).length;
   if (overdue > 0) {
-    return (
-      label: overdueLabel(MeasurementFrequency.weekly, overdue),
-      tone: StatusTone.overdue,
-    );
+    return (label: overdueLabel(frequency, overdue), tone: StatusTone.overdue);
   }
   if (pending.isNotEmpty) return (label: 'A lançar', tone: StatusTone.dueSoon);
   return (label: 'Em dia', tone: StatusTone.ok);

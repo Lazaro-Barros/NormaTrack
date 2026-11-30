@@ -58,6 +58,18 @@ void main() {
       find.byType(SegmentedButton<String>),
     );
     expect(button.onSelectionChanged, isNull);
+    // O escolhido continua marcado com a cor suave do tema.
+    final context = tester.element(find.byType(SegmentedButton<String>));
+    final scheme = Theme.of(context).colorScheme;
+    final style = button.style!;
+    expect(
+      style.backgroundColor!.resolve({
+        WidgetState.selected,
+        WidgetState.disabled,
+      }),
+      scheme.primaryContainer,
+    );
+    expect(style.backgroundColor!.resolve({WidgetState.disabled}), isNull);
   });
 
   testWidgets('fonte 2× sem estouro (390 de largura)', (tester) async {

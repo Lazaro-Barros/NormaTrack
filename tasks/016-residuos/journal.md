@@ -78,3 +78,19 @@
 **Decidido**
 - O título do vazio diz a frequência ("Nenhum tipo de resíduo mensal"), porque a empresa pode ter tipos semanais e nenhum mensal; o plano previa só "Nenhum tipo de resíduo".
 - No Painel o título continua "Resíduos · empresa"; o período ("Semana 40 · …" ou "Agosto/2026 · …") já diferencia as frequências.
+
+## 2026-11-30 — passo 5: verificação no emulador
+
+**Feito**
+- Antes de instalar: banco copiado para o scratchpad (`antes-016.sqlite`, v3, `quick_check` ok, 5 empresas, 2 parâmetros, 4 medições) e backup feito pelo app (Ajustes → Fazer backup; a folha de compartilhamento foi fechada sem enviar, e o arquivo `NormaTrack-backup-2026-11-30-1445.ntbackup` foi copiado para o scratchpad). Instalação com `flutter build apk --debug` + `adb install -r`.
+- Migração: banco na v4, `quick_check` ok; `companies`, `company_modules`, `company_authorities`, `deadlines`, `deadline_reminders`, `measurement_parameters` e `measurements` iguais ao banco anterior, linha a linha; colunas novas nulas.
+- Telas (Indústria Alfa Ltda, dados de teste): módulo com "Resíduos · Nenhum tipo cadastrado" → vazio "Nenhum tipo de resíduo semanal" → cadastro de "Oleo usado" (Classe I) com o erro "Escolha a classe" antes; "Papelao" (II-A) e "Entulho" (II-B, mensal) pela tela de tipos; lançamento da semana 49 com os dois cards, erro "Informe a quantidade" só no campo vazio, depois 310/0 salvo ("Semana 49 salva"); módulo com "Resíduos semanais · Em dia" e "Resíduos mensais · A lançar"; mês com "Sem medição neste mês" (motivo "Sem obra"), "Descartar alterações?" com "neste mês", "Novembro/2026 salvo". Banco no fim: tipos e lançamentos gravados como digitados; parâmetros e medições antigos com o mesmo `updated_at`.
+- Fonte 2,0: Empresa, módulo, lançamento (campos empilhados, título longo de classe quebra a linha), tipos e sheet sem estouro. Fonte de volta a 1,0.
+
+**Decidido**
+- Correção: no `AppSegmentedField` desabilitado (frequência travada) o tema apagava os dois segmentos iguais e não dava para ver a frequência. Agora o escolhido fica na cor suave (`primaryContainer` com texto `primary`). Teste no componente e nota no design system.
+- Com fonte grande, a legenda do `SectionCard` que desce de linha fica à esquerda (o `Wrap` não alinha uma linha sozinha à direita). Fica assim: legível e sem estouro.
+
+**Pendente / dúvidas**
+- A primeira abertura de um APK debug no emulador fica alguns segundos com a tela preta (JIT); não é erro do app.
+- Os tipos e lançamentos de teste ficam na Indústria Alfa Ltda.

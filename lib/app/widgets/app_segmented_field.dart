@@ -52,6 +52,22 @@ class AppSegmentedField<T> extends StatelessWidget {
             selected: {?selected},
             emptySelectionAllowed: true,
             showSelectedIcon: false,
+            // Desabilitado, o tema apaga tudo igual; o escolhido continua
+            // marcado (cor suave) para mostrar o valor que não muda.
+            style: onChanged == null
+                ? ButtonStyle(
+                    backgroundColor: WidgetStateProperty.resolveWith(
+                      (states) => states.contains(WidgetState.selected)
+                          ? theme.colorScheme.primaryContainer
+                          : null,
+                    ),
+                    foregroundColor: WidgetStateProperty.resolveWith(
+                      (states) => states.contains(WidgetState.selected)
+                          ? theme.colorScheme.primary
+                          : null,
+                    ),
+                  )
+                : null,
             onSelectionChanged: onChanged == null
                 ? null
                 : (values) {

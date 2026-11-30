@@ -14,11 +14,14 @@ import '../domain/measurement_parameter.dart';
 import '../domain/pending_launch.dart';
 import 'measurement_labels.dart';
 import 'measurement_providers.dart';
+import 'station_labels.dart';
+import 'station_providers.dart';
 
 /// Seção "Automonitoramento" do módulo Ambiental: "Ruídos" (RF-AMB-02) e
 /// "Resíduos" (RF-AMB-03/04, uma linha por frequência quando há tipos
-/// semanais e mensais, C29), cada uma com a situação dos lançamentos. Tocar
-/// abre o período pendente mais antigo, ou o atual.
+/// semanais e mensais, C29), cada uma com a situação dos lançamentos; tocar
+/// abre o período pendente mais antigo, ou o atual. Por último, "ETE e ETA"
+/// (RF-AMB-07), que abre as estações.
 class MonitoringSection extends ConsumerWidget {
   const MonitoringSection({
     super.key,
@@ -93,6 +96,10 @@ class MonitoringSection extends ConsumerWidget {
     }..removeWhere((_, list) => list.isEmpty);
     final split = activeTypes.length > 1;
 
+    // TODO(RF-AMB-07): uma linha por estação, com a situação, na task 020.
+    final stations = ref.watch(stationsProvider(companyId)).value;
+    final activeStations = stations?.where((s) => !s.isArchived).length;
+
     return SectionCard(
       title: 'Automonitoramento',
       children: [
@@ -138,6 +145,17 @@ class MonitoringSection extends ConsumerWidget {
                   ),
                 ),
               ),
+        row(
+          icon: Icons.water_drop_outlined,
+          title: 'ETE e ETA',
+          subtitle: activeStations == null || activeStations == 0
+              ? null
+              : stationCount(activeStations),
+          status: activeStations == 0
+              ? (label: 'Nenhuma estação cadastrada', tone: null)
+              : null,
+          onTap: () => context.go(AppRoutes.stations(companyId)),
+        ),
       ],
     );
   }

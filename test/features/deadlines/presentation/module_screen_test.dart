@@ -15,6 +15,7 @@ import 'package:normatrack/features/measurements/domain/waste_class.dart';
 import '../../../helpers/fake_company_repository.dart';
 import '../../../helpers/fake_deadline_repository.dart';
 import '../../../helpers/fake_measurement_repository.dart';
+import '../../../helpers/fake_treatment_station_repository.dart';
 import '../../../helpers/pump_app.dart';
 
 void main() {
@@ -298,6 +299,49 @@ void main() {
       );
       expect(find.text('Automonitoramento'), findsNothing);
       expect(find.text('Nenhum prazo em aberto'), findsOneWidget);
+    });
+
+    group('ETE e ETA (task 017)', () {
+      Future<void> scrollToStations(WidgetTester tester) =>
+          tester.ensureVisible(find.text('ETE e ETA'));
+
+      testWidgets('sem estações: tocar abre o cadastro pelo vazio', (
+        tester,
+      ) async {
+        await pumpModule(tester);
+        await scrollToStations(tester);
+        expect(find.text('Nenhuma estação cadastrada'), findsOneWidget);
+        await tester.tap(find.text('ETE e ETA'));
+        await tester.pumpAndSettle();
+        expect(find.text('Cadastrar estação'), findsOneWidget);
+      });
+
+      testWidgets('conta as estações ativas', (tester) async {
+        final stations = FakeTreatmentStationRepository(
+          measurements,
+          now: testNow,
+        );
+        stations
+          ..seed(companyId, 'ETE principal')
+          ..seed(companyId, 'ETA', context: MeasurementContext.water)
+          ..seed(companyId, 'Antiga', archived: true);
+        await pumpApp(
+          tester,
+          repository: companies,
+          deadlineRepository: deadlines,
+          stationRepository: stations,
+          initialLocation: AppRoutes.module(
+            companyId,
+            ModuleType.environmental,
+          ),
+        );
+        await scrollToStations(tester);
+        expect(find.text('2 estações'), findsOneWidget);
+        expect(find.text('Nenhuma estação cadastrada'), findsNothing);
+        await tester.tap(find.text('ETE e ETA'));
+        await tester.pumpAndSettle();
+        expect(find.text('ETE principal'), findsOneWidget);
+      });
     });
 
     group('resíduos (task 016)', () {

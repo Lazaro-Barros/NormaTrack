@@ -61,10 +61,10 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Qua'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Qua'));
     await tester.pumpAndSettle();
     expect(selected, {1, 2, 3});
-    await tester.tap(find.text('Seg'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Seg'));
     await tester.pumpAndSettle();
     expect(selected, {2, 3});
     expect(chip(tester, 'Seg').selected, isFalse);

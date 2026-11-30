@@ -16,6 +16,8 @@ import '../features/measurements/presentation/noise_points_screen.dart';
 import '../features/measurements/domain/measurement_frequency.dart';
 import '../features/measurements/presentation/waste_launch_screen.dart';
 import '../features/measurements/presentation/waste_types_screen.dart';
+import '../features/measurements/presentation/station_screen.dart';
+import '../features/measurements/presentation/stations_screen.dart';
 import '../core/utils/date_format.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import 'app_shell.dart';
@@ -61,6 +63,12 @@ abstract final class AppRoutes {
 
   static String wasteTypes(String companyId) =>
       '${module(companyId, ModuleType.environmental)}/residuos/tipos';
+
+  /// Estações de ETE e ETA da empresa.
+  static String stations(String companyId) =>
+      '${module(companyId, ModuleType.environmental)}/estacoes';
+  static String station(String companyId, String stationId) =>
+      '${stations(companyId)}/$stationId';
   static const settings = '/ajustes';
 }
 
@@ -162,6 +170,25 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.dashboard}) {
                                 builder: (context, state) => WasteTypesScreen(
                                   companyId: state.pathParameters['id']!,
                                   slug: state.pathParameters['modulo']!,
+                                ),
+                              ),
+                            ],
+                          ),
+                          GoRoute(
+                            path: 'estacoes',
+                            parentNavigatorKey: rootKey,
+                            builder: (context, state) => StationsScreen(
+                              companyId: state.pathParameters['id']!,
+                              slug: state.pathParameters['modulo']!,
+                            ),
+                            routes: [
+                              GoRoute(
+                                path: ':estacao',
+                                parentNavigatorKey: rootKey,
+                                builder: (context, state) => StationScreen(
+                                  companyId: state.pathParameters['id']!,
+                                  slug: state.pathParameters['modulo']!,
+                                  stationId: state.pathParameters['estacao']!,
                                 ),
                               ),
                             ],

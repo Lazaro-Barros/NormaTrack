@@ -68,3 +68,14 @@ Entradas em ordem cronológica, mais recentes no fim. Não apagar entradas antig
 
 **Feito**
 - `lib/app/widgets/app_multi_choice_field.dart` (várias opções com `FilterChip`), com 8 testes (marcar e desmarcar, cores, toque de 48, leitor de tela, erro, desabilitado, fonte 2× e não linear). Documentado em `docs/07-design-system.md`. 657 testes verdes.
+
+## 2026-11-30 — passo 4: telas de cadastro
+
+**Feito**
+- Rotas `AppRoutes.stations` e `AppRoutes.station`; `stations_screen.dart` (com `openStationSheet`), `station_sheet.dart`, `station_screen.dart` (com `openStationParameterSheet`), `station_parameter_sheet.dart`, `station_providers.dart` e `station_labels.dart`.
+- Módulo Ambiental: linha "ETE e ETA" com a contagem de estações ativas.
+- Testes de tela (lista, cadastro de ETE e ETA, erros, dias, frequência travada, parâmetros e produtos, desativar, reativar, excluir, inexistente, fonte 2×), de rótulos e da linha no módulo. 683 verdes.
+
+**Decidido** (detalhes não previstos no plano)
+- Estação desativada mostra "· desativada" na descrição da tela dela.
+- Limites do parâmetro aceitam até 6 dígitos inteiros (vazões passam de 9999).

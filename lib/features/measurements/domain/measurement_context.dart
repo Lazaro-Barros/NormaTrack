@@ -7,7 +7,6 @@ import 'measurement_frequency.dart';
 enum MeasurementContext {
   noise('noise', 'Ruídos', ModuleType.environmental, 'dB(A)'),
   waste('waste', 'Resíduos', ModuleType.environmental, 'kg'),
-  // TODO(RF-AMB-07): várias estações por empresa entram na task 017 (C8).
   effluent('effluent', 'Controle da ETE', ModuleType.environmental, null),
   water('water', 'Controle da ETA', ModuleType.environmental, null);
 
@@ -27,12 +26,26 @@ enum MeasurementContext {
   /// Unidade sugerida para parâmetros novos.
   final String? defaultUnit;
 
-  /// Frequências aceitas nos parâmetros do contexto.
-  // TODO(RF-AMB-07): restringir ETE e ETA na task 017 (C8).
+  /// Se os parâmetros pertencem a uma estação de tratamento.
+  bool get usesStation => stationLabel != null;
+
+  /// Nome curto do tipo de estação; `null` fora de ETE e ETA.
+  String? get stationLabel => switch (this) {
+    effluent => 'ETE',
+    water => 'ETA',
+    noise || waste => null,
+  };
+
+  /// Frequências aceitas nos parâmetros (e nas estações) do contexto (C8).
   List<MeasurementFrequency> get frequencies => switch (this) {
     noise => const [MeasurementFrequency.weekly],
     waste => const [MeasurementFrequency.weekly, MeasurementFrequency.monthly],
-    effluent || water => MeasurementFrequency.values,
+    effluent => const [
+      MeasurementFrequency.weekly,
+      MeasurementFrequency.biweekly,
+      MeasurementFrequency.monthly,
+    ],
+    water => const [MeasurementFrequency.daily],
   };
 
   static MeasurementContext fromCode(String code) => values.firstWhere(

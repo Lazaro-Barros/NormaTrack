@@ -37,10 +37,22 @@ void main() {
       MeasurementFrequency.weekly,
       MeasurementFrequency.monthly,
     ]);
-    expect(
-      MeasurementContext.effluent.frequencies,
-      MeasurementFrequency.values,
-    );
+    expect(MeasurementContext.effluent.frequencies, [
+      MeasurementFrequency.weekly,
+      MeasurementFrequency.biweekly,
+      MeasurementFrequency.monthly,
+    ]);
+    expect(MeasurementContext.water.frequencies, [MeasurementFrequency.daily]);
+    expect(MeasurementContext.values.map((v) => v.stationLabel), [
+      null,
+      null,
+      'ETE',
+      'ETA',
+    ]);
+    expect(MeasurementContext.values.where((v) => v.usesStation), [
+      MeasurementContext.effluent,
+      MeasurementContext.water,
+    ]);
     expect(MeasurementContext.values.map((v) => v.module).toSet(), {
       ModuleType.environmental,
     });

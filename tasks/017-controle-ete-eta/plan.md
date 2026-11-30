@@ -275,8 +275,8 @@ Padrão de `openWasteTypeSheet`: a sheet recebe `onSave` que devolve os erros po
 
 Direto na `main`; cada passo com `dart format .`, `flutter analyze` e `flutter test` verdes, commit e `git push origin main`. Mensagens com `[task 017, RF-AMB-07]` (+ `RNF-04` no backup). Journal atualizado a cada passo; status → `em andamento` no passo 1.
 
-1. `feat(estacoes): domínio de estações e dias da ETA` — arquivos de domínio novos e testes (sem mexer nos existentes).
-2. `feat(estacoes): tabelas, migração v4 → v5 e repositórios` — contexto/parâmetro/exceções, tabelas, `make-migrations`, `from4To5`, repositórios, fakes, cascata, backup, filtro do Painel e testes.
+1. `feat(estacoes): domínio de estações e dias da ETA` — arquivos de domínio novos, `MeasurementContext` (tipos de estação e frequências, de que a validação depende), exceções e testes.
+2. `feat(estacoes): tabelas, migração v4 → v5 e repositórios` — `stationId` no parâmetro, tabelas, `make-migrations`, `from4To5`, repositórios, fakes, cascata, backup, filtro do Painel e testes.
 3. `feat(widgets): AppMultiChoiceField` — widget, teste, `docs/07-design-system.md`.
 4. `feat(estacoes): cadastro de estações e parâmetros` — rotas, providers, rótulos, telas, sheets, linha no módulo, testes.
 5. Verificação no emulador; correções como `fix(estacoes): …`.

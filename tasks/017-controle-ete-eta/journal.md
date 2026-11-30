@@ -40,3 +40,13 @@ Entradas em ordem cronológica, mais recentes no fim. Não apagar entradas antig
 **Pendente / dúvidas**
 - Aprovação do plano e dos protótipos pelo usuário.
 - Suposições em C30: unidades padrão, sete dias marcados na ETA nova, ETE nova semanal, nome único por tipo, duas casas decimais.
+
+## 2026-11-30 — passo 1: domínio de estações
+
+**Feito**
+- Plano e protótipos aprovados pelo usuário ("Aprovado, implemente"); status → `em andamento`.
+- Novos: `Weekdays`, `TreatmentStation`/`Input`/`StationSchedule` (`weekdaysOn`, `chargesOn`), `validateStation`, `stationDefaults` e a interface `TreatmentStationRepository`; exceções `StationValidationException` e `StationNotFoundException`.
+- `MeasurementContext` ganha `usesStation`, `stationLabel` e as frequências restritas (ETE semanal, quinzenal ou mensal; ETA diária). 620 testes verdes.
+
+**Decidido** (desvio do plano)
+- A mudança do `MeasurementContext` veio para o passo 1 (a validação da estação depende das frequências).

@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| **Status** | planejada |
+| **Status** | em andamento |
 | **Fase** | 2 ([roadmap](../../docs/05-roadmap.md)) |
 | **Requisitos** | RF-AMB-07 (parte: estações e parâmetros) |
 | **Depende de** | 013 (base de medições), 016 (modelo de telas de cadastro) |
-| **Wireframe** | [protótipos](prototypes/) (aguardando aprovação) |
+| **Wireframe** | [protótipos](prototypes/) (aprovados em 2026-11-30) |
 
 ## Objetivo
 

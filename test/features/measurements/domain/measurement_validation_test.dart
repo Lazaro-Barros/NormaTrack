@@ -106,6 +106,14 @@ void main() {
         ),
         isEmpty,
       );
+      expect(
+        errors(
+          input(frequency: MeasurementFrequency.daily),
+          MeasurementContext.effluent,
+        ),
+        invalid,
+      );
+      expect(errors(input(), MeasurementContext.water), invalid);
     });
 
     group('resíduo', () {

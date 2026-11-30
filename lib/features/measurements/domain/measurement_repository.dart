@@ -6,6 +6,7 @@ import 'measurement_parameter.dart';
 import 'measurement_period.dart';
 import 'measurement_validation.dart';
 import 'pending_launch.dart';
+import 'station_validation.dart';
 
 abstract interface class MeasurementRepository {
   /// Da empresa e do contexto, não excluídos; arquivados só com
@@ -122,6 +123,24 @@ final class MeasurementModuleNotEnabledException extends MeasurementException {
   @override
   String toString() =>
       'MeasurementModuleNotEnabledException($companyId, ${module.code})';
+}
+
+final class StationValidationException extends MeasurementException {
+  const StationValidationException(this.errors);
+
+  final List<StationFieldError> errors;
+
+  @override
+  String toString() => 'StationValidationException($errors)';
+}
+
+final class StationNotFoundException extends MeasurementException {
+  const StationNotFoundException(this.id);
+
+  final String id;
+
+  @override
+  String toString() => 'StationNotFoundException($id)';
 }
 
 final class FuturePeriodException extends MeasurementException {

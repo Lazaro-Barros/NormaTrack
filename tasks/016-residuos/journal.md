@@ -94,3 +94,20 @@
 **Pendente / dúvidas**
 - A primeira abertura de um APK debug no emulador fica alguns segundos com a tela preta (JIT); não é erro do app.
 - Os tipos e lançamentos de teste ficam na Indústria Alfa Ltda.
+
+## 2026-11-30 — fechamento
+
+**Feito**
+- Os 9 critérios de aceite atendidos (README). Status → `concluída` no README e no índice.
+- Docs: `docs/03-dominio.md` (glossário de R.S./R.P., diagrama sem `WasteRecord`, regras de resíduos), `docs/decisoes.md` (**D016** — resíduos na base de medições; D005 aponta para ela), `docs/02-requisitos.md` (RF-AMB-03/04 refinados), `docs/04-arquitetura.md`, `docs/05-roadmap.md` (item marcado), `docs/06-perguntas-em-aberto.md` (C29), `docs/07-design-system.md` (componentes `MeasurementPairInputRow` e `AppSegmentedField`, `SectionCard`, telas de lançamento e tipos, módulo e Painel).
+- Wireframes aprovados copiados para `docs/design/wireframes/` com nomes próprios (`LancamentoResiduos`, `LancamentoResiduosMensal`, `TiposResiduo`, `TipoResiduoSheet`) e `ModuloAmbiental` substituído pela versão com as linhas de resíduos (links entre telas ajustados).
+
+**Como verificar**
+- `dart format .`, `flutter analyze` e `flutter test` (605 testes); `dart run drift_dev make-migrations` sem diff.
+- No app: Empresa → Ambiental → "Resíduos" → cadastrar tipos (um mensal) → lançar a semana e o mês; Painel lista atrasos de resíduos com "Lançar".
+
+**Pendente / dúvidas**
+- C29 com a cliente, principalmente o que é "armazenada" (estoque no fim do período ou entrada no período), antes da exportação (task 018).
+- Generalizar a tela de lançamento fica para a 017 (terceiro caso, ETE/ETA).
+
+**Refs:** commits a950d00, 9a7f618, 2aacc9b, 83b1595, 5e082b6 · [D016](../../docs/decisoes.md#d016--resíduos-na-base-de-medições)

@@ -33,7 +33,7 @@ E-mail exige servidor. Até a API existir, os alertas serão notificações loca
 
 ## D005 — Modelagem híbrida para medições
 
-**Status:** aceita · 2026-09 (detalhada em D015, task 013)
+**Status:** aceita · 2026-09 (detalhada em D015, task 013; resíduos em D016, task 016)
 
 As entidades centrais serão tipadas. Medições (ruído, ETE/ETA, laudos de análise) usarão a estrutura genérica parâmetro + valor. Reavaliar ao fim da Fase 2.
 
@@ -131,3 +131,12 @@ Ruídos e controle de ETE/ETA usam duas tabelas genéricas: `measurement_paramet
 - *Regras:* frequência nova = código novo no enum (sem migração); mudar a frequência de um parâmetro com medições é recusado; medição apagada e relançada vira linha nova (não há lista editável que justifique reaproveitar a linha, como em D011); `value` é `REAL` e a formatação fica na apresentação.
 - *Descartado:* tabela por tipo de medição; período como texto `AAAA-Www`/`AAAA-MM`; gravar a situação "pendente"; tabela de estações já na task 013 (entra na 017, quando houver tela para ela).
 
+## D016 — Resíduos na base de medições
+
+**Status:** aceita · 2026-11-30 (task 016)
+
+Resíduos sólidos e perigosos usam a base genérica de [D015](#d015--medições-genéricas-por-período): um **tipo de resíduo** é um `MeasurementParameter` do contexto `waste` com a classe em `waste_class` (`class_i`, `class_ii_a`, `class_ii_b`; perigosos = Classe I, C7), e o lançamento de um tipo num período é um `Measurement` com `value` = quantidade gerada e a coluna nova `stored_value` = quantidade armazenada. Migração v3 → v4 só acrescenta as duas colunas, nulas fora de resíduos. A validação passa a depender do contexto: em `waste`, classe obrigatória, só semanal ou mensal, sem limites, gerada e armazenada juntas e não negativas; fora dele, sem classe nem armazenada.
+
+- *Por quê:* reaproveita períodos, pendências, "sem medição", Painel, backup e exclusão em cascata da empresa; um tipo continua sendo uma linha com tudo do período.
+- *Regras:* outro contexto que precise de um segundo valor por medição deve reaproveitar `stored_value` só se o significado couber, ou ganhar coluna própria; a validação por contexto fica em `measurement_validation.dart` (`validateParameter(input, context)`, `validateEntry(entry, context)`) e as frequências aceitas em `MeasurementContext.frequencies`.
+- *Descartado:* tabelas próprias de resíduos (duplicariam períodos e pendências); dois parâmetros por tipo, um para gerada e outro para armazenada (permitiria lançar metade e quebraria "um tipo, uma linha"); classe como texto livre.

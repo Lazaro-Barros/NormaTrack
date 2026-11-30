@@ -35,8 +35,8 @@ Identificadores no formato `RF-<ÁREA>-<nº>` para rastrear requisitos em tasks 
 ### Automonitoramento
 
 - **RF-AMB-02 — Ruídos**: cadastro de pontos de medição por empresa (exemplo da cliente: 4 pontos); lançamento **semanal** do valor medido em cada ponto. **(?)** unidade e limites.
-- **RF-AMB-03 — Resíduos sólidos**: lançamento por classe de resíduo (ex.: Classe I, II-A, II-B) com quantidade gerada no período (**semanal ou mensal**). Exportável.
-- **RF-AMB-04 — Resíduos perigosos**: tipo do resíduo, quantidade **gerada** e quantidade **armazenada** no período. Exportável.
+- **RF-AMB-03 — Resíduos sólidos**: lançamento por classe de resíduo (ex.: Classe I, II-A, II-B) com quantidade gerada no período (**semanal ou mensal**). Exportável. Refinado (C7, task 016): tipos de resíduo dentro de cada classe, em kg, com quantidade gerada **e** armazenada em todas as classes, frequência por tipo (padrão semanal).
+- **RF-AMB-04 — Resíduos perigosos**: tipo do resíduo, quantidade **gerada** e quantidade **armazenada** no período. Exportável. Refinado (C7, task 016): são os tipos da Classe I.
 
 ### ETE (efluentes) e ETA (água)
 

@@ -22,6 +22,7 @@ Status: `rascunho` · `planejada` · `em andamento` · `concluída` · `bloquead
 | 014 | [Ruídos: pontos de medição e lançamento semanal](014-ruidos-pontos-e-lancamento/) | RF-AMB-02 | 2 | concluída |
 | 015 | [Painel: lançamentos pendentes](015-painel-lancamentos-pendentes/) | RF-AMB-02, RF-PRZ-05 | 2 | concluída |
 | 016 | [Resíduos sólidos e perigosos](016-residuos/) | RF-AMB-03/04 | 2 | concluída |
+| 017 | [Controle da ETE/ETA: estações e parâmetros](017-controle-ete-eta/) | RF-AMB-07 | 2 | planejada |
 
 ## Fase 2 — quebra em tasks (2026-11-26)
 
@@ -33,8 +34,12 @@ Quebra do item "Fase 2 — Automonitoramento ambiental" do [roadmap](../docs/05-
 | 014 | Ruídos: pontos de medição e lançamento semanal | RF-AMB-02 | 013 | Cadastro dos pontos, tela "Lançamento periódico" e seção "Automonitoramento" no módulo Ambiental |
 | 015 | Painel: lançamentos pendentes | RF-AMB-02, RF-PRZ-05 | 014 | `PendingRow` e a seção de pendências no Painel (genérica para qualquer contexto de medição) |
 | 016 | Resíduos sólidos e perigosos | RF-AMB-03/04 | 013, 015 | Tipos de resíduo por classe (I, II-A, II-B; perigosos = Classe I), em kg, com quantidade gerada **e** armazenada em todas as classes, frequência por tipo com padrão semanal (C7). Reavaliar no refinamento se cabe na base genérica (dois valores por medição) ou se precisa de tabela própria |
-| 017 | Controle da ETE/ETA | RF-AMB-07 | 014, 015 | Estações por empresa (pode haver mais de uma, C8: tabela de estações e migração), parâmetros por estação (ETE semanal/quinzenal/mensal, pH 6–8; ETA diária) reaproveitando a tela de lançamento da 014 |
-| 018 | Exportação `.xlsx` e compartilhamento | RF-REL-01/03 | 014, 016, 017 | Tela "Gerar relatório" (período e conteúdo), planilha e folha de compartilhamento |
+| 017 | Controle da ETE/ETA: estações e parâmetros | RF-AMB-07 | 013, 016 | Estações por empresa (pode haver mais de uma, C8), dias de medição da ETA, parâmetros por estação com padrões; migração v4 → v5, backup e telas de cadastro |
+| 020 | Controle da ETE/ETA: lançamento e pendências | RF-AMB-07 | 017 | Pendências por estação (respeitando os dias da ETA), tela de lançamento, uma linha por estação no módulo e no Painel |
+| 021 | Notificações de medição | RF-AMB-08 | 020 | Interruptor em cada estação, aviso às 8h (ETA: dias marcados; ETE: último dia do período), cancelado se já lançado |
+| 018 | Exportação `.xlsx` e compartilhamento | RF-REL-01/03 | 014, 016, 020 | Tela "Gerar relatório" (período e conteúdo), planilha e folha de compartilhamento |
 | 019 | Prova de conceito de `.docx` a partir de modelo | RF-REL-02 | 018 | Spike em `prototypes/`, sem tela; decide o pacote para a Fase 3 |
 
-Dependências: 013 é a base de tudo. 014 → 015 (o Painel precisa de um lançamento real para mostrar). 016 e 017 são independentes entre si depois da 015. 018 exporta o que 014, 016 e 017 gravam; pode começar só com Ruídos se as outras atrasarem. 019 só precisa da 018 para reaproveitar a montagem dos dados do relatório.
+Dependências: 013 é a base de tudo. 014 → 015 (o Painel precisa de um lançamento real para mostrar). 016 e 017 são independentes entre si depois da 015. 018 exporta o que 014, 016 e 020 gravam; pode começar só com Ruídos se as outras atrasarem. 019 só precisa da 018 para reaproveitar a montagem dos dados do relatório.
+
+Em 2026-11-30 a 017 foi dividida em três (017, 020 e 021), decisão do usuário no refinamento. Ordem: 017 → 020 → 021 → 018 → 019; a 018 e a 019 mantêm os números.

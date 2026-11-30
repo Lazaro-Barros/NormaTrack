@@ -44,7 +44,8 @@ Mesma estrutura para as duas estações:
 
 - **RF-AMB-05 — Laudo**: datas em que o laudo deve ser feito, como prazo com alerta.
 - **RF-AMB-06 — Manutenção**: equipamentos a comprar/manter, como prazo com alerta e controle de conclusão.
-- **RF-AMB-07 — Controle**: lançamento de medições (pH, quantidade de insumo usado no tratamento, outros parâmetros). Exportável. **(?)** lista de parâmetros e periodicidade.
+- **RF-AMB-07 — Controle**: lançamento de medições (pH, quantidade de insumo usado no tratamento, outros parâmetros). Exportável. Refinado (C8, C30, task 017): a empresa cadastra as estações (pode haver mais de uma ETE ou ETA); cada produto químico é um parâmetro; ETE semanal, quinzenal ou mensal (pH 6 a 8 e vazão sugeridos); ETA diária nos dias da semana escolhidos em cada estação (pH, cloro e turbidez sugeridos).
+- **RF-AMB-08 — Notificação de medição** (pedido do usuário, C30, task 021): cada estação liga ou desliga o aviso de medição, às 8h: a ETA em cada dia de medição e a ETE no último dia do período; o aviso some se a medição já tiver sido lançada.
 
 ## Módulo Produtos Controlados
 

@@ -319,7 +319,8 @@ void main() {
     expect(tester.takeException(), isNull);
     await editStation(tester);
     expect(tester.takeException(), isNull);
-    await tester.tapAt(const Offset(10, 10));
+    // A sheet ocupa a tela toda: fecha com o voltar do Android.
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await tester.tap(find.text('Novo parâmetro'));
     await tester.pumpAndSettle();

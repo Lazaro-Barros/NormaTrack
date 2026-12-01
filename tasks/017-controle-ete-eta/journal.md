@@ -79,3 +79,20 @@ Entradas em ordem cronológica, mais recentes no fim. Não apagar entradas antig
 **Decidido** (detalhes não previstos no plano)
 - Estação desativada mostra "· desativada" na descrição da tela dela.
 - Limites do parâmetro aceitam até 6 dígitos inteiros (vazões passam de 9999).
+
+## 2026-12-01 — passo 5: verificação no emulador
+
+**Feito** (emulador `Medium_Phone_API_37.0`, dados de teste preservados)
+- Antes de instalar (2026-11-30): banco copiado para o scratchpad (`antes-017.sqlite`, v4, `quick_check` ok: 5 empresas, 8 prazos, 38 lembretes, 5 parâmetros, 7 medições) e backup feito pelo app (`NormaTrack-backup-2026-11-30-1556.ntbackup`; folha fechada sem enviar; cópia em `/sdcard/Download/antes-task017.ntbackup`). O trabalho foi interrompido antes da instalação; em 2026-12-01 o banco foi conferido (arquivo idêntico) antes de seguir.
+- `flutter build apk --debug` + `adb install -r`. Banco na v5, `quick_check` e `foreign_key_check` ok, as sete tabelas antigas iguais linha a linha, `station_id` nulo, tabelas novas vazias.
+- Restaurado pelo app o backup v4 (confirmação "5 empresas e 6 prazos"): v5, tabelas iguais.
+- Fluxo na Indústria Alfa Ltda: módulo com "ETE e ETA · Nenhuma estação cadastrada" → erros "Escolha o tipo" e "Informe o nome" → "ETE principal" quinzenal (nasce com pH 6–8 e Vazão) → produto "Cal" em kg → pH editado para 6,0 a 8,5 → "SAAE de Jucas" segunda a sexta (pH, Cloro, Turbidez) → dias mudados no mesmo dia para seg a qui (uma vigência só). Lista, módulo ("2 estações") e Painel (sem linhas de ETE/ETA) conferidos.
+- Fonte 2,0: módulo, lista, tela da estação e as três sheets, com rolagem até "Salvar" com o teclado aberto; sem estouro no log. Fonte de volta a 1,0.
+- No fim, as tabelas antigas seguem iguais; os 5 parâmetros antigos sem mudança, mais 6 das duas estações de teste.
+
+**Decidido**
+- Correção: com fonte 2,0, "Quinzenal" quebrava no meio da palavra no seletor de frequência (o teste não pegava: não há estouro). `AppSegmentedField` agora empilha as opções quando um rótulo não cabe, com cantos `md`. Dois testes novos no componente; 685 testes verdes. Vale para todo o app.
+
+**Pendente / dúvidas**
+- No emulador a mudança de dias foi no mesmo dia da criação; a preservação do passado (vigências em dias diferentes) está coberta só por testes.
+- As estações "ETE principal" e "SAAE de Jucas" ficam como dados de teste da Indústria Alfa Ltda.

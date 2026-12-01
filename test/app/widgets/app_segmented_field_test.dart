@@ -72,6 +72,53 @@ void main() {
     expect(style.backgroundColor!.resolve({WidgetState.disabled}), isNull);
   });
 
+  SegmentedButton<String> button(WidgetTester tester) =>
+      tester.widget(find.byType(SegmentedButton<String>));
+
+  testWidgets('rótulos curtos ficam lado a lado', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await pumpComponent(tester, field(onChanged: (_) {}));
+    expect(button(tester).direction, Axis.horizontal);
+    expect(
+      tester.getTopLeft(find.text('I')).dy,
+      tester.getTopLeft(find.text('II-B')).dy,
+    );
+  });
+
+  testWidgets('rótulo que não cabe empilha, sem quebrar a palavra', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    String? picked;
+    await pumpComponent(
+      tester,
+      withTextScaler(
+        const TextScaler.linear(2),
+        AppSegmentedField<String>(
+          label: 'Frequência',
+          segments: const {'w': 'Semanal', 'b': 'Quinzenal', 'm': 'Mensal'},
+          selected: 'w',
+          onChanged: (v) => picked = v,
+        ),
+      ),
+    );
+    expect(button(tester).direction, Axis.vertical);
+    // Uma linha por rótulo.
+    final one = tester.getSize(find.text('Mensal')).height;
+    expect(tester.getSize(find.text('Quinzenal')).height, one);
+    expect(
+      tester.getTopLeft(find.text('Quinzenal')).dy,
+      greaterThan(tester.getBottomLeft(find.text('Semanal')).dy),
+    );
+    await tester.tap(find.text('Quinzenal'));
+    expect(picked, 'b');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('fonte 2× sem estouro (390 de largura)', (tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;

@@ -140,3 +140,14 @@ Resíduos sólidos e perigosos usam a base genérica de [D015](#d015--medições
 - *Por quê:* reaproveita períodos, pendências, "sem medição", Painel, backup e exclusão em cascata da empresa; um tipo continua sendo uma linha com tudo do período.
 - *Regras:* outro contexto que precise de um segundo valor por medição deve reaproveitar `stored_value` só se o significado couber, ou ganhar coluna própria; a validação por contexto fica em `measurement_validation.dart` (`validateParameter(input, context)`, `validateEntry(entry, context)`) e as frequências aceitas em `MeasurementContext.frequencies`.
 - *Descartado:* tabelas próprias de resíduos (duplicariam períodos e pendências); dois parâmetros por tipo, um para gerada e outro para armazenada (permitiria lançar metade e quebraria "um tipo, uma linha"); classe como texto livre.
+
+## D017 — Estações de tratamento e dias de medição
+
+**Status:** aceita · 2026-12-01 (task 017)
+
+ETE e ETA são **estações** (`treatment_stations`: empresa, contexto `effluent` ou `water`, nome, frequência, arquivamento), e cada parâmetro delas aponta para a sua com `measurement_parameters.station_id`. A frequência é da estação e é repetida nos parâmetros, então períodos e pendências da base ([D015](#d015--medições-genéricas-por-período)) continuam lendo só o parâmetro. Os dias de medição da ETA ficam numa tabela filha de **vigências** (`treatment_station_schedules`: estação, `start_date`, máscara de dias): mudar os dias cria (ou atualiza, no mesmo dia) a vigência de hoje, sem tocar nas anteriores. Cada produto químico é um parâmetro. Migração v4 → v5: duas tabelas e uma coluna nula.
+
+- *Por quê:* uma empresa tem várias estações (C8), e nome, limites e pendências são por estação; o usuário pediu que a mudança de dias valha só daqui para frente, o que exige guardar desde quando vale cada escolha (mesmo padrão de tabela filha de [D011](#d011--lembretes-de-prazo-em-tabela-filha)); um parâmetro por produto reaproveita lançamento, "anterior", pendências e exportação.
+- *Regras:* contexto com estação (`MeasurementContext.usesStation`) exige `stationId`, a frequência da estação, e conta nome e posição dentro dela; outro contexto não aceita `stationId`. A situação de pendência de um dia vem de `TreatmentStation.chargesOn`. Estação arquivada ou excluída não deve cobrar (task 020).
+- *Descartado:* dias numa coluna da estação (reescreveria o passado); histórico de dias em JSON; frequência por parâmetro; tabela própria de produtos ou lista livre por lançamento; parâmetros de ETE/ETA ligados só à empresa.
+

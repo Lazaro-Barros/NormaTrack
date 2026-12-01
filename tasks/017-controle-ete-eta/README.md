@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| **Status** | em andamento |
+| **Status** | concluída |
 | **Fase** | 2 ([roadmap](../../docs/05-roadmap.md)) |
 | **Requisitos** | RF-AMB-07 (parte: estações e parâmetros) |
 | **Depende de** | 013 (base de medições), 016 (modelo de telas de cadastro) |
-| **Wireframe** | [protótipos](prototypes/) (aprovados em 2026-11-30) |
+| **Wireframe** | [Estacoes](../../docs/design/wireframes/Estacoes.dc.html), [EstacaoSheet](../../docs/design/wireframes/EstacaoSheet.dc.html), [EstacaoEteSheet](../../docs/design/wireframes/EstacaoEteSheet.dc.html), [Estacao](../../docs/design/wireframes/Estacao.dc.html), [ParametroSheet](../../docs/design/wireframes/ParametroSheet.dc.html) e [ModuloAmbiental](../../docs/design/wireframes/ModuloAmbiental.dc.html) (copiados dos [protótipos](prototypes/), aprovados em 2026-11-30) |
 
 ## Objetivo
 
@@ -31,15 +31,15 @@ Implementação: comece pelo [plano técnico](plan.md).
 
 ## Critérios de aceite
 
-- [ ] Migração v4 → v5 testada com dados (linhas antigas intactas, `station_id` nulo); backup v4 restaura e migra; backup v5 faz ida e volta com estação, dias e parâmetro.
-- [ ] Estações validadas (frequência por tipo, ETA com ao menos um dia, nome único por tipo), criadas com os parâmetros padrão; frequência travada com lançamentos; excluir estação ou empresa leva tudo junto.
-- [ ] Mudar os dias da ETA vale a partir de hoje e preserva o passado.
-- [ ] Parâmetros pertencem a uma estação: nome único nela, faixa opcional, frequência herdada.
-- [ ] "ETE e ETA": estações por tipo e desativadas; cadastrar, editar, desativar, reativar e excluir; módulo Ambiental abre a tela.
-- [ ] Tela da estação: cadastrar, editar, desativar, reativar e excluir parâmetros.
-- [ ] `AppMultiChoiceField` genérico com teste; telas e sheets novas sem estouro com fonte 2,0.
-- [ ] Verificado no emulador sem perder dados (banco copiado e backup antes de instalar a v5).
-- [ ] `dart format .`, `flutter analyze` e `flutter test` sem erros
+- [x] Migração v4 → v5 testada com dados (linhas antigas intactas, `station_id` nulo); backup v4 restaura e migra; backup v5 faz ida e volta com estação, dias e parâmetro.
+- [x] Estações validadas (frequência por tipo, ETA com ao menos um dia, nome único por tipo), criadas com os parâmetros padrão; frequência travada com lançamentos; excluir estação ou empresa leva tudo junto.
+- [x] Mudar os dias da ETA vale a partir de hoje e preserva o passado.
+- [x] Parâmetros pertencem a uma estação: nome único nela, faixa opcional, frequência herdada.
+- [x] "ETE e ETA": estações por tipo e desativadas; cadastrar, editar, desativar, reativar e excluir; módulo Ambiental abre a tela.
+- [x] Tela da estação: cadastrar, editar, desativar, reativar e excluir parâmetros.
+- [x] `AppMultiChoiceField` genérico com teste; telas e sheets novas sem estouro com fonte 2,0.
+- [x] Verificado no emulador sem perder dados (banco copiado e backup antes de instalar a v5).
+- [x] `dart format .`, `flutter analyze` e `flutter test` sem erros
 
 ## Links
 

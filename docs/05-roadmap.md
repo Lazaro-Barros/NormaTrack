@@ -30,11 +30,12 @@ Entrega o padrão "prazo com alerta" para **todos** os módulos de uma vez.
 
 ## Fase 2 — Automonitoramento ambiental
 
-- [x] Parâmetros e medições (estrutura genérica do [domínio](03-dominio.md)) — task 013 (domínio, dados, migração v3 e backup; telas nas tasks 014, 015 e 017)
+- [x] Parâmetros e medições (estrutura genérica do [domínio](03-dominio.md)) — task 013 (domínio, dados, migração v3 e backup; telas nas tasks 014, 015, 016, 017 e 020)
 - [x] Ruídos: pontos e lançamento semanal (RF-AMB-02) — task 014 (pendências no Painel na 015)
 - [x] Lançamentos pendentes no Painel, de todas as empresas (RF-AMB-02, RF-PRZ-05) — task 015 (com a virada do dia em todas as telas)
 - [x] Resíduos sólidos e perigosos (RF-AMB-03/04) — task 016 (tipos por classe, gerada e armazenada, semanal ou mensal; migração v4)
-- [ ] Controle de ETE/ETA (RF-AMB-07)
+- [ ] Controle de ETE/ETA (RF-AMB-07) (em parte: estações, parâmetros, dias da ETA e migração v5 na task 017; lançamento e pendências na 020)
+- [ ] Notificações de medição (RF-AMB-08) — task 021
 - [ ] Exportação `.xlsx` e compartilhamento (RF-REL-01/03)
 - [ ] Prova de conceito de `.docx` a partir de modelo
 

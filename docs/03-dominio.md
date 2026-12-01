@@ -18,8 +18,10 @@ Nomes em código propostos em inglês — **a confirmar** (ver perguntas em aber
 | Ponto de medição | Local fixo onde se mede ruído | `MeasurementParameter` (contexto `noise`) |
 | R.S. — resíduos sólidos | Tipos de resíduo por classe (I, II-A, II-B), com quantidade gerada e armazenada por período | `MeasurementParameter` do contexto `waste` com `wasteClass` ([D016](decisoes.md#d016--resíduos-na-base-de-medições)) |
 | R.P. — resíduos perigosos | São a Classe I dos resíduos sólidos (C7) | `WasteClass.classI` |
-| ETE | Estação de Tratamento de Efluentes | `TreatmentStation` (tipo `effluent`) |
-| ETA | Estação de Tratamento de Água | `TreatmentStation` (tipo `water`) |
+| ETE | Estação de Tratamento de Efluentes: trata o que sai da fábrica | `TreatmentStation` (contexto `effluent`) |
+| ETA | Estação de Tratamento de Água: trata a água que entra | `TreatmentStation` (contexto `water`) |
+| Dias de medição | Dias da semana em que uma ETA lança, com a data a partir da qual valem | `Weekdays` / `StationSchedule` |
+| Produto químico | Insumo usado no tratamento, com a quantidade por período | `MeasurementParameter` de uma estação (um por produto) |
 | Laudo | Análise técnica com data/resultado (não confundir com relatório exportado) | `Deadline` (datas) / `AnalysisResult` (valores) |
 | Produto controlado | Produto químico fiscalizado por PF ou Exército | `ControlledProduct` |
 | Órgão | Prefeitura, MAPA, ANVISA, SEMACE, IBAMA, Secretaria de Meio Ambiente, Conselho de Classe, PF, Exército (lista fixa) | `Authority` |
@@ -59,6 +61,7 @@ erDiagram
 
     MeasurementParameter ||--o{ Measurement : recebe
     TreatmentStation ||--o{ MeasurementParameter : agrupa
+    TreatmentStation ||--o{ TreatmentStationSchedule : "opera nos dias"
 
     ControlledProduct ||--o{ ControlledProductEntry : movimenta
 
@@ -113,6 +116,7 @@ erDiagram
         real limitMax "opcional"
         datetime archivedAt
         string wasteClass "class_i | class_ii_a | class_ii_b, so em waste (task 016)"
+        string stationId "so em effluent e water (task 017)"
     }
     Measurement {
         date periodStart "inicio do periodo"
@@ -121,8 +125,14 @@ erDiagram
         string note "obrigatoria sem valor"
     }
     TreatmentStation {
-        string type "effluent | water"
-        string name
+        string context "effluent | water (task 017)"
+        string name "ETE principal, SAAE..."
+        string frequency "ETE weekly | biweekly | monthly; ETA daily"
+        datetime archivedAt
+    }
+    TreatmentStationSchedule {
+        date startDate "a partir de quando vale"
+        int weekdays "mascara: bit 0 segunda ... bit 6 domingo"
     }
     ControlledProduct {
         string authority "federal_police | army"
@@ -166,8 +176,10 @@ erDiagram
 - **Renovar** cria um novo `Deadline` com a nova data, apontando para o anterior, e marca o anterior como `renewed`. A nova data é posterior à anterior (C20). Excluir o ciclo em aberto desfaz a renovação: o anterior volta a `active` (C20).
 - **Concluir** vale para laudo e manutenção (RF-AMB-06): estado `completed` com `completedOn`. Concluído e cancelado podem ser reabertos.
 - **Próximos vencimentos** (RF-PRZ-05): prazos em aberto de empresas não arquivadas, com o módulo habilitado (C20).
-- **Medições** (task 013, [D015](decisoes.md#d015--medições-genéricas-por-período)): um parâmetro pertence a uma empresa e a um contexto (`noise`, `effluent`, `water`), com frequência própria. O período é identificado pela data de início: o próprio dia (diária), a segunda-feira da semana ISO (semanal), o dia 1 ou 16 (quinzenal, suposição C8) ou o dia 1 (mensal). Uma medição viva por parâmetro e período. Sem valor, a justificativa é obrigatória ("sem medição no período", C26). Período futuro não aceita lançamento; passado e atual podem ser lançados, editados ou apagados. Limites mínimo e máximo opcionais, estritos (igual ao limite está dentro). Mudar a frequência de um parâmetro com medições é recusado.
+- **Medições** (task 013, [D015](decisoes.md#d015--medições-genéricas-por-período)): um parâmetro pertence a uma empresa e a um contexto (`noise`, `waste`, `effluent`, `water`), com frequência própria (nos de estação, a da estação). O período é identificado pela data de início: o próprio dia (diária), a segunda-feira da semana ISO (semanal), o dia 1 ou 16 (quinzenal, suposição C8) ou o dia 1 (mensal). Uma medição viva por parâmetro e período. Sem valor, a justificativa é obrigatória ("sem medição no período", C26). Período futuro não aceita lançamento; passado e atual podem ser lançados, editados ou apagados. Limites mínimo e máximo opcionais, estritos (igual ao limite está dentro). Mudar a frequência de um parâmetro com medições é recusado.
 - **Pendências de lançamento** (C26) são **calculadas**: para cada empresa, contexto e frequência, do período de início do parâmetro até o período atual, um período é pendente se algum parâmetro não arquivado que já cobrava não tem medição (valor ou justificativa). O período atual é "A lançar"; os anteriores, "Atrasado". Parâmetro arquivado não cobra (nem o passado); empresa arquivada, excluída ou com o módulo desligado não aparece. Excluir a empresa exclui logicamente os parâmetros e as medições.
 - **Resíduos** (task 016, [D016](decisoes.md#d016--resíduos-na-base-de-medições)): cada tipo de resíduo é um parâmetro do contexto `waste`, com classe obrigatória (Classe I = perigosos, II-A, II-B; C7), unidade kg, frequência semanal ou mensal e sem limites. O lançamento de um tipo num período tem a quantidade **gerada** (`value`) e a **armazenada** (`stored`), as duas obrigatórias juntas e não negativas (0 vale), ou "sem medição" com justificativa. As duas são só digitadas, sem cálculo entre elas; o significado de "armazenada" falta confirmar com a cliente (C29). Nome do tipo único na empresa, mesmo em classes diferentes. Tipos semanais e mensais cobram em separado (uma linha por frequência no módulo e no Painel).
-- **Ainda não modelado:** estações (várias ETE/ETA por empresa, task 017). `TreatmentStation` no diagrama é proposta.
+- **Estações de ETE e ETA** (task 017, [D017](decisoes.md#d017--estações-de-tratamento-e-dias-de-medição)): uma empresa pode ter várias (C8), cada uma com tipo (fixo), nome (único na empresa dentro do tipo) e frequência: ETE semanal, quinzenal ou mensal; ETA diária. A frequência vale para todos os parâmetros dela e trava depois do primeiro lançamento. A estação nasce com os parâmetros padrão (ETE: pH 6 a 8 e vazão em m³/dia; ETA: pH, cloro em mg/L e turbidez em uNT, C30), editáveis; cada produto químico é um parâmetro a mais. Nome de parâmetro único dentro da estação. Desativar a estação não mexe nos parâmetros; excluir leva dias, parâmetros e medições (excluir a empresa também).
+- **Dias de medição da ETA** (task 017): ao menos um dia da semana; uma mudança vale a partir do dia em que é feita e o passado não muda. O dia só cobra lançamento se estava marcado na vigência daquela data (`TreatmentStation.chargesOn`).
+- **Ainda não implementado:** pendências e lançamento de ETE/ETA (task 020; até lá o Painel não as mostra) e notificações de medição (RF-AMB-08, task 021).
 - **Produtos controlados:** o estoque ao fim do mês é informado pela cliente, não calculado. **(?)** confirmar se deveria ser calculado a partir do estoque anterior e das entradas/saídas.

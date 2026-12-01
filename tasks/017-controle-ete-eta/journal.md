@@ -96,3 +96,28 @@ Entradas em ordem cronológica, mais recentes no fim. Não apagar entradas antig
 **Pendente / dúvidas**
 - No emulador a mudança de dias foi no mesmo dia da criação; a preservação do passado (vigências em dias diferentes) está coberta só por testes.
 - As estações "ETE principal" e "SAAE de Jucas" ficam como dados de teste da Indústria Alfa Ltda.
+
+## 2026-12-01 — fechamento
+
+**Feito**
+- Os 9 critérios de aceite atendidos (README). Status → `concluída` no README e no índice.
+- Docs: `docs/03-dominio.md` (glossário, diagrama com vigências, regras de estações e dias), `docs/decisoes.md` (**D017**), `docs/04-arquitetura.md`, `docs/05-roadmap.md` (ETE/ETA em parte; item novo de notificações), `docs/06-perguntas-em-aberto.md` (C30), `docs/07-design-system.md` (`AppMultiChoiceField`, `AppSegmentedField`, telas "ETE e ETA" e "Estação", módulo). `docs/02-requisitos.md` já tinha RF-AMB-07 refinado e RF-AMB-08.
+- Wireframes aprovados copiados para `docs/design/wireframes/` (`Estacoes`, `EstacaoSheet`, `EstacaoEteSheet`, `Estacao`, `ParametroSheet`; `ModuloAmbiental` substituído), links conferidos.
+
+**Como verificar**
+- `dart format .`, `flutter analyze` e `flutter test` (685 testes); `dart run drift_dev make-migrations` sem diff.
+- No app: Empresa → Ambiental → "ETE e ETA" → criar uma ETE e uma ETA, adicionar um produto, mudar os dias.
+
+**Pendente / dúvidas**
+- C30 com a cliente (unidades padrão e demais suposições).
+
+**Para a task 020** (lançamento e pendências; decisões do usuário nas entradas de 2026-11-30 e em C30)
+- Pendências de ETE/ETA: agrupar **por estação** (hoje `groupPendingLaunches` agrupa por empresa, contexto e frequência); cobrar só se `TreatmentStation.chargesOn(período)`; não cobrar estação desativada ou excluída (os parâmetros dela não são arquivados junto, então o repositório precisa juntar a estação).
+- Tirar o filtro de contextos com estação em `dashboard_screen.dart`, apontar `launchRouteFor` para a estação (`pending_section.dart`, `TODO(RF-AMB-07)`) e trocar a linha "ETE e ETA" do módulo por uma por estação (`monitoring_section.dart`), mantendo um caminho para o cadastro.
+- `validateEntry` para os contextos com estação: valor não negativo; avisos de limite com até duas casas (`formatMeasure`; o `MeasurementInputRow` usa uma casa por padrão e `limitLabel` formata com uma).
+- Avaliar no plano a generalização da tela de lançamento (recomendação no [plano](plan.md#divisão-do-rf-amb-07-decidida-com-o-usuário)).
+
+**Para a task 021** (notificações, RF-AMB-08)
+- Interruptor em cada estação (coluna nova, migração), às 8h: ETA em cada dia de medição, ETE no último dia do período; cancelar se já lançado. Suposições em C30: o interruptor geral de Ajustes também vale e a estação nova nasce ligada.
+
+**Refs:** commits c08108b, cf18db3, c23d01b, 38f8792, 2f8e295 · [D017](../../docs/decisoes.md#d017--estações-de-tratamento-e-dias-de-medição)

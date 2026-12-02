@@ -48,5 +48,5 @@ Telas do Android que o usuário vê (conferido no emulador, em inglês porque o 
 - **Repositório público:** o código e os APKs são visíveis a qualquer pessoa. Nada de segredo no app nem no build.
 - **ABI:** o APK publicado é `arm64-v8a` (celulares de 64 bits). Um aparelho de 32 bits não instala. Com `--split-per-abi` o Android soma 2000 ao `versionCode` do `pubspec.yaml` (`1.0.3+4` vira 2004): é normal, e continua crescendo a cada release.
 - **FileProvider:** o `ota_update` abre o instalador por um FileProvider que o **app** precisa declarar (`AndroidManifest.xml` e `res/xml/filepaths.xml`). Sem ele, o app fecha na hora de instalar, e só no build de release. `tool/release.sh` confere o provider no APK antes de publicar.
-- **Versões que não atualizam sozinhas:** os releases `v1.0.0` e `v1.0.1` foram publicados antes dessa correção e fecham o app ao tentar atualizar. A primeira versão boa é a `v1.0.2`.
+- **Versões antigas:** os releases `v1.0.0` e `v1.0.1` foram apagados (2026-12-02) porque fechavam o app ao tentar atualizar, por falta do FileProvider. A primeira versão publicada que atualiza pelo app é a `v1.0.2`.
 - **Backup:** vale pedir ao usuário um backup (Ajustes) antes de atualizar, principalmente quando a versão trouxer migração de banco.

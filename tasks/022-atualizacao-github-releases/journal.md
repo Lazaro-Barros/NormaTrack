@@ -76,7 +76,7 @@ Entradas em ordem cronológica, mais recentes no fim. Não apagar entradas antig
 - O `versionCode` publicado do arm64 é `2000 + N` por causa do `--split-per-abi`; fica documentado e não muda nada.
 
 **Pendente / dúvidas**
-- Os releases `v1.0.0` e `v1.0.1` fecham o app ao tentar atualizar (sem o FileProvider). Ficam publicados porque nenhum usuário instalou essas versões; o usuário decide se apaga os dois (e as tags).
+- ~~Os releases `v1.0.0` e `v1.0.1` fecham o app ao tentar atualizar (sem o FileProvider).~~ Apagados em 2026-12-02, a pedido do usuário, com as tags (`gh release delete --cleanup-tag`).
 - Cada atualização passa por 3 a 4 telas do Android (permissão na primeira vez, Play Protect, "Update this app?"). É o preço de distribuir fora da Play Store; a Play Store com teste fechado evitaria isso.
 
 **Refs:** commits 2090590, a97aaf8, 061e24d, 9130edb, 2bdb125, b78fd97, 4753898 e seguintes · docs/decisoes.md#d019

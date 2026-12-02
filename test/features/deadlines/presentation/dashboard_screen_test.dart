@@ -14,10 +14,12 @@ import 'package:normatrack/features/deadlines/domain/deadline_category.dart';
 import 'package:normatrack/features/measurements/domain/measurement_context.dart';
 import 'package:normatrack/features/measurements/domain/measurement_frequency.dart';
 import 'package:normatrack/features/measurements/domain/waste_class.dart';
+import 'package:normatrack/features/measurements/domain/weekdays.dart';
 
 import '../../../helpers/fake_company_repository.dart';
 import '../../../helpers/fake_deadline_repository.dart';
 import '../../../helpers/fake_measurement_repository.dart';
+import '../../../helpers/fake_treatment_station_repository.dart';
 import '../../../helpers/pump_app.dart';
 
 void main() {
@@ -541,25 +543,105 @@ void main() {
       expect(find.text('Entulho'), findsOneWidget);
     });
 
-    // Até a task 020, sem tela de lançamento nem a regra dos dias da ETA.
-    testWidgets('ETE e ETA ainda não aparecem', (tester) async {
-      for (final (context, frequency) in [
-        (MeasurementContext.effluent, MeasurementFrequency.weekly),
-        (MeasurementContext.water, MeasurementFrequency.daily),
-      ]) {
+    group('ETE e ETA (task 020)', () {
+      late FakeTreatmentStationRepository stations;
+
+      setUp(() => stations = FakeTreatmentStationRepository(measurements));
+
+      Future<void> pumpStations(WidgetTester tester) => pumpApp(
+        tester,
+        repository: companies,
+        deadlineRepository: deadlines,
+        stationRepository: stations,
+      );
+
+      Finder launchOf(String title) => find.descendant(
+        of: find.ancestor(
+          of: find.text(title),
+          matching: find.byType(PendingRow),
+        ),
+        matching: find.widgetWithText(FilledButton, 'Lançar'),
+      );
+
+      testWidgets('uma linha por estação; Lançar abre o período', (
+        tester,
+      ) async {
+        final ete = stations.seed(
+          beta,
+          'ETE principal',
+          frequency: MeasurementFrequency.biweekly,
+        );
         measurements.seedPoint(
           beta,
           'pH',
-          context: context,
-          frequency: frequency,
-          stationId: 's1',
+          context: MeasurementContext.effluent,
+          frequency: MeasurementFrequency.biweekly,
+          stationId: ete.id,
           startDate: DateTime(2026, 9, 1),
         );
-      }
-      await pumpWithPending(tester);
+        await pumpStations(tester);
 
-      expect(find.byType(PendingRow), findsNWidgets(2));
-      expect(find.textContaining('Controle da ET'), findsNothing);
+        expect(
+          rows(tester).map((r) => r.$1),
+          contains('ETE principal · Beta Alimentos'),
+        );
+        final row = rows(tester)
+            .firstWhere((r) => r.$1 == 'ETE principal · Beta Alimentos');
+        expect(row.$2, '1ª quinzena de setembro · 01 a 15/09/2026');
+        expect(row.$3, '1 quinzena atrasada');
+
+        await tester.tap(launchOf('ETE principal · Beta Alimentos'));
+        await tester.pumpAndSettle();
+        expect(find.widgetWithText(BandTitle, 'ETE principal'), findsOne);
+        expect(find.text('1ª quinzena de setembro'), findsOneWidget);
+
+        await tester.tap(find.byTooltip('Voltar'));
+        await tester.pumpAndSettle();
+        expect(find.text('Lançamentos pendentes'), findsOneWidget);
+      });
+
+      testWidgets('ETA só cobra nos dias marcados', (tester) async {
+        // Terça é dia de medição; hoje é terça 29/09 e 22/09 também.
+        final eta = stations.seed(
+          alfa,
+          'SAAE de Jucas',
+          context: MeasurementContext.water,
+          weekdays: Weekdays([2]),
+        );
+        measurements.seedPoint(
+          alfa,
+          'pH',
+          context: MeasurementContext.water,
+          frequency: MeasurementFrequency.daily,
+          stationId: eta.id,
+          startDate: DateTime(2026, 9, 21),
+        );
+        await pumpStations(tester);
+
+        final row = rows(tester)
+            .firstWhere((r) => r.$1 == 'SAAE de Jucas · Indústria Alfa Ltda');
+        expect(row.$2, '22/09/2026');
+        expect(row.$3, '1 dia atrasado');
+      });
+
+      testWidgets('estação desativada não aparece', (tester) async {
+        final old = stations.seed(
+          beta,
+          'ETE velha',
+          archived: true,
+          frequency: MeasurementFrequency.biweekly,
+        );
+        measurements.seedPoint(
+          beta,
+          'pH',
+          context: MeasurementContext.effluent,
+          frequency: MeasurementFrequency.biweekly,
+          stationId: old.id,
+          startDate: DateTime(2026, 9, 1),
+        );
+        await pumpStations(tester);
+        expect(find.byType(PendingRow), findsNWidgets(2));
+      });
     });
   });
 }

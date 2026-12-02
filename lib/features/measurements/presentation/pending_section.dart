@@ -19,9 +19,12 @@ String launchRouteFor(PendingGroup g) => switch (g.context) {
     frequency: g.frequency,
     period: g.oldest.period.start,
   ),
-  // TODO(RF-AMB-07): tela de lançamento da ETE/ETA na task 020.
   MeasurementContext.effluent ||
-  MeasurementContext.water => AppRoutes.module(g.companyId, g.context.module),
+  MeasurementContext.water => AppRoutes.stationLaunch(
+    g.companyId,
+    g.stationId!,
+    period: g.oldest.period.start,
+  ),
 };
 
 IconData _iconFor(MeasurementContext c) => switch (c) {
@@ -70,7 +73,7 @@ Widget _row(BuildContext context, PendingGroup g, String company) {
   final status = pendingGroupStatus(g);
   return PendingRow(
     icon: _iconFor(g.context),
-    title: '${g.context.label} · $company',
+    title: '${g.stationName ?? g.context.label} · $company',
     subtitle: pendingPeriodLabel(g.oldest.period),
     statusLabel: status.label,
     tone: status.tone,

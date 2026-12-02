@@ -61,3 +61,9 @@ Entradas em ordem cronológica, mais recentes no fim. Não apagar entradas antig
 **Feito**
 - `station_launch_screen.dart` (rota `AppRoutes.stationLaunch`, `medicao/:estacao?periodo=`), `stationLaunchParametersProvider` e `stationMeasurementsProvider`, `stationPeriodSubtitle` e `stationRowSubtitle`. A tela é uma `LaunchSpec` de estação sobre o andaime: duas casas, até seis dígitos, `formatMeasure`; ETA com dia da semana e aviso neutro (`StatusTone.closed`) no dia sem medição prevista; estados "desativada" (com "Abrir estação"), "não encontrada" e "sem parâmetros"; ação da faixa abre a estação (`push`).
 - 12 testes de tela (ETE quinzenal: duas casas, faixa, anterior, descartar, sem medição, período pela rota; ETA: dia de medição, dia livre salvo; estados; fonte 2×) e 2 de rótulos. 712 verdes.
+
+## 2026-12-02 — passo 5: módulo e Painel
+
+**Feito**
+- Módulo Ambiental: uma linha por estação ativa (nome, "ETE · quinzenal · 3 parâmetros", situação por `monitoringStatus` com "Nenhum parâmetro" quando vazia; toque abre a estação no período mais antigo) e "Estações e parâmetros" para o cadastro; sem estações ativas, a linha "ETE e ETA · Nenhuma estação cadastrada" de antes. `TODO(RF-AMB-07)` removido.
+- Painel: filtro de ETE/ETA retirado; `launchRouteFor` abre `stationLaunch` com o período mais antigo; título "nome da estação · empresa"; desempate da ordem por estação. 715 testes verdes (novos: Painel com ETE, ETA só nos dias marcados e desativada; módulo com uma linha por estação, voltar e cadastro).

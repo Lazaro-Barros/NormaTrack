@@ -110,11 +110,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     List<PendingLaunch> pending,
     Map<String, String> names,
   ) {
-    // TODO(RF-AMB-07): pendências de ETE e ETA entram na task 020, com a
-    // tela de lançamento e os dias de medição de cada ETA.
-    final launchable = pending.where((p) => !p.context.usesStation);
     final groups = [
-      for (final g in groupPendingLaunches(launchable))
+      for (final g in groupPendingLaunches(pending))
         if (names.containsKey(g.companyId)) g,
     ];
     // `sort` não é estável: desempata pelo contexto depois do nome.
@@ -124,9 +121,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       final byName = names[a.companyId]!.compareTo(names[b.companyId]!);
       if (byName != 0) return byName;
       final byContext = a.context.index.compareTo(b.context.index);
-      return byContext != 0
-          ? byContext
-          : a.frequency.index.compareTo(b.frequency.index);
+      if (byContext != 0) return byContext;
+      final byStation = (a.stationName ?? '').compareTo(b.stationName ?? '');
+      if (byStation != 0) return byStation;
+      final byFrequency = a.frequency.index.compareTo(b.frequency.index);
+      return byFrequency != 0
+          ? byFrequency
+          : (a.stationId ?? '').compareTo(b.stationId ?? '');
     });
     return groups;
   }

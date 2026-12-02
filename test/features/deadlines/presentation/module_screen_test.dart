@@ -11,6 +11,7 @@ import 'package:normatrack/features/deadlines/domain/deadline_category.dart';
 import 'package:normatrack/features/measurements/domain/measurement_context.dart';
 import 'package:normatrack/features/measurements/domain/measurement_frequency.dart';
 import 'package:normatrack/features/measurements/domain/waste_class.dart';
+import 'package:normatrack/features/measurements/domain/weekdays.dart';
 
 import '../../../helpers/fake_company_repository.dart';
 import '../../../helpers/fake_deadline_repository.dart';
@@ -316,15 +317,42 @@ void main() {
         expect(find.text('Cadastrar estação'), findsOneWidget);
       });
 
-      testWidgets('conta as estações ativas', (tester) async {
+      testWidgets('uma linha por estação ativa, com a situação', (
+        tester,
+      ) async {
         final stations = FakeTreatmentStationRepository(
           measurements,
           now: testNow,
         );
-        stations
-          ..seed(companyId, 'ETE principal')
-          ..seed(companyId, 'ETA', context: MeasurementContext.water)
-          ..seed(companyId, 'Antiga', archived: true);
+        final ete = stations.seed(
+          companyId,
+          'ETE principal',
+          frequency: MeasurementFrequency.biweekly,
+        );
+        final eta = stations.seed(
+          companyId,
+          'SAAE de Jucas',
+          context: MeasurementContext.water,
+          weekdays: Weekdays([1, 2, 3, 4]),
+        );
+        stations.seed(companyId, 'Antiga', archived: true);
+        measurements
+          ..seedPoint(
+            companyId,
+            'pH',
+            context: MeasurementContext.effluent,
+            frequency: MeasurementFrequency.biweekly,
+            stationId: ete.id,
+            startDate: DateTime(2026, 9, 1),
+          )
+          ..seedPoint(
+            companyId,
+            'pH',
+            context: MeasurementContext.water,
+            frequency: MeasurementFrequency.daily,
+            stationId: eta.id,
+            startDate: DateTime(2026, 9, 29),
+          );
         await pumpApp(
           tester,
           repository: companies,
@@ -335,12 +363,53 @@ void main() {
             ModuleType.environmental,
           ),
         );
-        await scrollToStations(tester);
-        expect(find.text('2 estações'), findsOneWidget);
-        expect(find.text('Nenhuma estação cadastrada'), findsNothing);
-        await tester.tap(find.text('ETE e ETA'));
-        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Estações e parâmetros'));
         expect(find.text('ETE principal'), findsOneWidget);
+        expect(find.text('ETE · quinzenal · 1 parâmetro'), findsOneWidget);
+        expect(find.text('1 quinzena atrasada'), findsOneWidget);
+        expect(find.text('SAAE de Jucas'), findsOneWidget);
+        expect(
+          find.text('ETA · seg, ter, qua, qui · 1 parâmetro'),
+          findsOneWidget,
+        );
+        expect(find.text('A lançar'), findsWidgets);
+        expect(find.text('Antiga'), findsNothing);
+        expect(find.text('2 estações'), findsOneWidget);
+
+        // Tocar abre a estação no período mais antigo.
+        await tester.tap(find.text('ETE principal'));
+        await tester.pumpAndSettle();
+        expect(find.text('1ª quinzena de setembro'), findsOneWidget);
+        await tester.tap(find.byTooltip('Voltar'));
+        await tester.pumpAndSettle();
+
+        // O caminho para o cadastro continua.
+        await tester.ensureVisible(find.text('Estações e parâmetros'));
+        await tester.tap(find.text('Estações e parâmetros'));
+        await tester.pumpAndSettle();
+        expect(find.text('ETE principal'), findsWidgets);
+        expect(find.text('Desativadas'), findsOneWidget);
+      });
+
+      testWidgets('estação sem parâmetros e em dia', (tester) async {
+        final stations = FakeTreatmentStationRepository(
+          measurements,
+          now: testNow,
+        );
+        stations.seed(companyId, 'ETE vazia');
+        await pumpApp(
+          tester,
+          repository: companies,
+          deadlineRepository: deadlines,
+          stationRepository: stations,
+          initialLocation: AppRoutes.module(
+            companyId,
+            ModuleType.environmental,
+          ),
+        );
+        await tester.ensureVisible(find.text('Estações e parâmetros'));
+        expect(find.text('Nenhum parâmetro'), findsWidgets);
+        expect(find.text('Nenhuma estação cadastrada'), findsNothing);
       });
     });
 

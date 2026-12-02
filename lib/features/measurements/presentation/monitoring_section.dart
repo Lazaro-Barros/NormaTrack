@@ -12,6 +12,7 @@ import '../domain/measurement_context.dart';
 import '../domain/measurement_frequency.dart';
 import '../domain/measurement_parameter.dart';
 import '../domain/pending_launch.dart';
+import '../domain/treatment_station.dart';
 import 'measurement_labels.dart';
 import 'measurement_providers.dart';
 import 'station_labels.dart';
@@ -21,7 +22,7 @@ import 'station_providers.dart';
 /// "Resíduos" (RF-AMB-03/04, uma linha por frequência quando há tipos
 /// semanais e mensais, C29), cada uma com a situação dos lançamentos; tocar
 /// abre o período pendente mais antigo, ou o atual. Por último, "ETE e ETA"
-/// (RF-AMB-07), que abre as estações.
+/// (RF-AMB-07): uma linha por estação ativa, com a situação, e "Estações e parâmetros" para o cadastro.
 class MonitoringSection extends ConsumerWidget {
   const MonitoringSection({
     super.key,
@@ -96,9 +97,41 @@ class MonitoringSection extends ConsumerWidget {
     }..removeWhere((_, list) => list.isEmpty);
     final split = activeTypes.length > 1;
 
-    // TODO(RF-AMB-07): uma linha por estação, com a situação, na task 020.
+    // ETE e ETA: uma linha por estação ativa (RF-AMB-07, C30).
     final stations = ref.watch(stationsProvider(companyId)).value;
-    final activeStations = stations?.where((s) => !s.isArchived).length;
+    final activeStations = [...?stations?.where((s) => !s.isArchived)];
+    final stationParams = <MeasurementContext, List<MeasurementParameter>?>{
+      for (final c in MeasurementContext.values.where((c) => c.usesStation))
+        c: ref
+            .watch(
+              stationParametersProvider((companyId: companyId, context: c)),
+            )
+            .value,
+    };
+    Widget stationRow(TreatmentStation s) {
+      final active = [
+        ...?stationParams[s.context]?.where(
+          (p) => p.stationId == s.id && !p.isArchived,
+        ),
+      ];
+      final own = [...?pending?.where((p) => p.stationId == s.id)];
+      return row(
+        icon: Icons.water_drop_outlined,
+        title: s.name,
+        subtitle: stationRowSubtitle(s, active.length),
+        status: pending == null || stationParams[s.context] == null
+            ? null
+            : monitoringStatus(
+                own,
+                active.length,
+                frequency: s.frequency,
+                emptyLabel: 'Nenhum parâmetro',
+              ),
+        onTap: () => context.go(
+          AppRoutes.stationLaunch(companyId, s.id, period: oldest(own)),
+        ),
+      );
+    }
 
     return SectionCard(
       title: 'Automonitoramento',
@@ -145,17 +178,23 @@ class MonitoringSection extends ConsumerWidget {
                   ),
                 ),
               ),
-        row(
-          icon: Icons.water_drop_outlined,
-          title: 'ETE e ETA',
-          subtitle: activeStations == null || activeStations == 0
-              ? null
-              : stationCount(activeStations),
-          status: activeStations == 0
-              ? (label: 'Nenhuma estação cadastrada', tone: null)
-              : null,
-          onTap: () => context.go(AppRoutes.stations(companyId)),
-        ),
+        if (stations != null && activeStations.isNotEmpty) ...[
+          for (final st in activeStations) stationRow(st),
+          row(
+            icon: Icons.tune,
+            title: 'Estações e parâmetros',
+            subtitle: stationCount(activeStations.length),
+            onTap: () => context.go(AppRoutes.stations(companyId)),
+          ),
+        ] else
+          row(
+            icon: Icons.water_drop_outlined,
+            title: 'ETE e ETA',
+            status: stations == null
+                ? null
+                : (label: 'Nenhuma estação cadastrada', tone: null),
+            onTap: () => context.go(AppRoutes.stations(companyId)),
+          ),
       ],
     );
   }

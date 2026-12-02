@@ -20,6 +20,7 @@ import '../features/measurements/presentation/station_launch_screen.dart';
 import '../features/measurements/presentation/station_screen.dart';
 import '../features/measurements/presentation/stations_screen.dart';
 import '../core/utils/date_format.dart';
+import '../features/reports/presentation/report_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import 'app_shell.dart';
 
@@ -28,6 +29,7 @@ abstract final class AppRoutes {
   static const companies = '/empresas';
   static const newCompany = '/empresas/nova';
   static String company(String id) => '/empresas/$id';
+  static String report(String companyId) => '${company(companyId)}/relatorio';
   static String editCompany(String id) => '/empresas/$id/editar';
   static String module(String companyId, ModuleType module) =>
       '/empresas/$companyId/modulos/${module.slug}';
@@ -133,6 +135,13 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.dashboard}) {
                         parentNavigatorKey: rootKey,
                         builder: (context, state) => CompanyFormScreen(
                           companyId: state.pathParameters['id'],
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'relatorio',
+                        parentNavigatorKey: rootKey,
+                        builder: (context, state) => ReportScreen(
+                          companyId: state.pathParameters['id']!,
                         ),
                       ),
                       GoRoute(

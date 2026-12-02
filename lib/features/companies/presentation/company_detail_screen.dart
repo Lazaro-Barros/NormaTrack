@@ -104,8 +104,14 @@ class _Detail extends ConsumerWidget {
           const SizedBox(height: AppSpacing.lg),
           _data(context),
           const SizedBox(height: AppSpacing.lg),
-          // TODO(RF-REL-01): botão "Gerar relatório" (tonal) quando houver
-          // relatórios.
+          if (company.hasModule(ModuleType.environmental)) ...[
+            FilledButton.tonalIcon(
+              icon: const Icon(Icons.table_chart_outlined),
+              label: const Text('Gerar relatório'),
+              onPressed: () => context.push(AppRoutes.report(company.id)),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+          ],
           if (company.isArchived)
             OutlinedButton.icon(
               icon: const Icon(Icons.unarchive_outlined),

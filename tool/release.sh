@@ -38,7 +38,7 @@ tag="v$name"
 
 # Git: main, limpa e publicada.
 [ "$(git rev-parse --abbrev-ref HEAD)" = "main" ] || die "rode na main."
-[ -z "$(git status --porcelain)" ] || die "há alterações não comitadas."
+[ -z "$(git status --porcelain --untracked-files=no)" ] || die "há alterações não comitadas em arquivos rastreados."
 git fetch -q origin main
 [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || die "faça git push origin main antes."
 

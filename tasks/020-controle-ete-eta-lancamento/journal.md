@@ -1,0 +1,30 @@
+# Journal — 020 Controle da ETE/ETA: lançamento e pendências
+
+Entradas em ordem cronológica, mais recentes no fim. Não apagar entradas antigas.
+
+## 2026-12-02 — task criada e refinada
+
+**Feito**
+- Pasta criada a partir de `_template/`, reservada em `tasks/README.md` ("Fase 2 — quebra em tasks", linha 020). Veio da 017 (concluída em 2026-12-01), seção "Para a task 020" do journal dela.
+- Lidos: README, plano e journal da 017; `docs/02-requisitos.md` (RF-AMB-07/08), `03-dominio.md`, `decisoes.md` (D015 a D017), `06-perguntas-em-aberto.md` (C8, C26, C30), `07-design-system.md`; planos e journals das tasks 014, 015 e 016; o código de pendências, repositório de medições, telas de ruídos, módulo e Painel.
+- Escopo com 9 critérios de aceite (o último é format/analyze/test): cabe numa task, sem quebra.
+
+**Decidido** (usuário, AskUserQuestion; registrado em C31)
+- ETA com navegação **dia a dia**: o dia sem medição prevista avisa "Sem medição prevista neste dia" e aceita lançamento opcional, que não cobra. Descartado: pular direto entre os dias de medição.
+- **Atraso sem limite** de dias na ETA (como C26). Descartado: limitar aos últimos 30 dias.
+
+**Decidido** (agente, no [plano](plan.md))
+- Generalização da tela de lançamento (adiada na 016): extrair o que ruídos e estações têm igual para `single_value_launch.dart`; resíduos ficam à parte. Commit próprio de refatoração, com os testes de ruídos inalterados.
+- Sem mudança de schema; pendências por estação vêm de `pendingLaunches` recebendo as estações (nome e dias) e agrupando por estação.
+
+**Pendente / dúvidas**
+- Aprovação do plano e dos [protótipos](prototypes/README.md) pelo usuário antes de implementar.
+
+## 2026-12-02 — plano e protótipos
+
+**Feito**
+- [plan.md](plan.md) escrito (domínio, dados, rotas, telas, testes, ordem em 7 passos); status → `planejada`. Protótipos em [prototypes/](prototypes/README.md): módulo, Painel, lançamento da ETE, da ETA e da ETA em dia sem medição prevista.
+- C31 em `docs/06-perguntas-em-aberto.md`; linha 020 no índice `tasks/README.md`.
+
+**Pendente / dúvidas**
+- Aprovação do plano e dos protótipos pelo usuário.

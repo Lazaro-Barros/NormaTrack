@@ -86,3 +86,21 @@ Entradas em ordem cronológica, mais recentes no fim. Não apagar entradas antig
 
 **Pendente / dúvidas**
 - O aviso do dia sem medição prevista não apareceu no emulador (hoje, quarta, é dia de medição da estação de teste e dias futuros não lançam); coberto por teste de tela e de domínio.
+
+## 2026-12-02 — fechamento
+
+**Feito**
+- Os 9 critérios de aceite atendidos (README). Status → `concluída` no README e no índice.
+- Docs: `docs/03-dominio.md` (pendências por estação e lançamento), `docs/decisoes.md` (**D018**), `docs/05-roadmap.md` (ETE/ETA marcado; notificações seguem na 021), `docs/06-perguntas-em-aberto.md` (C31 implementado), `docs/07-design-system.md` (`MeasurementInputRow`, `NavRow.stackTrailing`, módulo, Painel, tela "Lançamento de estação").
+- Wireframes aprovados copiados para `docs/design/wireframes/`: `LancamentoEte`, `LancamentoEta`, `LancamentoEtaDiaLivre` (novos), `ModuloAmbiental` e `Main` (substituídos).
+
+**Como verificar**
+- `dart format .`, `flutter analyze` e `flutter test` (717 testes); sem mudança de schema.
+- No app: Empresa → Ambiental → "ETE principal" ou "SAAE de Jucas" (ou "Lançar" no Painel); lançar com duas casas, ver o aviso de faixa e navegar a ETA por dias.
+
+**Pendente / dúvidas**
+- C30 e C31 com a cliente.
+- Task 021 (notificações de medição): `LaunchSpec` e as pendências por estação já dão a base; ver "Para a task 021" no journal da 017.
+- Título da faixa de período cortado com reticências em fonte 2,0 (limite do `PeriodNavigator`, 1,5×), com o intervalo embaixo e leitor de tela completos.
+
+**Refs:** commits 5d9ebb2, 154085f, 3e785a8, a66b4eb, e64a8ad, 4939c10, 86592f5 · [D018](../../docs/decisoes.md#d018--pendências-por-estação-e-lançamento-de-um-valor-por-linha)

@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| **Status** | em andamento |
+| **Status** | concluída |
 | **Fase** | 2 ([roadmap](../../docs/05-roadmap.md)) |
 | **Requisitos** | RF-AMB-07 (parte: lançamento e pendências) |
 | **Depende de** | 017 (estações, dias da ETA e parâmetros), 014 (tela de lançamento de ruídos), 015 (Painel) |
-| **Wireframe** | [protótipos](prototypes/) (a aprovar): módulo, Painel e três estados da tela de lançamento |
+| **Wireframe** | [LancamentoEte](../../docs/design/wireframes/LancamentoEte.dc.html), [LancamentoEta](../../docs/design/wireframes/LancamentoEta.dc.html), [LancamentoEtaDiaLivre](../../docs/design/wireframes/LancamentoEtaDiaLivre.dc.html), [ModuloAmbiental](../../docs/design/wireframes/ModuloAmbiental.dc.html) e [Main](../../docs/design/wireframes/Main.dc.html) (copiados dos [protótipos](prototypes/), aprovados em 2026-12-02) |
 
 ## Objetivo
 
@@ -32,15 +32,15 @@ Implementação: comece pelo [plano técnico](plan.md).
 
 ## Critérios de aceite
 
-- [ ] Pendências por estação: grupo por estação; ETA só cobra nos dias marcados da vigência de cada dia; desativada ou excluída não cobra; parcial continua pendente; sem limite de atraso.
-- [ ] Validação: valor não negativo (domínio e campo), até seis dígitos inteiros e duas casas; faixa só avisa (com até duas casas); texto inválido recusado.
-- [ ] Tela da ETE: semanal, quinzenal e mensal; salvar, apagar, "sem medição" por parâmetro e no período, anterior, descartar alterações, navegação sem passar do período atual.
-- [ ] Tela da ETA: dia a dia; dia sem medição prevista avisa e aceita lançamento sem cobrar; ação da faixa abre os parâmetros da estação.
-- [ ] Módulo Ambiental: uma linha por estação (situação certa e "Lançar" no período mais antigo) e caminho para o cadastro; sem estações, a linha "ETE e ETA" de hoje.
-- [ ] Painel: linhas por estação, "Lançar" abre a estação no período, voltar retorna ao Painel.
-- [ ] Ruídos usam o mesmo andaime sem mudança de comportamento (testes de ruídos verdes); sem estouro com fonte 2,0.
-- [ ] Verificado no emulador sem perder dados de teste.
-- [ ] `dart format .`, `flutter analyze` e `flutter test` sem erros
+- [x] Pendências por estação: grupo por estação; ETA só cobra nos dias marcados da vigência de cada dia; desativada ou excluída não cobra; parcial continua pendente; sem limite de atraso.
+- [x] Validação: valor não negativo (domínio e campo), até seis dígitos inteiros e duas casas; faixa só avisa (com até duas casas); texto inválido recusado.
+- [x] Tela da ETE: semanal, quinzenal e mensal; salvar, apagar, "sem medição" por parâmetro e no período, anterior, descartar alterações, navegação sem passar do período atual.
+- [x] Tela da ETA: dia a dia; dia sem medição prevista avisa e aceita lançamento sem cobrar; ação da faixa abre os parâmetros da estação.
+- [x] Módulo Ambiental: uma linha por estação (situação certa e "Lançar" no período mais antigo) e caminho para o cadastro; sem estações, a linha "ETE e ETA" de hoje.
+- [x] Painel: linhas por estação, "Lançar" abre a estação no período, voltar retorna ao Painel.
+- [x] Ruídos usam o mesmo andaime sem mudança de comportamento (testes de ruídos verdes); sem estouro com fonte 2,0.
+- [x] Verificado no emulador sem perder dados de teste.
+- [x] `dart format .`, `flutter analyze` e `flutter test` sem erros
 
 ## Links
 

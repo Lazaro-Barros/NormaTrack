@@ -151,3 +151,12 @@ ETE e ETA são **estações** (`treatment_stations`: empresa, contexto `effluent
 - *Regras:* contexto com estação (`MeasurementContext.usesStation`) exige `stationId`, a frequência da estação, e conta nome e posição dentro dela; outro contexto não aceita `stationId`. A situação de pendência de um dia vem de `TreatmentStation.chargesOn`. Estação arquivada ou excluída não deve cobrar (task 020).
 - *Descartado:* dias numa coluna da estação (reescreveria o passado); histórico de dias em JSON; frequência por parâmetro; tabela própria de produtos ou lista livre por lançamento; parâmetros de ETE/ETA ligados só à empresa.
 
+## D018 — Pendências por estação e lançamento de um valor por linha
+
+**Status:** aceita · 2026-12-02 (task 020)
+
+As pendências de ETE e ETA ([D017](#d017--estações-de-tratamento-e-dias-de-medição)) são **calculadas por estação**: `pendingLaunches` recebe as estações vivas (com as vigências dos dias), agrupa os parâmetros de cada estação, só considera estações ativas e, na ETA, só os períodos em que `TreatmentStation.chargesOn` (dia de medição da vigência daquele dia). `PendingLaunch` e `PendingGroup` levam `stationId` e `stationName`, que o Painel e o módulo usam para uma linha por estação. O repositório de medições junta as estações e as vigências na consulta e observa as duas tabelas. A tela de lançamento de ruídos foi generalizada em `SingleValueLaunch` + `LaunchSpec` (um valor por linha: rascunho, descartar, "sem medição", navegação, salvar), e a tela de estação é outra configuração dela; resíduos (dois valores por linha) ficam à parte.
+
+- *Por quê:* a pendência da ETA depende do dia da semana e da vigência, o que só o domínio sabe; nome e dias da estação têm de refletir mudanças na hora; duas telas de um valor por linha seriam 400 linhas duplicadas com regras sutis (preservar a observação, descartar ao voltar, comparar rascunho com o salvo).
+- *Regras:* estação desativada, excluída ou ausente da lista não cobra (nem o passado); o atraso da ETA não tem limite; valor de estação não é negativo (domínio) e tem até seis dígitos inteiros e duas casas (campo); faixa só avisa.
+- *Descartado:* gravar a pendência; limitar o atraso da ETA a 30 dias; generalizar também resíduos; copiar a tela de ruídos.

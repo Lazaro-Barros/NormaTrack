@@ -66,8 +66,8 @@ flutter build apk --release --target-platform android-arm64 --split-per-abi
 # O ota_update trava ao instalar sem o FileProvider no manifest do APK.
 aapt2=$(ls -d "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1 || true)
 if [ -n "$aapt2" ]; then
-  "$aapt2" dump xmltree build/app/outputs/flutter-apk/app-arm64-v8a-release.apk --file AndroidManifest.xml \
-    | grep -q "ota_update_provider" \
+  manifest=$("$aapt2" dump xmltree build/app/outputs/flutter-apk/app-arm64-v8a-release.apk --file AndroidManifest.xml)
+  grep -q "ota_update_provider" <<<"$manifest" \
     || die "o APK não tem o FileProvider do ota_update (AndroidManifest.xml)."
 fi
 out="build/release"

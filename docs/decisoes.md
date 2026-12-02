@@ -160,3 +160,13 @@ As pendências de ETE e ETA ([D017](#d017--estações-de-tratamento-e-dias-de-me
 - *Por quê:* a pendência da ETA depende do dia da semana e da vigência, o que só o domínio sabe; nome e dias da estação têm de refletir mudanças na hora; duas telas de um valor por linha seriam 400 linhas duplicadas com regras sutis (preservar a observação, descartar ao voltar, comparar rascunho com o salvo).
 - *Regras:* estação desativada, excluída ou ausente da lista não cobra (nem o passado); o atraso da ETA não tem limite; valor de estação não é negativo (domínio) e tem até seis dígitos inteiros e duas casas (campo); faixa só avisa.
 - *Descartado:* gravar a pendência; limitar o atraso da ETA a 30 dias; generalizar também resíduos; copiar a tela de ruídos.
+
+## D019 — Distribuição por GitHub Releases e atualização dentro do app
+
+**Status:** aceita · 2026-12-02 (task 022)
+
+O app não vai para a Play Store. O APK `arm64-v8a` é assinado com uma **keystore própria** e publicado como release do GitHub (`vX.Y.Z`, igual ao `versionName`) no próprio repositório, que é público, junto com um `.sha256`. O app consulta `releases/latest` pela API pública (sem token), compara a versão com a instalada (`AppVersion`), baixa e abre o instalador do Android com o `ota_update`. Procura ao abrir (no máximo a cada 24 h, em silêncio se falhar) e em Ajustes > Sobre. `tool/release.sh` faz a publicação; o passo a passo está em [08-distribuicao.md](08-distribuicao.md).
+
+- *Por quê:* um único usuário final, sem custo de conta de desenvolvedor, e a atualização acontece dentro do app, sem outro aplicativo a instalar. O repositório público dispensa embutir um token no app.
+- *Regras:* só se oferece release com versão **maior** que a instalada; rascunho, pré-lançamento, tag fora de `vX.Y.Z` e release sem `.apk` são ignorados; o `.sha256` é conferido quando existe; o `versionCode` sobe a cada release. A keystore não pode se perder: mudar de assinatura obriga desinstalar o app e perde os dados locais.
+- *Descartado:* Firebase App Distribution (exige o app Firebase App Tester e conta Google); download próprio com `open_filex` (mais código para o mesmo resultado); token do GitHub embutido (inseguro); atualização silenciosa (o Android não permite fora da Play Store).

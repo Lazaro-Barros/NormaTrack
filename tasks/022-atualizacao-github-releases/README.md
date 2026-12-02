@@ -39,13 +39,13 @@ O app não vai para a Play Store. O usuário final (uma pessoa só) instala o AP
 
 ## Critérios de aceite
 
-- [ ] Existe keystore de release, fora do git, e o `flutter build apk --release` sai assinado com ela (`apksigner verify` confirma); sem `key.properties` o build de release falha com mensagem clara em vez de cair na chave de debug.
+- [x] Existe keystore de release, fora do git, e o `flutter build apk --release` sai assinado com ela (`apksigner verify` confirma); sem `key.properties` o build de release falha com mensagem clara em vez de cair na chave de debug.
 - [ ] `tool/release.sh` publica o release `vX.Y.Z` com o APK; recusa versão repetida ou menor que a do último release.
 - [ ] Com um release mais novo publicado, o app avisa e atualiza; os dados (empresas, prazos, medições) continuam lá depois.
-- [ ] Sem internet, em limite de API do GitHub ou com resposta inválida, a checagem automática não mostra erro; a manual em Ajustes mostra mensagem clara.
-- [ ] Release com versão igual ou mais antiga que a instalada não oferece atualização (teste de domínio da comparação de versões).
-- [ ] Ajustes > Sobre mostra a versão instalada e "Procurar atualização" mostra "Você está na versão mais recente" ou abre o diálogo.
-- [ ] `docs/02` (RNF-07), `docs/05`, `docs/07`, `docs/08-distribuicao.md` (novo), `docs/decisoes.md` e o wireframe de Ajustes atualizados.
+- [x] Sem internet, em limite de API do GitHub ou com resposta inválida, a checagem automática não mostra erro; a manual em Ajustes mostra mensagem clara.
+- [x] Release com versão igual ou mais antiga que a instalada não oferece atualização (teste de domínio da comparação de versões).
+- [x] Ajustes > Sobre mostra a versão instalada e "Procurar atualização" mostra "Você está na versão mais recente" ou abre o diálogo.
+- [x] `docs/02` (RNF-07), `docs/05`, `docs/07`, `docs/08-distribuicao.md` (novo), `docs/decisoes.md` e o wireframe de Ajustes atualizados.
 - [ ] `dart format .`, `flutter analyze` e `flutter test` sem erros; atualização de ponta a ponta conferida num aparelho ou emulador com duas versões reais.
 
 ## Links

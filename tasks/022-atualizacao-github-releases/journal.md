@@ -39,3 +39,23 @@ Entradas em ordem cronológica, mais recentes no fim. Não apagar entradas antig
 - Tag `vMAJOR.MINOR.PATCH` igual ao `versionName`.
 - O release publica também o arquivo `NormaTrack-X.Y.Z.apk.sha256`; o app o usa para validar o APK **[suposição]**: se o arquivo faltar, instala sem conferir.
 - Cada tentativa de atualização cria uma instância nova de `OtaUpdate` (o plugin guarda o stream da primeira).
+
+## 2026-12-02 — implementação (passos 2 a 6)
+
+**Feito**
+- **Assinatura** (commit 2090590): keystore PKCS12 criada em `~/normatrack-release.jks` (alias `normatrack`, 10 000 dias) e `android/key.properties` (ambos ignorados pelo git; as senhas não foram impressas em lugar nenhum). `build.gradle.kts` assina o `release` com ela e **falha com mensagem clara** sem `key.properties` (conferido removendo o arquivo). `apksigner verify` confirma o certificado `CN=NormaTrack`; o manifest mesclado do APK já traz `REQUEST_INSTALL_PACKAGES` e `INTERNET` (do `ota_update`).
+- **Script** `tool/release.sh` (a97aaf8): confere `gh`, login, `key.properties`, main limpa e publicada, versão > último release (e versionCode > o do release anterior), roda format/analyze/test, gera o APK arm64, grava o `.sha256` e cria o release com confirmação. Só testado com `bash -n`: falta o `gh auth login` para publicar de verdade.
+- **Domínio e dados** (061e24d): `AppVersion`, `UpdateInfo`, `checkForUpdate`, `shouldAutoCheck` (24 h), `GithubUpdateSource` (`dart:io`, timeout de 10 s, ignora rascunho, pré-lançamento, tag inválida e release sem `.apk`; 403/429 viram "limite"; `.sha256` que falha não impede a atualização), `OtaUpdateInstaller` (instância nova por tentativa) e `SharedPrefsUpdateSettings`. 30 testes, incluindo servidor HTTP local.
+- **Interface** (9130edb): seção Sobre em Ajustes (versão real e "Procurar atualização"), `offerUpdate` (confirmação, download com progresso e Cancelar, "Permita a instalação" e "Não foi possível atualizar" com tentar de novo) e checagem ao abrir o app em `main.dart`. 14 testes de interface; `pumpApp` ganhou os fakes de atualização. Wireframe `Ajustes.dc.html` e `docs/07` atualizados.
+- Suíte completa: 763 testes verdes; `flutter analyze` e `dart format` limpos.
+- Conferido no emulador (debug): Ajustes > Sobre mostra "Versão 1.0.0" e, sem release publicado, "Procurar atualização" responde "Você está na versão mais recente" (a consulta real ao GitHub deu 404 → sem release).
+
+**Decidido**
+- "Agora não" não grava nada: como a checagem automática roda no máximo a cada 24 h, o aviso só volta no dia seguinte. Isso substitui a suposição do plano de guardar a versão recusada.
+- A data da última checagem só é gravada quando a consulta **funciona** (offline, tenta de novo na próxima abertura, em silêncio).
+- Diálogos com `showConfirmDialog` e `AlertDialog` do tema (sem protótipo separado: usam os componentes existentes); o desenho está registrado no comentário do wireframe de Ajustes.
+
+**Pendente / dúvidas**
+- `gh auth login` pelo usuário. Depois: publicar a 1.0.0 com `tool/release.sh`, instalar essa versão num aparelho/emulador (precisa ser a assinada com a keystore; o app de debug do emulador tem outra assinatura, então instalar por cima exige desinstalar e **apaga os dados de teste do emulador**: faça um backup antes), publicar a 1.0.1 e conferir a atualização de ponta a ponta com os dados mantidos.
+- Backup da keystore e do `key.properties` em dois lugares (usuário).
+- Fechamento: marcar os dois critérios restantes, status `concluída`, item no roadmap.

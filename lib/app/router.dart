@@ -16,6 +16,7 @@ import '../features/measurements/presentation/noise_points_screen.dart';
 import '../features/measurements/domain/measurement_frequency.dart';
 import '../features/measurements/presentation/waste_launch_screen.dart';
 import '../features/measurements/presentation/waste_types_screen.dart';
+import '../features/measurements/presentation/station_launch_screen.dart';
 import '../features/measurements/presentation/station_screen.dart';
 import '../features/measurements/presentation/stations_screen.dart';
 import '../core/utils/date_format.dart';
@@ -69,6 +70,15 @@ abstract final class AppRoutes {
       '${module(companyId, ModuleType.environmental)}/estacoes';
   static String station(String companyId, String stationId) =>
       '${stations(companyId)}/$stationId';
+
+  /// Lançamento de uma estação; [period] abre o período que contém a data.
+  static String stationLaunch(
+    String companyId,
+    String stationId, {
+    DateTime? period,
+  }) =>
+      '${module(companyId, ModuleType.environmental)}/medicao/$stationId'
+      '${period == null ? '' : '?periodo=${isoDate(period)}'}';
   static const settings = '/ajustes';
 }
 
@@ -173,6 +183,16 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.dashboard}) {
                                 ),
                               ),
                             ],
+                          ),
+                          GoRoute(
+                            path: 'medicao/:estacao',
+                            parentNavigatorKey: rootKey,
+                            builder: (context, state) => StationLaunchScreen(
+                              companyId: state.pathParameters['id']!,
+                              slug: state.pathParameters['modulo']!,
+                              stationId: state.pathParameters['estacao']!,
+                              period: state.uri.queryParameters['periodo'],
+                            ),
                           ),
                           GoRoute(
                             path: 'estacoes',

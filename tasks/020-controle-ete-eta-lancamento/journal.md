@@ -55,3 +55,9 @@ Entradas em ordem cronológica, mais recentes no fim. Não apagar entradas antig
 **Decidido**
 - O rascunho inicial usa o formatador da spec (com duas casas, "8,35" não volta "8,4").
 - Banner opcional e subtítulo do período entram na spec (ETA).
+
+## 2026-12-02 — passo 4: tela de lançamento da estação
+
+**Feito**
+- `station_launch_screen.dart` (rota `AppRoutes.stationLaunch`, `medicao/:estacao?periodo=`), `stationLaunchParametersProvider` e `stationMeasurementsProvider`, `stationPeriodSubtitle` e `stationRowSubtitle`. A tela é uma `LaunchSpec` de estação sobre o andaime: duas casas, até seis dígitos, `formatMeasure`; ETA com dia da semana e aviso neutro (`StatusTone.closed`) no dia sem medição prevista; estados "desativada" (com "Abrir estação"), "não encontrada" e "sem parâmetros"; ação da faixa abre a estação (`push`).
+- 12 testes de tela (ETE quinzenal: duas casas, faixa, anterior, descartar, sem medição, período pela rota; ETA: dia de medição, dia livre salvo; estados; fonte 2×) e 2 de rótulos. 712 verdes.

@@ -1,5 +1,8 @@
 import '../../../app/formatters/decimal_input_formatter.dart';
 import '../domain/measurement_context.dart';
+import '../domain/measurement_frequency.dart';
+import '../domain/measurement_period.dart';
+import 'measurement_labels.dart';
 import '../domain/measurement_parameter.dart';
 import '../domain/treatment_station.dart';
 import '../domain/weekdays.dart';
@@ -94,4 +97,21 @@ String stationParameterSubtitle(MeasurementParameter p) {
   return unit == null
       ? limit[0].toUpperCase() + limit.substring(1)
       : '$unit · $limit';
+}
+
+/// Subtítulo da faixa de período de uma estação: o dia da semana por extenso
+/// na ETA ("quarta-feira"), o intervalo nas demais.
+String stationPeriodSubtitle(MeasurementPeriod p) =>
+    p.frequency == MeasurementFrequency.daily
+    ? weekdayLongLabels[p.start.weekday]!
+    : periodRange(p);
+
+/// Linha da estação no módulo: "ETE · quinzenal · 3 parâmetros", "ETA ·
+/// segunda a quinta · 3 parâmetros".
+String stationRowSubtitle(TreatmentStation s, int activeParameters) {
+  final when = s.context == MeasurementContext.water
+      ? weekdaysLabel(s.weekdays).toLowerCase()
+      : s.frequency.label.toLowerCase();
+  return '${s.context.stationLabel} · $when · '
+      '${parameterCount(activeParameters)}';
 }

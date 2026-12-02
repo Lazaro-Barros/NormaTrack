@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:normatrack/features/measurements/domain/measurement_context.dart';
 import 'package:normatrack/features/measurements/domain/measurement_frequency.dart';
 import 'package:normatrack/features/measurements/domain/measurement_parameter.dart';
+import 'package:normatrack/features/measurements/domain/measurement_period.dart';
 import 'package:normatrack/features/measurements/domain/treatment_station.dart';
 import 'package:normatrack/features/measurements/domain/weekdays.dart';
 import 'package:normatrack/features/measurements/presentation/station_labels.dart';
@@ -109,4 +110,40 @@ void main() {
     expect(stationParameterSubtitle(param(unit: 'kg')), 'kg · sem limite');
     expect(stationParameterSubtitle(param()), 'Sem limite');
   });
+
+  test('stationRowSubtitle', () {
+    expect(stationRowSubtitle(station(), 3), 'ETE · quinzenal · 3 parâmetros');
+    expect(
+      stationRowSubtitle(eta(Weekdays([1, 2, 3, 4])), 1),
+      'ETA · seg, ter, qua, qui · 1 parâmetro',
+    );
+    expect(
+      stationRowSubtitle(eta(Weekdays([1, 2, 3, 4, 5])), 0),
+      'ETA · segunda a sexta · Nenhum parâmetro',
+    );
+  });
+
+  test(
+    'stationPeriodSubtitle: dia da semana na diária, intervalo nas demais',
+    () {
+      expect(
+        stationPeriodSubtitle(
+          MeasurementPeriod.containing(
+            MeasurementFrequency.daily,
+            DateTime(2026, 12, 2),
+          ),
+        ),
+        'quarta-feira',
+      );
+      expect(
+        stationPeriodSubtitle(
+          MeasurementPeriod.containing(
+            MeasurementFrequency.biweekly,
+            DateTime(2026, 12, 2),
+          ),
+        ),
+        '01 a 15/12/2026',
+      );
+    },
+  );
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:normatrack/core/utils/search_text.dart';
 import 'package:normatrack/features/companies/domain/company_repository.dart';
 import 'package:normatrack/features/measurements/domain/measurement_context.dart';
+import 'package:normatrack/features/measurements/domain/measurement_frequency.dart';
 import 'package:normatrack/features/measurements/domain/measurement_repository.dart';
 import 'package:normatrack/features/measurements/domain/station_defaults.dart';
 import 'package:normatrack/features/measurements/domain/station_validation.dart';
@@ -38,6 +39,7 @@ class FakeTreatmentStationRepository implements TreatmentStationRepository {
     MeasurementContext context = MeasurementContext.effluent,
     Weekdays weekdays = Weekdays.all,
     bool archived = false,
+    MeasurementFrequency? frequency,
   }) {
     final id = 's${_nextId++}';
     final daily = context == MeasurementContext.water;
@@ -46,7 +48,7 @@ class FakeTreatmentStationRepository implements TreatmentStationRepository {
       companyId: companyId,
       context: context,
       name: name,
-      frequency: context.frequencies.first,
+      frequency: frequency ?? context.frequencies.first,
       schedules: [
         if (daily)
           StationSchedule(startDate: DateTime(2026, 9, 1), weekdays: weekdays),

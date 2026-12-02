@@ -8,10 +8,11 @@ import '../../../app/widgets/section_card.dart';
 import '../../../app/widgets/switch_row.dart';
 import '../../../core/notifications/notification_providers.dart';
 import '../../backup/presentation/backup_section.dart';
+import '../../update/presentation/about_section.dart';
 
-/// Ajustes: aviso e seção Backup (RNF-04, task 012) e seção Alertas
-/// (RF-PRZ-03, task 010). "Antecedência padrão" e "Sobre" do wireframe ainda
-/// não entraram.
+/// Ajustes: aviso e seção Backup (RNF-04, task 012), seção Alertas
+/// (RF-PRZ-03, task 010) e seção Sobre com a atualização (RNF-07, task 022).
+/// "Antecedência padrão" do wireframe ainda não entrou.
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
@@ -89,6 +90,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
             ],
           ),
+          const SizedBox(height: AppSpacing.lg),
+          const AboutSection(),
         ],
       ),
     );

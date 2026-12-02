@@ -12,6 +12,7 @@ import 'core/notifications/local_notification_scheduler.dart';
 import 'core/notifications/notification_providers.dart';
 import 'core/today.dart';
 import 'features/deadlines/data/local_deadline_repository.dart';
+import 'features/update/presentation/update_flow.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -60,6 +61,14 @@ class _NormaTrackAppState extends ConsumerState<NormaTrackApp> {
     final launch = await scheduler.launchPayload();
     if (launch != null) await _open(launch);
     await _askPermissionOnce();
+    // RNF-07: procura versão nova (no máximo uma vez por dia).
+    unawaited(
+      autoCheckForUpdate(
+        ref,
+        () =>
+            ref.read(routerProvider).routerDelegate.navigatorKey.currentContext,
+      ),
+    );
   }
 
   // TODO(RF-PRZ-03): permissão pedida uma vez na primeira abertura (suposição,

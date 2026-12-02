@@ -12,6 +12,8 @@ import 'package:normatrack/features/companies/data/local_company_repository.dart
 import 'package:normatrack/features/deadlines/data/local_deadline_repository.dart';
 import 'package:normatrack/features/measurements/data/local_measurement_repository.dart';
 import 'package:normatrack/features/measurements/data/local_treatment_station_repository.dart';
+import 'package:normatrack/features/update/domain/app_version.dart';
+import 'package:normatrack/features/update/presentation/update_providers.dart';
 import 'package:normatrack/main.dart';
 
 import 'fake_backup.dart';
@@ -21,6 +23,7 @@ import 'fake_measurement_repository.dart';
 import 'fake_notification_scheduler.dart';
 import 'fake_notification_settings.dart';
 import 'fake_treatment_station_repository.dart';
+import 'fake_update.dart';
 
 /// "Hoje" nos testes: 29/09/2026 em qualquer fuso do Brasil.
 final testNow = DateTime.utc(2026, 9, 29, 12);
@@ -40,6 +43,10 @@ Future<FakeCompanyRepository> pumpApp(
   FakeBackupService? backupService,
   FakeBackupFiles? backupFiles,
   FakeBackupSettings? backupSettings,
+  FakeUpdateSource? updateSource,
+  FakeUpdateInstaller? updateInstaller,
+  FakeUpdateSettings? updateSettings,
+  AppVersion installedVersion = const AppVersion(1, 0, 0),
   String initialLocation = AppRoutes.dashboard,
   Clock? clock,
 }) async {
@@ -78,6 +85,16 @@ Future<FakeCompanyRepository> pumpApp(
         backupSettingsProvider.overrideWithValue(
           backupSettings ?? FakeBackupSettings(),
         ),
+        updateSourceProvider.overrideWithValue(
+          updateSource ?? FakeUpdateSource(),
+        ),
+        updateInstallerProvider.overrideWithValue(
+          updateInstaller ?? FakeUpdateInstaller(),
+        ),
+        updateSettingsProvider.overrideWithValue(
+          updateSettings ?? FakeUpdateSettings(),
+        ),
+        installedVersionProvider.overrideWith((ref) async => installedVersion),
         routerProvider.overrideWith((ref) {
           final router = createAppRouter(initialLocation: initialLocation);
           ref.onDispose(router.dispose);

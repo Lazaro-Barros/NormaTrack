@@ -37,7 +37,7 @@ Entrega o padrão "prazo com alerta" para **todos** os módulos de uma vez.
 - [x] Resíduos sólidos e perigosos (RF-AMB-03/04) — task 016 (tipos por classe, gerada e armazenada, semanal ou mensal; migração v4)
 - [x] Controle de ETE/ETA (RF-AMB-07) — estações, parâmetros, dias da ETA e migração v5 na task 017; lançamento, pendências, módulo e Painel na 020 (notificações na 021)
 - [ ] Notificações de medição (RF-AMB-08) — task 021
-- [ ] Exportação `.xlsx` e compartilhamento (RF-REL-01/03)
+- [x] Exportação `.xlsx` e compartilhamento (RF-REL-01/03) — task 018
 - [ ] Prova de conceito de `.docx` a partir de modelo
 
 ## Fase 3 — Produtos controlados e relatórios Word

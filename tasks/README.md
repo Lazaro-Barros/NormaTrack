@@ -23,7 +23,7 @@ Status: `rascunho` · `planejada` · `em andamento` · `concluída` · `bloquead
 | 015 | [Painel: lançamentos pendentes](015-painel-lancamentos-pendentes/) | RF-AMB-02, RF-PRZ-05 | 2 | concluída |
 | 016 | [Resíduos sólidos e perigosos](016-residuos/) | RF-AMB-03/04 | 2 | concluída |
 | 017 | [Controle da ETE/ETA: estações e parâmetros](017-controle-ete-eta/) | RF-AMB-07 | 2 | concluída |
-| 018 | [Exportação de medições em planilha](018-exportacao-xlsx/) | RF-REL-01/03 | 2 | em andamento |
+| 018 | [Exportação de medições em planilha](018-exportacao-xlsx/) | RF-REL-01/03 | 2 | concluída |
 | 020 | [Controle da ETE/ETA: lançamento e pendências](020-controle-ete-eta-lancamento/) | RF-AMB-07 | 2 | concluída |
 | 022 | [Distribuição por GitHub Releases e atualização no app](022-atualizacao-github-releases/) | RNF-07 | — | concluída |
 

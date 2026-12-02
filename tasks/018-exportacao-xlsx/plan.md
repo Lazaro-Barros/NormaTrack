@@ -1,6 +1,6 @@
 # Plano técnico — task 018
 
-## Decisões para revisão
+## Decisões
 
 - **Intervalo aprovado em 2026-12-02.** A tela abre no mês corrente. As datas inicial e final são inclusivas e somente períodos inteiramente contidos entram na exportação. A semana de 30/11/2026 a 06/12/2026 fica fora do filtro de 01/12/2026 a 02/12/2026. A aba “Relatório” explica o critério.
 - **Conteúdo aprovado em 2026-12-02.** Iniciar com Ruídos, Resíduos, ETE e ETA selecionados. Resíduos é uma opção única, com classe em coluna. O formato é Excel.
@@ -11,10 +11,10 @@
 
 Criar `lib/features/reports/` com domínio Dart puro, adaptadores de geração/compartilhamento em data e providers e tela em presentation. Sem migração.
 
-- Domínio: `ReportRequest` contém `companyId`, `from`, `to` e `Set<MeasurementContext>`. `ReportRow` carrega o contexto, `MeasurementPeriod`, nome de parâmetro, unidade, nome da estação e classe quando aplicáveis, valor, armazenada e nota. `ReportData` contém empresa, solicitação e linhas por contexto. Esse modelo pode alimentar a task 019.
-- Caso de uso: `Future<ReportData> load(ReportRequest request)` valida datas locais sem hora, ordem e seleção. Busca a empresa pelo repositório de empresas. Empresa inexistente ou sem módulo Ambiental retorna erro de domínio. Sem linhas em todos os conteúdos selecionados retorna resultado vazio.
+- Domínio: `ReportRequest` contém `companyId`, `from`, `to` e `Set<MeasurementContext>`. `ReportRow` reúne `MeasurementPeriod`, `MeasurementParameter`, `Measurement` e `TreatmentStation?`. `ReportData` contém empresa, solicitação e linhas por contexto. Esse modelo pode alimentar a task 019.
+- Caso de uso: `LoadReport.call(ReportRequest request)` devolve `Future<ReportData>`. `ReportRequest` normaliza as datas locais. O caso de uso valida a ordem e a seleção. Busca a empresa pelo repositório de empresas. Empresa inexistente ou sem módulo Ambiental retorna erro de domínio. Sem linhas em todos os conteúdos selecionados retorna resultado vazio.
 - Reutilizar `MeasurementRepository.watchParameters(..., includeArchived: true).first`, `TreatmentStationRepository.watchStations(..., includeArchived: true).first` e `MeasurementRepository.watchMeasurements(...).first`. Para cada contexto, consultar lançamentos com início entre `from` e `to`. Para cada lançamento, reconstruir `MeasurementPeriod.containing(parameter.frequency, measurement.periodStart)` e manter somente os períodos cujo fim seja até `to`. Cruzar por IDs, nunca por nomes. Uma referência ausente em uma leitura concorrente gera erro recuperável para repetir a exportação.
-- Ordenar por início, fim, estação, posição do parâmetro e ID. O estado “Sem medição” vem de `measurement.isSkipped`, preservando zero e notas. O widget usa o caso de uso por provider. A linha reutiliza `MeasurementParameter`, `Measurement` e a estação opcional junto ao período reconstruído.
+- Ordenar por início, fim, estação, posição do parâmetro e ID. O estado “Sem medição” vem de `measurement.isSkipped`, preservando zero e notas. O widget usa o caso de uso por provider.
 
 ## Arquivo e compartilhamento
 
@@ -27,15 +27,16 @@ Criar `lib/features/reports/` com domínio Dart puro, adaptadores de geração/c
 
 1. Validar o pacote e a leitura do arquivo no spike, com as quatro abas, datas, zero, acentos e justificativas.
 2. Montar e testar a consulta de dados e a geração do arquivo.
-3. Adicionar rota em `lib/app/router.dart` e acionar “Gerar relatório” no TODO de `company_detail_screen.dart` quando Ambiental estiver habilitado. Usar o design system e componentes de formulário existentes. Rodapé “Gerar e compartilhar”, com progresso e ação desabilitada enquanto gera. Diferenciar seleção inválida, filtro vazio e falha técnica.
+3. Adicionar rota em `lib/app/router.dart` e acionar “Gerar relatório” em `company_detail_screen.dart` quando Ambiental estiver habilitado. Usar o design system e componentes de formulário existentes. Rodapé “Gerar e compartilhar”, com progresso e ação desabilitada enquanto gera. Diferenciar seleção inválida, filtro vazio e falha técnica.
 4. Testar no Android com fonte normal e ampliada, abrir a folha e conferir o anexo num leitor. Rodar `dart format .`, `flutter analyze` e `flutter test`. Atualizar o journal durante a execução e o índice e o roadmap no fechamento. Seguir o CLAUDE.md para os commits de implementação.
 
 ## Verificação
 
 - Consulta: empresa diferente, contexto desmarcado, inclusão nas duas bordas e exclusão de períodos parciais, semana cruzando o mês, ETA diária, ETE quinzenal, resíduos mensais, arquivados e excluídos, zero e justificativa.
 - Arquivo: reabrir bytes, conferir abas, datas tipadas, células numéricas e valor ausente em “Sem medição”. Conferir texto que começa com `=` como texto. Abrir também em leitor independente.
-- Widget: filtros iniciais, intervalo invertido, seleção vazia, progresso, clique duplicado, filtro sem lançamentos, erro e cancelamento da folha.
+- Widget: filtros iniciais, seleção vazia, progresso, ação desabilitada enquanto compartilha, filtro sem lançamentos, erro de geração simulado e volta com os filtros preservados.
+- Android: abrir pelo detalhe da empresa, ajustar datas e seleção, conferir intervalo invertido e filtro vazio, repetir com fonte ampliada, cancelar a folha e abrir o anexo em um destino local.
 
-## Pendências do refinamento
+## Histórico de resíduos
 
 Antes de propor recálculo ou consolidação de períodos, confirmar como o preenchimento histórico foi feito e evitar somar saldos que carregam resíduos de um período para o seguinte.

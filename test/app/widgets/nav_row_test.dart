@@ -34,4 +34,38 @@ void main() {
     await tester.tap(find.text('Ambiental'));
     expect(taps, 1);
   });
+
+  group('stackTrailing', () {
+    Widget row() => const NavRow(
+      title: 'SAAE de Jucas',
+      subtitle: 'ETA · seg, ter · 3 parâmetros',
+      trailing: Text('1 dia atrasado'),
+      stackTrailing: true,
+    );
+
+    testWidgets('fonte normal: a situação fica à direita', (tester) async {
+      await pumpComponent(tester, row());
+      expect(
+        tester.getTopLeft(find.text('1 dia atrasado')).dy,
+        lessThan(
+          tester.getBottomLeft(find.text('ETA · seg, ter · 3 parâmetros')).dy,
+        ),
+      );
+    });
+
+    testWidgets('fonte 2×: a situação desce para baixo do subtítulo', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpComponent(tester, row());
+      final subtitle = tester.getBottomLeft(
+        find.text('ETA · seg, ter · 3 parâmetros'),
+      );
+      final status = tester.getTopLeft(find.text('1 dia atrasado'));
+      expect(status.dy, greaterThanOrEqualTo(subtitle.dy));
+      expect(status.dx, tester.getTopLeft(find.text('SAAE de Jucas')).dx);
+      expect(tester.takeException(), isNull);
+    });
+  });
 }

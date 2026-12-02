@@ -12,7 +12,12 @@ class NavRow extends StatelessWidget {
     this.subtitle,
     this.trailing,
     this.onTap,
+    this.stackTrailing = false,
   });
+
+  /// Acima desta escala de texto, [stackTrailing] leva o [trailing] para
+  /// baixo do texto.
+  static const stackedTextScale = 1.3;
 
   final IconData? leadingIcon;
   final String title;
@@ -20,9 +25,16 @@ class NavRow extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
 
+  /// Com a fonte do sistema grande, o [trailing] (ex.: uma situação longa)
+  /// desce para baixo do título e do subtítulo, em vez de espremê-los.
+  final bool stackTrailing;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final stacked =
+        stackTrailing &&
+        MediaQuery.textScalerOf(context).scale(16) > 16 * stackedTextScale;
     return InkWell(
       onTap: onTap,
       child: RowLayout(
@@ -30,8 +42,9 @@ class NavRow extends StatelessWidget {
         leadingIcon: leadingIcon,
         title: title,
         subtitle: subtitle,
+        below: stacked ? trailing : null,
         trailing: [
-          ?trailing,
+          if (!stacked) ?trailing,
           if (onTap != null)
             Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
         ],
@@ -48,6 +61,7 @@ class RowLayout extends StatelessWidget {
     this.leadingIcon,
     required this.title,
     this.subtitle,
+    this.below,
     this.trailing = const [],
   });
 
@@ -55,6 +69,9 @@ class RowLayout extends StatelessWidget {
   final IconData? leadingIcon;
   final String title;
   final String? subtitle;
+
+  /// Abaixo do subtítulo, dentro da coluna de texto.
+  final Widget? below;
   final List<Widget> trailing;
 
   @override
@@ -98,6 +115,10 @@ class RowLayout extends StatelessWidget {
                     ),
                   ),
                   if (subtitle != null) Text(subtitle, style: text.bodyMedium),
+                  if (below != null) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    below!,
+                  ],
                 ],
               ),
             ),

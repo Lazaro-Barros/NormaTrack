@@ -37,6 +37,7 @@ class LaunchSpec {
     required this.measurements,
     required this.decimals,
     required this.maxIntegerDigits,
+    this.fieldWidth = MeasurementInputRow.defaultFieldWidth,
     required this.format,
     required this.fallbackUnit,
     required this.sectionTitle,
@@ -60,6 +61,9 @@ class LaunchSpec {
   /// "Anterior" e limites).
   final int decimals;
   final int maxIntegerDigits;
+
+  /// Largura do campo (cabe "123456,78 m³/dia" nas estações).
+  final double fieldWidth;
   final String Function(double) format;
 
   /// Unidade quando o parâmetro não tem.
@@ -417,6 +421,7 @@ class _SingleValueLaunchState extends ConsumerState<SingleValueLaunch> {
                 fieldLabel: spec.fieldLabel(i, p),
                 decimals: spec.decimals,
                 maxIntegerDigits: spec.maxIntegerDigits,
+                fieldWidth: spec.fieldWidth,
                 errorText: drafts[i].error,
                 limitLabel: limitLabel(
                   p,

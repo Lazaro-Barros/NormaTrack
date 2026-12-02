@@ -116,6 +116,7 @@ class _Launch extends ConsumerWidget {
       )),
       decimals: station.context.valueDecimals,
       maxIntegerDigits: 6,
+      fieldWidth: 152,
       format: formatMeasure,
       fallbackUnit: '',
       sectionTitle: 'Parâmetros',

@@ -54,6 +54,9 @@ class MonitoringSection extends ConsumerWidget {
         .sorted((a, b) => a.compareTo(b))
         .firstOrNull;
 
+    final large =
+        MediaQuery.textScalerOf(context).scale(16) >
+        16 * NavRow.stackedTextScale;
     Widget row({
       required IconData icon,
       required String title,
@@ -64,10 +67,12 @@ class MonitoringSection extends ConsumerWidget {
       leadingIcon: icon,
       title: title,
       subtitle: subtitle,
-      // Até 40% da tela: a situação longa ("2 semanas atrasadas") quebra a
-      // linha em vez de estourar com a fonte do sistema grande.
+      // Fonte grande: a situação desce para baixo do texto (`NavRow`). Senão,
+      // ocupa até 40% da tela e a situação longa quebra a linha.
       trailing: status == null
           ? null
+          : large
+          ? StatusText(label: status.label, tone: status.tone)
           : ConstrainedBox(
               constraints: BoxConstraints(
                 maxWidth: MediaQuery.sizeOf(context).width * 0.4,
@@ -75,6 +80,7 @@ class MonitoringSection extends ConsumerWidget {
               child: StatusText(label: status.label, tone: status.tone),
             ),
       onTap: onTap,
+      stackTrailing: true,
     );
 
     // Ruídos.

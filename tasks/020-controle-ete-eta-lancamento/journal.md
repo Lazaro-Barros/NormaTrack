@@ -67,3 +67,22 @@ Entradas em ordem cronológica, mais recentes no fim. Não apagar entradas antig
 **Feito**
 - Módulo Ambiental: uma linha por estação ativa (nome, "ETE · quinzenal · 3 parâmetros", situação por `monitoringStatus` com "Nenhum parâmetro" quando vazia; toque abre a estação no período mais antigo) e "Estações e parâmetros" para o cadastro; sem estações ativas, a linha "ETE e ETA · Nenhuma estação cadastrada" de antes. `TODO(RF-AMB-07)` removido.
 - Painel: filtro de ETE/ETA retirado; `launchRouteFor` abre `stationLaunch` com o período mais antigo; título "nome da estação · empresa"; desempate da ordem por estação. 715 testes verdes (novos: Painel com ETE, ETA só nos dias marcados e desativada; módulo com uma linha por estação, voltar e cadastro).
+
+## 2026-12-02 — passo 6: verificação no emulador e correções
+
+**Feito** (emulador `Medium_Phone_API_37.0`, dados de teste preservados; sem mudança de schema)
+- Antes: banco copiado para o scratchpad (`antes-020.sqlite`, v5, `quick_check` ok, 5 empresas, 2 estações, 7 medições). `flutter build apk --debug` + `adb install -r` (duas vezes: a segunda com as correções abaixo). O Android mostrou "Updating..." e um ANR do `system` logo após o install; "Wait" resolveu, não é erro do app.
+- Painel: "ETE principal · Indústria Alfa Ltda" (1ª quinzena de dezembro, A lançar) e "SAAE de Jucas · Indústria Alfa Ltda" (01/12/2026, 1 dia atrasado). "Lançar" abre a estação no período.
+- ETE: pH 8,75 com "Acima do limite (8,5)" (terceira casa recusada pelo campo), Vazão 1310,25 m³/dia, salvo "1ª quinzena de dezembro salva", valores voltam iguais com duas casas; parcial (Cal vazio) segue pendente no Painel.
+- ETA: dia 01/12 (terça-feira) e 02/12 (quarta-feira); "Descartar alterações?" ao trocar de dia com valor digitado; próxima desabilitada no dia de hoje.
+- Módulo Ambiental: linhas "ETE principal" e "SAAE de Jucas" com a situação e "Estações e parâmetros · 2 estações".
+- Fonte 2,0: Painel, lançamento da ETE e módulo sem estouro no log; fonte de volta a 1,0.
+- Depois: `quick_check` e `foreign_key_check` ok; as sete tabelas antigas e as de estações iguais, linha a linha; em `measurements` só as duas linhas novas (pH e Vazão de 2026-12-01).
+
+**Decidido** (correções achadas no emulador)
+- Campo de valor cortava "1310,25 m³/dia" (mostrava "0,25" na largura de 112): `LaunchSpec.fieldWidth` e 152 nas estações.
+- Módulo com fonte 2,0: título e "parâmetros" quebravam no meio da palavra. `NavRow.stackTrailing` leva a situação para baixo do texto com fonte grande (opt-in, só na seção Automonitoramento, vale também para ruídos e resíduos); 2 testes novos no componente.
+- Com fonte 2,0 o título da faixa de período ("1ª quinzena de dezembro") é cortado com reticências (`PeriodNavigator` limita a escala a 1,5 e usa uma linha); o intervalo embaixo e o leitor de tela (`MergeSemantics`) completam a informação. Mantido.
+
+**Pendente / dúvidas**
+- O aviso do dia sem medição prevista não apareceu no emulador (hoje, quarta, é dia de medição da estação de teste e dias futuros não lançam); coberto por teste de tela e de domínio.

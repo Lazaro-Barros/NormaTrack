@@ -16,7 +16,9 @@ import '../domain/measurement_period.dart';
 import '../domain/measurement_repository.dart';
 import '../domain/measurement_validation.dart';
 import '../domain/pending_launch.dart';
+import '../domain/treatment_station.dart';
 import 'measurement_mapper.dart';
+import 'station_mapper.dart';
 
 /// A UI depende só do tipo [MeasurementRepository].
 final measurementRepositoryProvider = Provider<MeasurementRepository>(
@@ -43,6 +45,8 @@ class LocalMeasurementRepository implements MeasurementRepository {
   $CompaniesTable get _companies => _db.companies;
   $CompanyModulesTable get _modules => _db.companyModules;
   $TreatmentStationsTable get _stations => _db.treatmentStations;
+  $TreatmentStationSchedulesTable get _schedules =>
+      _db.treatmentStationSchedules;
 
   // Leitura -----------------------------------------------------------------
 
@@ -139,12 +143,36 @@ class LocalMeasurementRepository implements MeasurementRepository {
                     .get())
               measurementFromRow(r),
           ];
+    final stations = await _stationsOf({
+      for (final p in parameters) p.companyId,
+    });
     return pendingLaunches(
       parameters: parameters,
       measurements: measurements,
+      stations: stations,
       today: today,
     );
   });
+
+  /// Estações vivas (com as vigências dos dias) das [companyIds].
+  Future<List<TreatmentStation>> _stationsOf(Set<String> companyIds) async {
+    if (companyIds.isEmpty) return const [];
+    final rows = await (_db.select(
+      _stations,
+    )..where((s) => s.companyId.isIn(companyIds) & s.deletedAt.isNull())).get();
+    if (rows.isEmpty) return const [];
+    final schedules =
+        await (_db.select(_schedules)..where(
+              (s) =>
+                  s.stationId.isIn([for (final r in rows) r.id]) &
+                  s.deletedAt.isNull(),
+            ))
+            .get();
+    final byStation = schedules.groupListsBy((r) => r.stationId);
+    return [
+      for (final r in rows) stationFromRow(r, byStation[r.id] ?? const []),
+    ];
+  }
 
   Future<Set<(String, String)>> _enabledModules() async => {
     for (final m in await (_db.select(
@@ -158,7 +186,14 @@ class LocalMeasurementRepository implements MeasurementRepository {
   Stream<T> _watch<T>(Future<T> Function() load) => _db
       .customSelect(
         'SELECT 1 AS measurements_changed',
-        readsFrom: {_parameters, _measurements, _companies, _modules},
+        readsFrom: {
+          _parameters,
+          _measurements,
+          _companies,
+          _modules,
+          _stations,
+          _schedules,
+        },
       )
       .watch()
       .asyncMap((_) => load());

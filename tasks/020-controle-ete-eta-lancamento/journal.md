@@ -38,3 +38,10 @@ Entradas em ordem cronológica, mais recentes no fim. Não apagar entradas antig
 **Decidido** (desvio do plano)
 - `stations` é parâmetro opcional (padrão vazio), não obrigatório: evita mexer em todos os chamadores; contexto com estação e sem estações simplesmente não cobra.
 - Testes antigos de `pending_launch_test.dart` que usavam `effluent`/`water` só para variar frequência passaram a usar `noise`/`waste` (esses contextos agora exigem estação para cobrar).
+
+## 2026-12-02 — passo 2: dados
+
+**Feito**
+- `LocalMeasurementRepository.watchPendingLaunches` junta as estações vivas e as vigências (`_stationsOf`) e as passa a `pendingLaunches`; `_watch` observa também `treatment_stations` e `treatment_station_schedules` (mesmo SQL único, D008).
+- `FakeMeasurementRepository` recebe as estações do `FakeTreatmentStationRepository` (`allStations`) e reemite quando a estação muda.
+- 5 testes novos no banco em memória: dias marcados, mudança de dias valendo daqui para frente, desativar/reativar/excluir, duas ETEs, reemissão.

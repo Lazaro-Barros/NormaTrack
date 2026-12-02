@@ -18,6 +18,7 @@ class FakeTreatmentStationRepository implements TreatmentStationRepository {
   FakeTreatmentStationRepository(this.measurements, {DateTime? now})
     : _now = now ?? DateTime.utc(2026, 9, 29, 12) {
     measurements.stationById = (id) => _stations[id];
+    measurements.allStations = () => _stations.values;
   }
 
   final FakeMeasurementRepository measurements;
@@ -248,5 +249,8 @@ class FakeTreatmentStationRepository implements TreatmentStationRepository {
     updatedAt: _now,
   );
 
-  void _notify() => _changes.add(null);
+  void _notify() {
+    _changes.add(null);
+    measurements.notifyChanged();
+  }
 }

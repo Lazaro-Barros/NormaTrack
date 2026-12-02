@@ -75,6 +75,13 @@ class FakeMeasurementRepository implements MeasurementRepository {
   /// Estações do `FakeTreatmentStationRepository`, que se registra aqui.
   TreatmentStation? Function(String id)? stationById;
 
+  /// Estações vivas, para as pendências (preenchido pelo repositório de
+  /// estações).
+  Iterable<TreatmentStation> Function()? allStations;
+
+  /// Reemite as listas (a estação mudou).
+  void notifyChanged() => _notify();
+
   /// Parâmetros da estação (usado pelo repositório falso de estações).
   Iterable<MeasurementParameter> parametersOfStation(String stationId) =>
       _parameters.values.where((p) => p.stationId == stationId);
@@ -329,6 +336,7 @@ class FakeMeasurementRepository implements MeasurementRepository {
     return pendingLaunches(
       parameters: parameters,
       measurements: _measurements.values,
+      stations: allStations?.call() ?? const [],
       today: today,
     );
   }, also: companies?.changes);

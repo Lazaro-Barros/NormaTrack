@@ -14,6 +14,7 @@ import 'package:normatrack/features/measurements/domain/measurement_frequency.da
 import 'package:normatrack/features/measurements/domain/measurement_parameter.dart';
 import 'package:normatrack/features/measurements/domain/measurement_period.dart';
 import 'package:normatrack/features/measurements/domain/measurement_repository.dart';
+import 'package:normatrack/features/measurements/domain/pending_launch.dart';
 import 'package:normatrack/features/measurements/domain/station_validation.dart';
 import 'package:normatrack/features/measurements/domain/treatment_station.dart';
 import 'package:normatrack/features/measurements/domain/weekdays.dart';
@@ -379,5 +380,97 @@ void main() {
     await pumpEventQueue();
     expect(emissions.first, isEmpty);
     expect(emissions.last, ['ete a', 'ETE B', 'Água']);
+  });
+
+  group('pendências por estação (task 020)', () {
+    Future<List<PendingLaunch>> pending(String c, DateTime on) =>
+        measurements.watchPendingLaunches(today: on, companyId: c).first;
+
+    test('ETA só cobra os dias marcados e nomeia a estação', () async {
+      final c = await company('Alfa');
+      final s = await repo.createStation(
+        c,
+        eta,
+        etaInput('Água', Weekdays([1, 2, 3, 4])),
+        today: DateTime(2026, 11, 26),
+      );
+      // Qui 26/11 a qua 02/12: qui, seg, ter, qua.
+      final list = await pending(c, DateTime(2026, 12, 2));
+      expect(
+        {for (final p in list) p.period.start},
+        {
+          DateTime(2026, 11, 26),
+          DateTime(2026, 11, 30),
+          DateTime(2026, 12, 1),
+          DateTime(2026, 12, 2),
+        },
+      );
+      expect(list.every((p) => p.stationId == s.id), isTrue);
+      expect(list.first.stationName, 'Água');
+    });
+
+    test('mudar os dias vale daqui para frente', () async {
+      final c = await company('Alfa');
+      final s = await repo.createStation(
+        c,
+        eta,
+        etaInput('Água', Weekdays([1, 2, 3, 4, 5])),
+        today: DateTime(2026, 11, 20),
+      );
+      now = DateTime.utc(2026, 11, 28, 12);
+      await repo.updateStation(
+        s.id,
+        etaInput('Água', Weekdays([1, 2, 3, 4])),
+        today: DateTime(2026, 11, 28),
+      );
+      final days = {
+        for (final p in await pending(c, DateTime(2026, 12, 8))) p.period.start,
+      };
+      expect(days, contains(DateTime(2026, 11, 27))); // sexta antes
+      expect(days, isNot(contains(DateTime(2026, 12, 4)))); // sexta depois
+    });
+
+    test(
+      'desativar, reativar e excluir a estação mudam as pendências',
+      () async {
+        final c = await company('Alfa');
+        final s = await createEte(c);
+        expect(await pending(c, today), isNotEmpty);
+        await repo.archiveStation(s.id);
+        expect(await pending(c, today), isEmpty);
+        await repo.unarchiveStation(s.id);
+        expect(await pending(c, today), isNotEmpty);
+        await repo.deleteStation(s.id);
+        expect(await pending(c, today), isEmpty);
+      },
+    );
+
+    test('duas ETEs da mesma empresa geram dois grupos', () async {
+      final c = await company('Alfa');
+      await createEte(c, 'A');
+      await createEte(c, 'B');
+      final groups = groupPendingLaunches(await pending(c, today));
+      expect(groups.map((g) => g.stationName), ['A', 'B']);
+    });
+
+    test('reemite quando os dias mudam', () async {
+      final c = await company('Alfa');
+      final s = await createEta(c);
+      final emissions = <int>[];
+      final sub = measurements
+          .watchPendingLaunches(today: today, companyId: c)
+          .listen((l) => emissions.add(l.length));
+      addTearDown(sub.cancel);
+      await pumpEventQueue();
+      expect(emissions.last, 1);
+      tick();
+      await repo.updateStation(
+        s.id,
+        etaInput('ETA', Weekdays([5])),
+        today: today,
+      );
+      await pumpEventQueue();
+      expect(emissions.last, 0); // quinta não é mais dia de medição
+    });
   });
 }

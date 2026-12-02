@@ -12,6 +12,7 @@ import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
+import 'generated/schema_v6.dart' as v6;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -414,6 +415,46 @@ void main() {
           await newDb.select(newDb.treatmentStationSchedules).get(),
           isEmpty,
         );
+      },
+    );
+  });
+  test('migration from v5 to v6 preserves existing rows', () async {
+    const at = '2026-12-02T12:00:00.000Z';
+    await verifier.testWithDataIntegrity(
+      oldVersion: 5,
+      newVersion: 6,
+      createOld: v5.DatabaseAtV5.new,
+      createNew: v6.DatabaseAtV6.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.companies,
+          const v5.CompaniesData(
+            id: 'empresa',
+            createdAt: at,
+            updatedAt: at,
+            legalName: 'Empresa anterior',
+          ),
+        );
+        batch.insert(
+          oldDb.companyModules,
+          const v5.CompanyModulesData(
+            id: 'modulo',
+            createdAt: at,
+            updatedAt: at,
+            companyId: 'empresa',
+            moduleType: 'controlled_products',
+            enabled: 1,
+          ),
+        );
+      },
+      validateItems: (db) async {
+        expect(
+          (await db.select(db.companies).getSingle()).legalName,
+          'Empresa anterior',
+        );
+        expect((await db.select(db.companyModules).getSingle()).enabled, 1);
+        expect(await db.select(db.controlledProducts).get(), isEmpty);
       },
     );
   });

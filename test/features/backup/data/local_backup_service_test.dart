@@ -9,8 +9,11 @@ import 'package:normatrack/core/database/app_database.dart';
 import 'package:normatrack/features/backup/data/local_backup_service.dart';
 import 'package:normatrack/features/backup/domain/backup.dart';
 import 'package:normatrack/features/companies/data/local_company_repository.dart';
+import 'package:normatrack/features/companies/domain/authority.dart';
 import 'package:normatrack/features/companies/domain/company.dart';
 import 'package:normatrack/features/companies/domain/module_type.dart';
+import 'package:normatrack/features/controlled_products/data/local_controlled_product_repository.dart';
+import 'package:normatrack/features/controlled_products/domain/controlled_product.dart';
 import 'package:normatrack/features/deadlines/data/local_deadline_repository.dart';
 import 'package:normatrack/features/deadlines/domain/deadline.dart';
 import 'package:normatrack/features/deadlines/domain/deadline_category.dart';
@@ -671,5 +674,36 @@ void main() {
     test('desfazer sem restauração anterior falha', () async {
       expect(await failureOf(service.undoRestore), BackupFailure.failed);
     });
+  });
+  test('backup restaura o cadastro de produtos controlados', () async {
+    final companyId = (await companies().create(
+      const CompanyInput(
+        legalName: 'Empresa com estoque',
+        enabledModules: {ModuleType.controlledProducts},
+      ),
+    )).id;
+    LocalControlledProductRepository products() =>
+        LocalControlledProductRepository(
+          current,
+          () => now,
+          () => 'id-${++nextId}',
+        );
+    await products().createProduct(
+      companyId,
+      const ControlledProductInput(
+        name: 'Produto fictício',
+        unit: 'kg',
+        authority: Authority.army,
+      ),
+    );
+    final backup = await service.create();
+    final id = (await products().watchProducts(companyId).first).single.id;
+    await products().setArchived(companyId, id, true);
+    await File(backup.path).copy(await service.stagingPath());
+    await service.restore(await service.stagingPath());
+    final restored = (await products().watchProducts(companyId).first).single;
+    expect(restored.id, id);
+    expect(restored.authority, Authority.army);
+    expect(restored.isArchived, isFalse);
   });
 }

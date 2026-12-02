@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../../features/companies/data/company_tables.dart';
+import '../../features/controlled_products/data/controlled_product_tables.dart';
 import '../../features/deadlines/data/deadline_tables.dart';
 import '../../features/measurements/data/measurement_tables.dart';
 import '../../features/measurements/data/station_tables.dart';
@@ -24,13 +25,14 @@ part 'app_database.g.dart';
     TreatmentStationSchedules,
     MeasurementParameters,
     Measurements,
+    ControlledProducts,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   /// Versão do schema deste app. Backups com versão maior são recusados.
-  static const currentSchemaVersion = 5;
+  static const currentSchemaVersion = 6;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -78,6 +80,11 @@ class AppDatabase extends _$AppDatabase {
           schema.measurementParameters,
           schema.measurementParameters.stationId,
         );
+      },
+      // Task 023: cadastro de produtos controlados.
+      from5To6: (m, schema) async {
+        await m.createTable(schema.controlledProducts);
+        await m.createIndex(schema.controlledProductsCompany);
       },
     ),
     beforeOpen: (details) async {

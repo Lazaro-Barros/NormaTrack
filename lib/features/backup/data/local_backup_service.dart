@@ -30,6 +30,7 @@ const _tablesByVersion = {
   2: ['deadlines', 'deadline_reminders'],
   3: ['measurement_parameters', 'measurements'],
   5: ['treatment_stations', 'treatment_station_schedules'],
+  6: ['controlled_products'],
 };
 
 /// Backup e restauração do banco SQLite local (RNF-04): o backup é uma cópia
@@ -138,10 +139,8 @@ class LocalBackupService implements BackupService {
         'companies',
         if (hasDeadlines) 'deadlines',
         if (version >= 3) ...['measurement_parameters', 'measurements'],
-        if (version >= 5) ...[
-          'treatment_stations',
-          'treatment_station_schedules',
-        ],
+        for (final entry in _tablesByVersion.entries)
+          if (entry.key >= 5 && entry.key <= version) ...entry.value,
       ];
       int count(String sql) => db.select(sql).first.columnAt(0) as int;
       final last =

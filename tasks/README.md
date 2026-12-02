@@ -26,6 +26,7 @@ Status: `rascunho` · `planejada` · `em andamento` · `concluída` · `bloquead
 | 018 | [Exportação de medições em planilha](018-exportacao-xlsx/) | RF-REL-01/03 | 2 | concluída |
 | 020 | [Controle da ETE/ETA: lançamento e pendências](020-controle-ete-eta-lancamento/) | RF-AMB-07 | 2 | concluída |
 | 022 | [Distribuição por GitHub Releases e atualização no app](022-atualizacao-github-releases/) | RNF-07 | — | concluída |
+| 023 | [Cadastro de produtos controlados](023-cadastro-produtos-controlados/) | RF-PCT-02 | 3 | concluída |
 
 ## Fase 2 — quebra em tasks (2026-11-26)
 

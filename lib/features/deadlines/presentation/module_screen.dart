@@ -9,6 +9,8 @@ import '../../../app/widgets/band_segmented_button.dart';
 import '../../../app/widgets/band_title.dart';
 import '../../../app/widgets/deadline_card.dart';
 import '../../../app/widgets/empty_state.dart';
+import '../../../app/widgets/nav_row.dart';
+import '../../../app/widgets/section_card.dart';
 import '../../../core/today.dart';
 import '../../companies/domain/company.dart';
 import '../../companies/domain/module_type.dart';
@@ -93,15 +95,20 @@ class _DeadlinesState extends ConsumerState<_Deadlines> {
           title: 'Nenhum prazo encerrado',
           message: 'Prazos concluídos ou cancelados aparecem aqui.',
         ),
-        _ when list != null && list.isEmpty && !_hasMonitoring => EmptyState(
-          icon: module.icon,
-          title: 'Nenhum prazo em aberto',
-          message:
-              'Cadastre licenças, laudos e manutenções para receber os '
-              'alertas.',
-          actionLabel: 'Cadastrar prazo',
-          onAction: create,
-        ),
+        _
+            when list != null &&
+                list.isEmpty &&
+                !_hasMonitoring &&
+                !_hasProducts =>
+          EmptyState(
+            icon: module.icon,
+            title: 'Nenhum prazo em aberto',
+            message:
+                'Cadastre licenças, laudos e manutenções para receber os '
+                'alertas.',
+            actionLabel: 'Cadastrar prazo',
+            onAction: create,
+          ),
         _ when list != null && _closed => _flat(context, list, today),
         _ when list != null => _list(context, list, today),
         AsyncValue(hasError: true) => const EmptyState(
@@ -138,6 +145,8 @@ class _DeadlinesState extends ConsumerState<_Deadlines> {
   /// Só o Ambiental tem automonitoramento (RF-AMB-02), na vista "Em aberto".
   bool get _hasMonitoring => module == ModuleType.environmental && !_closed;
 
+  bool get _hasProducts => module == ModuleType.controlledProducts && !_closed;
+
   Widget _list(BuildContext context, List<Deadline> list, DateTime today) {
     final text = Theme.of(context).textTheme;
     final byCategory = list.groupListsBy((d) => d.category);
@@ -148,19 +157,32 @@ class _DeadlinesState extends ConsumerState<_Deadlines> {
         if (_hasMonitoring) ...[
           MonitoringSection(companyId: company.id, today: today),
           const SizedBox(height: AppSpacing.lg),
-          if (list.isEmpty)
-            EmptyState(
-              icon: module.icon,
-              title: 'Nenhum prazo em aberto',
-              message:
-                  'Cadastre licenças, laudos e manutenções para receber os '
-                  'alertas.',
-              actionLabel: 'Cadastrar prazo',
-              onAction: () =>
-                  context.go(AppRoutes.newDeadline(company.id, module)),
-              inline: true,
-            ),
         ],
+        if (_hasProducts) ...[
+          SectionCard(
+            title: 'Estoque',
+            children: [
+              NavRow(
+                leadingIcon: Icons.inventory_2_outlined,
+                title: 'Produtos cadastrados',
+                onTap: () => context.go(AppRoutes.products(company.id)),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+        if ((_hasMonitoring || _hasProducts) && list.isEmpty)
+          EmptyState(
+            icon: module.icon,
+            title: 'Nenhum prazo em aberto',
+            message:
+                'Cadastre licenças, laudos e manutenções para receber os '
+                'alertas.',
+            actionLabel: 'Cadastrar prazo',
+            onAction: () =>
+                context.go(AppRoutes.newDeadline(company.id, module)),
+            inline: true,
+          ),
         for (final (i, category) in categories.indexed) ...[
           if (i > 0) const SizedBox(height: AppSpacing.lg),
           Padding(

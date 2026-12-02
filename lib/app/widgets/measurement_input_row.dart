@@ -26,10 +26,12 @@ class MeasurementInputRow extends StatelessWidget {
     required this.onUndoSkip,
     this.onChanged,
     this.decimals = 1,
+    this.maxIntegerDigits = 4,
+    this.fieldWidth = defaultFieldWidth,
   });
 
-  /// Largura do campo de valor.
-  static const fieldWidth = 112.0;
+  /// Largura padrão do campo de valor.
+  static const defaultFieldWidth = 112.0;
 
   /// Acima desta escala de texto, o campo desce para baixo do nome.
   static const stackedTextScale = 1.3;
@@ -52,6 +54,12 @@ class MeasurementInputRow extends StatelessWidget {
   final VoidCallback onUndoSkip;
   final ValueChanged<String>? onChanged;
   final int decimals;
+
+  /// Dígitos antes da vírgula.
+  final int maxIntegerDigits;
+
+  /// Largura do campo de valor (aumenta com a fonte do sistema grande).
+  final double fieldWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -113,7 +121,12 @@ class MeasurementInputRow extends StatelessWidget {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              inputFormatters: [DecimalInputFormatter(decimals: decimals)],
+              inputFormatters: [
+                DecimalInputFormatter(
+                  decimals: decimals,
+                  maxIntegerDigits: maxIntegerDigits,
+                ),
+              ],
               textAlign: TextAlign.end,
               style: AppTypography.tabular(text.labelLarge),
               decoration: InputDecoration(

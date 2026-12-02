@@ -8,6 +8,7 @@ import 'package:normatrack/features/measurements/domain/measurement_parameter.da
 import 'package:normatrack/features/measurements/domain/measurement_period.dart';
 import 'package:normatrack/features/measurements/domain/pending_launch.dart';
 import 'package:normatrack/features/measurements/presentation/measurement_labels.dart';
+import 'package:normatrack/features/measurements/presentation/station_labels.dart';
 
 void main() {
   MeasurementPeriod at(MeasurementFrequency f, int y, int m, int d) =>
@@ -60,6 +61,8 @@ void main() {
     expect(previousLabel(m(61.8)), 'Anterior: 61,8');
     expect(previousLabel(m(64)), 'Anterior: 64,0');
     expect(previousLabel(m(null)), 'Anterior: sem medição');
+    expect(previousLabel(m(8.35), format: formatMeasure), 'Anterior: 8,35');
+    expect(previousLabel(m(8), format: formatMeasure), 'Anterior: 8,0');
   });
 
   MeasurementParameter point({double? min, double? max}) =>
@@ -77,6 +80,17 @@ void main() {
         createdAt: DateTime.utc(2026),
         updatedAt: DateTime.utc(2026),
       );
+
+  test('limitLabel com duas casas', () {
+    expect(
+      limitLabel(point(max: 8.25), 8.5, format: formatMeasure),
+      'Acima do limite (8,25)',
+    );
+    expect(
+      limitLabel(point(min: 6, max: 8), 5.5, format: formatMeasure),
+      'Abaixo do limite (6,0)',
+    );
+  });
 
   test('limitLabel e pointLimitLabel', () {
     expect(limitLabel(point(max: 70), 70), isNull);

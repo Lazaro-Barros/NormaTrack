@@ -107,4 +107,33 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('casas, dígitos inteiros e largura configuráveis', (
+    tester,
+  ) async {
+    await pumpComponent(
+      tester,
+      MeasurementInputRow(
+        number: 1,
+        name: 'Vazão',
+        controller: controller,
+        unit: 'm³/dia',
+        fieldLabel: 'Valor de Vazão',
+        menuLabel: 'Sem medição neste parâmetro',
+        onSkip: () {},
+        onUndoSkip: () {},
+        decimals: 2,
+        maxIntegerDigits: 6,
+        fieldWidth: 144,
+      ),
+    );
+    await tester.enterText(find.byType(TextField), '123456.78');
+    expect(controller.text, '123456,78');
+    await tester.enterText(find.byType(TextField), '1234567');
+    expect(controller.text, '123456,78'); // recusado: sete dígitos
+    await tester.enterText(find.byType(TextField), '1,234');
+    expect(controller.text, '123456,78'); // recusado: três casas
+    expect(tester.getSize(find.byType(TextField)).width, 144);
+    expect(find.text('0,00'), findsOneWidget);
+  });
 }

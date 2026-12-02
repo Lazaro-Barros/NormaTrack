@@ -45,3 +45,13 @@ Entradas em ordem cronológica, mais recentes no fim. Não apagar entradas antig
 - `LocalMeasurementRepository.watchPendingLaunches` junta as estações vivas e as vigências (`_stationsOf`) e as passa a `pendingLaunches`; `_watch` observa também `treatment_stations` e `treatment_station_schedules` (mesmo SQL único, D008).
 - `FakeMeasurementRepository` recebe as estações do `FakeTreatmentStationRepository` (`allStations`) e reemite quando a estação muda.
 - 5 testes novos no banco em memória: dias marcados, mudança de dias valendo daqui para frente, desativar/reativar/excluir, duas ETEs, reemissão.
+
+## 2026-12-02 — passo 3: andaime compartilhado
+
+**Feito**
+- `single_value_launch.dart` (`SingleValueLaunch` + `LaunchSpec`): rascunho, descartar, "sem medição", salvar e navegação saíram da tela de ruídos, que virou só a configuração. Os testes de ruídos (16) seguem **sem nenhuma alteração** e verdes. Textos derivados de `periodNoun`/`itemNoun` (idênticos aos de antes para ruídos).
+- `limitLabel` e `previousLabel` com formatador; `MeasurementInputRow` com `maxIntegerDigits` e `fieldWidth` (o antigo `fieldWidth` estático virou `defaultFieldWidth`). 700 testes verdes.
+
+**Decidido**
+- O rascunho inicial usa o formatador da spec (com duas casas, "8,35" não volta "8,4").
+- Banner opcional e subtítulo do período entram na spec (ETA).

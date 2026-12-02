@@ -42,18 +42,25 @@ String periodRange(MeasurementPeriod p) {
 }
 
 /// "Anterior: 61,8" / "Anterior: sem medição"; `null` sem medição anterior.
-String? previousLabel(Measurement? m) => switch (m) {
+String? previousLabel(
+  Measurement? m, {
+  String Function(double) format = formatDecimal,
+}) => switch (m) {
   null => null,
-  Measurement(:final value?) => 'Anterior: ${formatDecimal(value)}',
+  Measurement(:final value?) => 'Anterior: ${format(value)}',
   _ => 'Anterior: sem medição',
 };
 
 /// Aviso quando [value] passa dos limites do ponto; `null` dentro deles.
-String? limitLabel(MeasurementParameter p, double? value) {
+String? limitLabel(
+  MeasurementParameter p,
+  double? value, {
+  String Function(double) format = formatDecimal,
+}) {
   if (value == null) return null;
   return switch (p.check(value)) {
-    LimitStatus.aboveMax => 'Acima do limite (${formatDecimal(p.limitMax!)})',
-    LimitStatus.belowMin => 'Abaixo do limite (${formatDecimal(p.limitMin!)})',
+    LimitStatus.aboveMax => 'Acima do limite (${format(p.limitMax!)})',
+    LimitStatus.belowMin => 'Abaixo do limite (${format(p.limitMin!)})',
     _ => null,
   };
 }

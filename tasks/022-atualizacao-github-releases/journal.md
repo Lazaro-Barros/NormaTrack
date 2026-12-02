@@ -59,3 +59,24 @@ Entradas em ordem cronológica, mais recentes no fim. Não apagar entradas antig
 - `gh auth login` pelo usuário. Depois: publicar a 1.0.0 com `tool/release.sh`, instalar essa versão num aparelho/emulador (precisa ser a assinada com a keystore; o app de debug do emulador tem outra assinatura, então instalar por cima exige desinstalar e **apaga os dados de teste do emulador**: faça um backup antes), publicar a 1.0.1 e conferir a atualização de ponta a ponta com os dados mantidos.
 - Backup da keystore e do `key.properties` em dois lugares (usuário).
 - Fechamento: marcar os dois critérios restantes, status `concluída`, item no roadmap.
+
+## 2026-12-02 — releases publicados e atualização de ponta a ponta
+
+**Feito**
+- `gh auth login` feito pelo usuário (conta `Lazaro-Barros`) e backup da keystore feito por ele.
+- `tool/release.sh` publicou `v1.0.0`, `v1.0.1`, `v1.0.2` e `v1.0.3`. O script precisou de dois ajustes no caminho: a checagem da árvore passou a olhar só o que entra no APK (`lib`, `android`, `test`, `pubspec*`, `analysis_options.yaml`), porque outra sessão deixava `tasks/` alterada, e o guard do FileProvider teve de capturar a saída do `aapt2` antes do `grep -q` (com `pipefail` o SIGPIPE dava falso erro).
+- Teste no emulador (Android 17, imagem com Play Store), tudo com o APK baixado do release (hash conferido):
+  - Instalada a 1.0.0, criada uma empresa de teste, 1.0.1 publicada, "Procurar atualização" achou a versão e baixou com progresso (23 %, 29 %…). **O app travou ao abrir o instalador**: `Couldn't find meta-data for provider ... ota_update_provider`. Só acontece no build de release.
+  - **Causa:** o `ota_update` exige que o app declare o `OtaUpdateFileProvider` e o `res/xml/filepaths.xml` (o manifest do plugin só traz as permissões). O README do plugin diz isso, mas eu li a seção de permissões e não a do provider. Corrigido (commit `fix(atualizacao): FileProvider do ota_update no manifest`), versão 1.0.2, e o `release.sh` agora confere o provider no APK.
+  - A 1.0.2 foi instalada por cima da 1.0.0 com `adb install -r` (mesma assinatura): a empresa de teste continuou lá. Depois a 1.0.3 foi publicada e instalada **pelo app**, com os dados mantidos.
+  - O caminho do usuário no Android, na ordem: "Permission required" → Settings → "Allow from this source" → Play Protect "App scan recommended" → "Scan app" → "This app looks safe" → "Install" → "Update this app?" → "Update". Se o aviso do Play Protect é fechado sem responder, o Android recusa (`INSTALL_FAILED_VERIFICATION_FAILURE`): foi o que aconteceu numa das tentativas, por eu reabrir o app com o aviso na tela. Documentado em `docs/08-distribuicao.md`.
+
+**Decidido**
+- D019 aceita (já em `docs/decisoes.md`). Roadmap marcado.
+- O `versionCode` publicado do arm64 é `2000 + N` por causa do `--split-per-abi`; fica documentado e não muda nada.
+
+**Pendente / dúvidas**
+- Os releases `v1.0.0` e `v1.0.1` fecham o app ao tentar atualizar (sem o FileProvider). Ficam publicados porque nenhum usuário instalou essas versões; o usuário decide se apaga os dois (e as tags).
+- Cada atualização passa por 3 a 4 telas do Android (permissão na primeira vez, Play Protect, "Update this app?"). É o preço de distribuir fora da Play Store; a Play Store com teste fechado evitaria isso.
+
+**Refs:** commits 2090590, a97aaf8, 061e24d, 9130edb, 2bdb125, b78fd97, 4753898 e seguintes · docs/decisoes.md#d019

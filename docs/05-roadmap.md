@@ -25,7 +25,7 @@ Entrega o padrão "prazo com alerta" para **todos** os módulos de uma vez.
 - [x] Painel de próximos vencimentos (RF-PRZ-05) — task 009
 - [x] Notificações locais (RF-PRZ-03) — task 010
 - [x] Backup e restauração manual do banco (RNF-04) — task 012 (sem lembrete periódico de backup)
-- [ ] Distribuição por GitHub Releases com atualização dentro do app (RNF-07) — task 022 (assinatura, script de release e checagem prontos; falta publicar a 1.0.0 e testar a atualização de ponta a ponta)
+- [x] Distribuição por GitHub Releases com atualização dentro do app (RNF-07) — task 022 (APK assinado, `tool/release.sh` e atualização conferida de ponta a ponta no emulador)
 
 **Pronto quando:** a cliente consegue cadastrar suas empresas e licenças reais e recebe o alerta no celular.
 

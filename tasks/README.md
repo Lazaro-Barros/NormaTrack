@@ -24,7 +24,7 @@ Status: `rascunho` · `planejada` · `em andamento` · `concluída` · `bloquead
 | 016 | [Resíduos sólidos e perigosos](016-residuos/) | RF-AMB-03/04 | 2 | concluída |
 | 017 | [Controle da ETE/ETA: estações e parâmetros](017-controle-ete-eta/) | RF-AMB-07 | 2 | concluída |
 | 020 | [Controle da ETE/ETA: lançamento e pendências](020-controle-ete-eta-lancamento/) | RF-AMB-07 | 2 | concluída |
-| 022 | [Distribuição por GitHub Releases e atualização no app](022-atualizacao-github-releases/) | RNF-07 | — | rascunho |
+| 022 | [Distribuição por GitHub Releases e atualização no app](022-atualizacao-github-releases/) | RNF-07 | — | concluída |
 
 ## Fase 2 — quebra em tasks (2026-11-26)
 

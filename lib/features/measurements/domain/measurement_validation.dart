@@ -137,7 +137,8 @@ MeasurementEntry normalizeEntry(MeasurementEntry entry) => MeasurementEntry(
 );
 
 /// Valida uma entrada já normalizada do [context]: sem valor, a justificativa
-/// é obrigatória (C26); em resíduos, gerada ([MeasurementEntry.value]) e
+/// é obrigatória (C26); valores de resíduos e de estações (ETE e ETA) não são
+/// negativos (C29, C31); em resíduos, gerada ([MeasurementEntry.value]) e
 /// armazenada ([MeasurementEntry.stored]) vêm juntas e não são negativas
 /// (C29); fora de resíduos não há armazenada. Lista vazia = válido.
 List<EntryFieldError> validateEntry(
@@ -147,7 +148,8 @@ List<EntryFieldError> validateEntry(
   final value = entry.value;
   final stored = entry.stored;
   final waste = context == MeasurementContext.waste;
-  bool bad(double v) => !v.isFinite || (waste && v < 0);
+  final nonNegative = waste || context.usesStation;
+  bool bad(double v) => !v.isFinite || (nonNegative && v < 0);
   return [
     if (value == null && stored == null && entry.note == null)
       const EntryFieldError(EntryField.note, EntryFieldErrorType.required),

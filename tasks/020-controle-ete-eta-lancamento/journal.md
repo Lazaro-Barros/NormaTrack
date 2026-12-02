@@ -28,3 +28,13 @@ Entradas em ordem cronológica, mais recentes no fim. Não apagar entradas antig
 
 **Pendente / dúvidas**
 - Aprovação do plano e dos protótipos pelo usuário.
+
+## 2026-12-02 — passo 1: domínio de pendências e validação
+
+**Feito**
+- Plano e protótipos aprovados pelo usuário ("Aprovado, implemente"); status → `em andamento`.
+- `PendingLaunch`/`PendingGroup` com `stationId` e `stationName`; `pendingLaunches` recebe `stations` e agrupa por estação (ETA só nos dias da vigência de cada dia; arquivada, ausente ou sem `stationId` não cobra); `groupPendingLaunches` agrupa e ordena por estação; `validateEntry` recusa negativo em ETE/ETA; `MeasurementContext.valueDecimals`. 693 testes verdes.
+
+**Decidido** (desvio do plano)
+- `stations` é parâmetro opcional (padrão vazio), não obrigatório: evita mexer em todos os chamadores; contexto com estação e sem estações simplesmente não cobra.
+- Testes antigos de `pending_launch_test.dart` que usavam `effluent`/`water` só para variar frequência passaram a usar `noise`/`waste` (esses contextos agora exigem estação para cobrar).

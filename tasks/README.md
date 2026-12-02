@@ -23,7 +23,7 @@ Status: `rascunho` · `planejada` · `em andamento` · `concluída` · `bloquead
 | 015 | [Painel: lançamentos pendentes](015-painel-lancamentos-pendentes/) | RF-AMB-02, RF-PRZ-05 | 2 | concluída |
 | 016 | [Resíduos sólidos e perigosos](016-residuos/) | RF-AMB-03/04 | 2 | concluída |
 | 017 | [Controle da ETE/ETA: estações e parâmetros](017-controle-ete-eta/) | RF-AMB-07 | 2 | concluída |
-| 020 | [Controle da ETE/ETA: lançamento e pendências](020-controle-ete-eta-lancamento/) | RF-AMB-07 | 2 | planejada |
+| 020 | [Controle da ETE/ETA: lançamento e pendências](020-controle-ete-eta-lancamento/) | RF-AMB-07 | 2 | em andamento |
 
 ## Fase 2 — quebra em tasks (2026-11-26)
 

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | planejada |
+| **Status** | em andamento |
 | **Fase** | 2 ([roadmap](../../docs/05-roadmap.md)) |
 | **Requisitos** | RF-AMB-07 (parte: lançamento e pendências) |
 | **Depende de** | 017 (estações, dias da ETA e parâmetros), 014 (tela de lançamento de ruídos), 015 (Painel) |

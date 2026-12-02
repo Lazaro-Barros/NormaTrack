@@ -36,6 +36,9 @@ enum MeasurementContext {
     noise || waste => null,
   };
 
+  /// Casas decimais do valor lançado (C30: estações até duas).
+  int get valueDecimals => usesStation ? 2 : 1;
+
   /// Frequências aceitas nos parâmetros (e nas estações) do contexto (C8).
   List<MeasurementFrequency> get frequencies => switch (this) {
     noise => const [MeasurementFrequency.weekly],

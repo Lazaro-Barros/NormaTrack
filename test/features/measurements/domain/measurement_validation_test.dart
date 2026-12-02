@@ -228,6 +228,23 @@ void main() {
       ]);
     });
 
+    test('estações: valor não negativo; ruídos aceitam negativo', () {
+      for (final c in [MeasurementContext.effluent, MeasurementContext.water]) {
+        expect(entryErrors(const MeasurementEntry(value: -0.5), c), [
+          const EntryFieldError(EntryField.value, EntryFieldErrorType.invalid),
+        ]);
+        expect(entryErrors(const MeasurementEntry(value: 0), c), isEmpty);
+        expect(entryErrors(const MeasurementEntry(value: 7.25), c), isEmpty);
+      }
+      expect(
+        entryErrors(
+          const MeasurementEntry(value: -1),
+          MeasurementContext.noise,
+        ),
+        isEmpty,
+      );
+    });
+
     group('resíduo', () {
       List<EntryFieldError> waste(MeasurementEntry e) =>
           entryErrors(e, MeasurementContext.waste);

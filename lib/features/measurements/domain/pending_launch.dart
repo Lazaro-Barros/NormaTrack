@@ -6,6 +6,7 @@ import 'measurement_context.dart';
 import 'measurement_frequency.dart';
 import 'measurement_parameter.dart';
 import 'measurement_period.dart';
+import 'treatment_station.dart';
 
 /// "A lançar" (período corrente) ou "Atrasado" (período passado) (C26).
 enum PendingKind { toLaunch, overdue }
@@ -20,6 +21,8 @@ class PendingLaunch {
     required this.kind,
     required this.expected,
     required this.filled,
+    this.stationId,
+    this.stationName,
   });
 
   final String companyId;
@@ -33,9 +36,17 @@ class PendingLaunch {
   /// Desses, quantos têm medição (valor ou justificativa).
   final int filled;
 
+  /// Estação (ETE ou ETA) do período; `null` nos contextos sem estação.
+  final String? stationId;
+
+  /// Nome atual da estação.
+  final String? stationName;
+
   @override
   bool operator ==(Object other) =>
       other is PendingLaunch &&
+      other.stationId == stationId &&
+      other.stationName == stationName &&
       other.companyId == companyId &&
       other.context == context &&
       other.period == period &&
@@ -44,8 +55,16 @@ class PendingLaunch {
       other.filled == filled;
 
   @override
-  int get hashCode =>
-      Object.hash(companyId, context, period, kind, expected, filled);
+  int get hashCode => Object.hash(
+    companyId,
+    context,
+    period,
+    kind,
+    expected,
+    filled,
+    stationId,
+    stationName,
+  );
 
   @override
   String toString() =>
@@ -73,6 +92,8 @@ class PendingGroup {
   final int total;
 
   String get companyId => oldest.companyId;
+  String? get stationId => oldest.stationId;
+  String? get stationName => oldest.stationName;
   MeasurementContext get context => oldest.context;
   MeasurementFrequency get frequency => oldest.period.frequency;
 
@@ -94,12 +115,13 @@ class PendingGroup {
   String toString() => 'PendingGroup($oldest, $overdue atrasados, $total)';
 }
 
-/// Agrupa [pending] por empresa, contexto e frequência. Ordem: início do
-/// período mais antigo, contexto, empresa, frequência.
+/// Agrupa [pending] por empresa, contexto, frequência e estação. Ordem:
+/// início do período mais antigo, contexto, nome da estação, empresa,
+/// frequência, estação.
 // TODO(RF-AMB-02): uma linha por empresa e contexto no Painel (suposição, C28).
 List<PendingGroup> groupPendingLaunches(Iterable<PendingLaunch> pending) {
   final groups = pending.groupListsBy(
-    (p) => (p.companyId, p.context, p.period.frequency),
+    (p) => (p.companyId, p.context, p.period.frequency, p.stationId),
   );
   final result = [
     for (final list in groups.values)
@@ -116,10 +138,14 @@ List<PendingGroup> groupPendingLaunches(Iterable<PendingLaunch> pending) {
     if (byStart != 0) return byStart;
     final byContext = a.context.index.compareTo(b.context.index);
     if (byContext != 0) return byContext;
+    final byName = (a.stationName ?? '').compareTo(b.stationName ?? '');
+    if (byName != 0) return byName;
     final byCompany = a.companyId.compareTo(b.companyId);
-    return byCompany != 0
-        ? byCompany
-        : a.frequency.index.compareTo(b.frequency.index);
+    if (byCompany != 0) return byCompany;
+    final byFrequency = a.frequency.index.compareTo(b.frequency.index);
+    return byFrequency != 0
+        ? byFrequency
+        : (a.stationId ?? '').compareTo(b.stationId ?? '');
   });
   return result;
 }
@@ -128,25 +154,49 @@ List<PendingGroup> groupPendingLaunches(Iterable<PendingLaunch> pending) {
 /// cobram, do período de início até o período que contém [today]. Um período
 /// com só parte dos parâmetros preenchidos continua pendente. Ordem: início do
 /// período, contexto, empresa.
+///
+/// Parâmetros de ETE e ETA ([MeasurementContext.usesStation]) só cobram se a
+/// estação deles estiver em [stations] e ativa, e só nos períodos em que
+/// `TreatmentStation.chargesOn` (a ETA, nos dias de medição que valiam).
 List<PendingLaunch> pendingLaunches({
   required Iterable<MeasurementParameter> parameters,
   required Iterable<Measurement> measurements,
+  Iterable<TreatmentStation> stations = const [],
   required DateTime today,
 }) {
+  final stationById = {for (final s in stations) s.id: s};
   // TODO(RF-AMB-02): arquivar para de cobrar inclusive o passado (suposição, C26).
-  final active = parameters.where((p) => !p.isArchived).toList();
+  final active = parameters
+      .where(
+        (p) =>
+            !p.isArchived &&
+            (!p.context.usesStation ||
+                stationById[p.stationId]?.isArchived == false),
+      )
+      .toList();
   final filled = <String, Set<DateTime>>{};
   for (final m in measurements) {
     (filled[m.parameterId] ??= {}).add(m.periodStart);
   }
   final groups = active.groupListsBy(
-    (p) => (p.companyId, p.context, p.frequency),
+    (p) => (p.companyId, p.context, p.frequency, p.stationId),
   );
   final result = <PendingLaunch>[];
-  for (final MapEntry(key: (companyId, context, frequency), value: group)
+  for (final MapEntry(
+        key: (companyId, context, frequency, stationId),
+        value: group,
+      )
       in groups.entries) {
     result.addAll(
-      _pendingInGroup(companyId, context, frequency, group, filled, today),
+      _pendingInGroup(
+        companyId,
+        context,
+        frequency,
+        group,
+        filled,
+        today,
+        stationById[stationId],
+      ),
     );
   }
   result.sort((a, b) {
@@ -154,6 +204,8 @@ List<PendingLaunch> pendingLaunches({
     if (byStart != 0) return byStart;
     final byContext = a.context.index.compareTo(b.context.index);
     if (byContext != 0) return byContext;
+    final byName = (a.stationName ?? '').compareTo(b.stationName ?? '');
+    if (byName != 0) return byName;
     final byCompany = a.companyId.compareTo(b.companyId);
     return byCompany != 0
         ? byCompany
@@ -169,6 +221,7 @@ Iterable<PendingLaunch> _pendingInGroup(
   List<MeasurementParameter> group,
   Map<String, Set<DateTime>> filled,
   DateTime today,
+  TreatmentStation? station,
 ) sync* {
   final current = MeasurementPeriod.containing(frequency, today);
   final starts = {for (final p in group) p: p.firstPeriod.start};
@@ -183,7 +236,8 @@ Iterable<PendingLaunch> _pendingInGroup(
     final done = expected
         .where((p) => filled[p.id]?.contains(period.start) ?? false)
         .length;
-    if (expected.isNotEmpty && done < expected.length) {
+    final charged = station == null || station.chargesOn(period);
+    if (charged && expected.isNotEmpty && done < expected.length) {
       yield PendingLaunch(
         companyId: companyId,
         context: context,
@@ -191,6 +245,8 @@ Iterable<PendingLaunch> _pendingInGroup(
         kind: period == current ? PendingKind.toLaunch : PendingKind.overdue,
         expected: expected.length,
         filled: done,
+        stationId: station?.id,
+        stationName: station?.name,
       );
     }
     period = period.next;

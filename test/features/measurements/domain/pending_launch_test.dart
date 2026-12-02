@@ -5,6 +5,8 @@ import 'package:normatrack/features/measurements/domain/measurement_frequency.da
 import 'package:normatrack/features/measurements/domain/measurement_parameter.dart';
 import 'package:normatrack/features/measurements/domain/measurement_period.dart';
 import 'package:normatrack/features/measurements/domain/pending_launch.dart';
+import 'package:normatrack/features/measurements/domain/treatment_station.dart';
+import 'package:normatrack/features/measurements/domain/weekdays.dart';
 
 void main() {
   // Quinta, semana 48 (23 a 29/11/2026).
@@ -137,19 +139,19 @@ void main() {
       parameters: [
         param(
           'mes',
-          context: MeasurementContext.effluent,
+          context: MeasurementContext.waste,
           frequency: MeasurementFrequency.monthly,
           start: DateTime(2026, 9, 15),
         ),
         param(
           'dia',
-          context: MeasurementContext.water,
+          context: MeasurementContext.noise,
           frequency: MeasurementFrequency.daily,
           start: DateTime(2026, 11, 24),
         ),
         param(
           'quinzena',
-          context: MeasurementContext.effluent,
+          context: MeasurementContext.noise,
           frequency: MeasurementFrequency.biweekly,
           start: DateTime(2026, 11, 3),
         ),
@@ -166,7 +168,7 @@ void main() {
         PendingKind.overdue,
         0,
         1,
-        context: MeasurementContext.effluent,
+        context: MeasurementContext.waste,
         frequency: MeasurementFrequency.monthly,
       ),
       pending(
@@ -174,7 +176,7 @@ void main() {
         PendingKind.overdue,
         0,
         1,
-        context: MeasurementContext.effluent,
+        context: MeasurementContext.noise,
         frequency: MeasurementFrequency.biweekly,
       ),
       pending(
@@ -182,7 +184,7 @@ void main() {
         PendingKind.toLaunch,
         0,
         1,
-        context: MeasurementContext.effluent,
+        context: MeasurementContext.waste,
         frequency: MeasurementFrequency.monthly,
       ),
       pending(
@@ -190,7 +192,7 @@ void main() {
         PendingKind.toLaunch,
         0,
         1,
-        context: MeasurementContext.effluent,
+        context: MeasurementContext.noise,
         frequency: MeasurementFrequency.biweekly,
       ),
       pending(
@@ -198,7 +200,7 @@ void main() {
         PendingKind.overdue,
         0,
         1,
-        context: MeasurementContext.water,
+        context: MeasurementContext.noise,
         frequency: MeasurementFrequency.daily,
       ),
       pending(
@@ -206,7 +208,7 @@ void main() {
         PendingKind.toLaunch,
         0,
         1,
-        context: MeasurementContext.water,
+        context: MeasurementContext.noise,
         frequency: MeasurementFrequency.daily,
       ),
     ]);
@@ -222,7 +224,7 @@ void main() {
           param(
             'e',
             company: 'c1',
-            context: MeasurementContext.effluent,
+            context: MeasurementContext.waste,
             start: w48,
           ),
         ],
@@ -237,7 +239,7 @@ void main() {
           PendingKind.toLaunch,
           0,
           1,
-          context: MeasurementContext.effluent,
+          context: MeasurementContext.waste,
         ),
       ]);
     },
@@ -378,6 +380,205 @@ void main() {
       ]);
       expect(groups.single.oldest.period.start, DateTime(2026, 11, 16));
       expect((groups.single.overdue, groups.single.total), (1, 2));
+    });
+  });
+
+  group('estações (task 020)', () {
+    // Quarta 02/12/2026.
+    final now = DateTime(2026, 12, 2);
+
+    TreatmentStation station(
+      String id, {
+      MeasurementContext context = MeasurementContext.water,
+      MeasurementFrequency frequency = MeasurementFrequency.daily,
+      List<StationSchedule> schedules = const [],
+      bool archived = false,
+      String company = 'c1',
+    }) => TreatmentStation(
+      id: id,
+      companyId: company,
+      context: context,
+      name: 'Estação $id',
+      frequency: frequency,
+      schedules: schedules,
+      archivedAt: archived ? DateTime.utc(2026, 11, 20) : null,
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+    );
+
+    MeasurementParameter sp(
+      String id,
+      String? stationId, {
+      MeasurementContext context = MeasurementContext.water,
+      MeasurementFrequency frequency = MeasurementFrequency.daily,
+      DateTime? start,
+    }) => MeasurementParameter(
+      id: id,
+      companyId: 'c1',
+      context: context,
+      name: id,
+      frequency: frequency,
+      position: 0,
+      startDate: start ?? DateTime(2026, 11, 26),
+      stationId: stationId,
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+    );
+
+    final monToThu = StationSchedule(
+      startDate: DateTime(2026, 11, 1),
+      weekdays: Weekdays([1, 2, 3, 4]),
+    );
+
+    List<PendingLaunch> run(
+      List<MeasurementParameter> params,
+      List<TreatmentStation> stations, [
+      List<Measurement> measurements = const [],
+    ]) => pendingLaunches(
+      parameters: params,
+      measurements: measurements,
+      stations: stations,
+      today: now,
+    );
+
+    test('ETA só cobra nos dias marcados; o atraso não tem limite', () {
+      // 26/11 (qui) a 02/12 (qua): qui, seg, ter, qua; sex a dom não cobram.
+      final result = run(
+        [sp('a', 's1')],
+        [
+          station('s1', schedules: [monToThu]),
+        ],
+      );
+      expect(
+        [for (final p in result) p.period.start],
+        [
+          DateTime(2026, 11, 26),
+          DateTime(2026, 11, 30),
+          DateTime(2026, 12, 1),
+          DateTime(2026, 12, 2),
+        ],
+      );
+      expect(result.last.kind, PendingKind.toLaunch);
+      expect(result.first.stationName, 'Estação s1');
+      expect(result.first.stationId, 's1');
+    });
+
+    test(
+      'a vigência de cada dia vale: mudança de dias não altera o passado',
+      () {
+        final changed = [
+          StationSchedule(
+            startDate: DateTime(2026, 11, 1),
+            weekdays: Weekdays([1, 2, 3, 4, 5]),
+          ),
+          StationSchedule(
+            startDate: DateTime(2026, 11, 28),
+            weekdays: Weekdays([1, 2, 3, 4]),
+          ),
+        ];
+        final result = run(
+          [sp('a', 's1', start: DateTime(2026, 11, 20))],
+          [station('s1', schedules: changed)],
+        );
+        final days = [for (final p in result) p.period.start];
+        expect(
+          days,
+          contains(DateTime(2026, 11, 27)),
+        ); // sexta antes da mudança
+        expect(days, isNot(contains(DateTime(2026, 12, 4))));
+        // Sextas depois da mudança não existem até hoje; sábado nunca.
+        expect(days, isNot(contains(DateTime(2026, 11, 28))));
+      },
+    );
+
+    test('estação ativa sem dias marcados não cobra', () {
+      expect(run([sp('a', 's1')], [station('s1')]), isEmpty);
+    });
+
+    test('desativada, excluída (fora da lista) e sem estação não cobram', () {
+      expect(
+        run(
+          [sp('a', 's1')],
+          [
+            station('s1', archived: true, schedules: [monToThu]),
+          ],
+        ),
+        isEmpty,
+      );
+      expect(run([sp('a', 's1')], const []), isEmpty);
+      expect(
+        run(
+          [sp('a', null)],
+          [
+            station('s1', schedules: [monToThu]),
+          ],
+        ),
+        isEmpty,
+      );
+    });
+
+    test('ETE cobra todos os períodos e parcial continua pendente', () {
+      final ete = station(
+        'e1',
+        context: MeasurementContext.effluent,
+        frequency: MeasurementFrequency.biweekly,
+      );
+      final params = [
+        sp(
+          'ph',
+          'e1',
+          context: MeasurementContext.effluent,
+          frequency: MeasurementFrequency.biweekly,
+          start: DateTime(2026, 11, 3),
+        ),
+        sp(
+          'q',
+          'e1',
+          context: MeasurementContext.effluent,
+          frequency: MeasurementFrequency.biweekly,
+          start: DateTime(2026, 11, 3),
+        ),
+      ];
+      final result = run(params, [ete], [m('ph', DateTime(2026, 11, 1))]);
+      expect(
+        [for (final p in result) (p.period.start, p.filled, p.expected)],
+        [
+          (DateTime(2026, 11, 1), 1, 2),
+          (DateTime(2026, 11, 16), 0, 2),
+          (DateTime(2026, 12, 1), 0, 2),
+        ],
+      );
+      expect(result.first.kind, PendingKind.overdue);
+    });
+
+    test('duas estações do mesmo tipo geram grupos separados', () {
+      final a = station('a', schedules: [monToThu]);
+      final b = station('b', schedules: [monToThu]);
+      final result = run(
+        [
+          sp('pa', 'a', start: DateTime(2026, 12, 1)),
+          sp('pb', 'b', start: DateTime(2026, 12, 1)),
+        ],
+        [a, b],
+      );
+      final groups = groupPendingLaunches(result);
+      expect(groups.map((g) => g.stationId), ['a', 'b']);
+      expect(groups.map((g) => g.total), [2, 2]);
+    });
+
+    test('40 dias de atraso são todos contados', () {
+      final all = station(
+        's1',
+        schedules: [
+          StationSchedule(
+            startDate: DateTime(2026, 1, 1),
+            weekdays: Weekdays.all,
+          ),
+        ],
+      );
+      final result = run([sp('a', 's1', start: DateTime(2026, 10, 24))], [all]);
+      expect(result, hasLength(40));
+      expect(result.where((p) => p.kind == PendingKind.overdue), hasLength(39));
     });
   });
 }

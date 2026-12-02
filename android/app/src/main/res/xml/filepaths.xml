@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task 022: pasta onde o ota_update guarda o APK baixado, exposta ao
+     instalador do Android pelo FileProvider declarado no AndroidManifest. -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <files-path name="internal_apk_storage" path="ota_update/"/>
+</paths>

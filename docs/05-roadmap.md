@@ -46,7 +46,14 @@ Entrega o padrão "prazo com alerta" para **todos** os módulos de uma vez.
 - [ ] Relatórios mensais por órgão (RF-PCT-04)
 - [ ] Exportação `.docx` com os modelos da cliente (RF-REL-02)
 
+## Pendências sem fase
+
+- [ ] Alerta de validade do registro no órgão (RF-EMP-05, C16)
+- [ ] Anexos opcionais (C13, C36)
+
 ## Fase 4 — Controle de qualidade
+
+- [ ] Versão básica: ingredientes e produção por lote com perdas (RF-QUA-00, C11/C35)
 
 - [ ] Produtos, compras de matéria-prima e lotes (RF-QUA-01/02/03)
 - [ ] Vendas por lote e estoque calculado (RF-QUA-04/05)
@@ -57,5 +64,5 @@ Entrega o padrão "prazo com alerta" para **todos** os módulos de uma vez.
 
 - [ ] Backend (candidato natural: Go) com autenticação
 - [ ] Repositórios remotos e sincronização offline-first
-- [ ] Alertas por e-mail enviados pelo servidor
-- [ ] Multiusuário e acesso por empresa
+- [ ] Alertas por e-mail enviados pelo servidor (não pedido: a cliente disse em 2026-12-03 que o aviso no celular basta, C24)
+- [ ] Multiusuário e acesso por empresa (não pedido: só a cliente usa o app, C1)

@@ -10,7 +10,7 @@ Identificadores no formato `RF-<ÁREA>-<nº>` para rastrear requisitos em tasks 
 - **RF-EMP-02** — Habilitar/desabilitar módulos por empresa (Ambiental, Produtos Controlados, Controle de Qualidade).
 - **RF-EMP-03** — Exibir para a empresa apenas os módulos habilitados.
 - **RF-EMP-04** — Dados cadastrais da empresa: razão social (obrigatória), nome fantasia, CNPJ, inscrição estadual, endereço completo (logradouro, número, complemento, bairro, cidade, UF, CEP), telefone, e-mail e responsável legal (nome, CPF, telefone, e-mail). CNPJ, CPF, e-mail, CEP e telefone são validados quando preenchidos. O CNPJ aceita o formato **alfanumérico** (IN RFB nº 2.229/2024, desde julho de 2026) além do numérico, e não se repete entre empresas não excluídas.
-- **RF-EMP-05** — Registros em órgãos: para cada órgão da lista fixa (Prefeitura, Ministério da Agricultura, ANVISA, SEMACE, IBAMA, Secretaria de Meio Ambiente, Conselho de Classe, Polícia Federal, Exército Brasileiro), indicar se a empresa **possui registro** ou **precisa obter**, com nº do registro e validade opcionais. Esses dados alimentam telas condicionais e relatórios. **(?)** relação órgão ↔ módulo (C15) e alerta de validade (C16).
+- **RF-EMP-05** — Registros em órgãos: para cada órgão da lista fixa (Prefeitura, Ministério da Agricultura, ANVISA, SEMACE, IBAMA, Secretaria de Meio Ambiente, Conselho de Classe, Polícia Federal, Exército Brasileiro), indicar se a empresa **possui registro** ou **precisa obter**, com nº do registro e validade opcionais. Esses dados alimentam telas condicionais e relatórios. **(?)** relação órgão ↔ módulo (C15). A validade do registro deve gerar alerta como os prazos (C16, confirmado em 2026-12-03; ainda sem task).
 
 ### Prazos e alertas
 
@@ -59,6 +59,12 @@ Mesma estrutura para **Polícia Federal** e **Exército**:
 ## Módulo Controle de Qualidade
 
 Exemplo da cliente: indústria de alimentos (biscoito doce, biscoito salgado).
+
+**Versão básica primeiro (C11, 2026-12-03):** o módulo começa só com o registro de produção, para acompanhar as perdas:
+
+- **RF-QUA-00** — Ingredientes da empresa (A, B, C…) e registro de produção por lote: produto, número do lote, data, quantidade usada de cada ingrediente e volume total produzido. **(?)** unidades, ingredientes por produto e cálculo da perda (C35).
+
+Os requisitos abaixo, da conversa original, ficam para depois da versão básica.
 
 - **RF-QUA-01** — Cadastro de produtos da empresa.
 - **RF-QUA-02** — Compras de matéria-prima no mês: item, quantidade e nota fiscal. A compra de um mês pode ser consumida em outro.

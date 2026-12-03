@@ -63,7 +63,7 @@ Exemplo da cliente: indústria de alimentos (biscoito doce, biscoito salgado).
 
 **Versão básica primeiro (C11, 2026-12-03):** o módulo começa só com o registro de produção, para acompanhar as perdas:
 
-- **RF-QUA-00** — Ingredientes da empresa (A, B, C…), comuns a todos os produtos, cada um com unidade (kg, g, t, L, mL, m³ ou unidade). Registro de produção por lote: produto, número do lote, data, quantidade usada de cada ingrediente e volume total produzido, com unidade. Perda do lote = total de ingredientes − volume produzido, calculada só quando tudo está na mesma unidade **[suposição]** (C35).
+- **RF-QUA-00** — Ingredientes da empresa (A, B, C…), comuns a todos os produtos, cada um com unidade (kg, g, t, L, mL, m³ ou unidade). Registro de produção por lote: produto, número do lote, data, quantidade usada de cada ingrediente e volume total produzido, com unidade. Perda do lote = total de ingredientes − volume produzido, calculada só quando tudo está na mesma unidade; com unidades diferentes, o lote fica sem perda calculada (C35).
 
 Os requisitos abaixo, da conversa original, ficam para depois da versão básica.
 

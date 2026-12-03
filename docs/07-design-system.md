@@ -181,4 +181,4 @@ Ainda não desenhada: lotes/estoque do Controle de Qualidade (Fase 4). A tela de
 
 - Unidade dos ruídos em dB(A) — pergunta C6.
 - ~~CNPJ opcional no cadastro de empresa — pergunta C5.~~ Confirmado em 2026-09-24: só a razão social é obrigatória (RF-EMP-04). O formulário ganha seções de endereço, contato, responsável legal e órgãos (task 003).
-- Campo "Nº do documento" no prazo: fora do modelo e do detalhe (task 008); incluir em `Deadline` se a cliente confirmar (C5/C13).
+- Campo "Nº do documento" no prazo: fora do modelo e do detalhe (task 008); a cliente confirmou em 2026-12-03 que entra como opcional, junto com os anexos (RF-ANX-01, C36); ainda sem task.

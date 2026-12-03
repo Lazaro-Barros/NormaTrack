@@ -49,7 +49,7 @@ Entrega o padrão "prazo com alerta" para **todos** os módulos de uma vez.
 ## Pendências sem fase
 
 - [ ] Alerta de validade do registro no órgão (RF-EMP-05, C16)
-- [ ] Anexos opcionais (C13, C36)
+- [ ] Anexos opcionais (PDF ou foto) e nº do documento no prazo e no registro no órgão (RF-ANX-01, C13, C36)
 
 ## Fase 4 — Controle de qualidade
 

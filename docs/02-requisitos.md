@@ -11,6 +11,7 @@ Identificadores no formato `RF-<ÁREA>-<nº>` para rastrear requisitos em tasks 
 - **RF-EMP-03** — Exibir para a empresa apenas os módulos habilitados.
 - **RF-EMP-04** — Dados cadastrais da empresa: razão social (obrigatória), nome fantasia, CNPJ, inscrição estadual, endereço completo (logradouro, número, complemento, bairro, cidade, UF, CEP), telefone, e-mail e responsável legal (nome, CPF, telefone, e-mail). CNPJ, CPF, e-mail, CEP e telefone são validados quando preenchidos. O CNPJ aceita o formato **alfanumérico** (IN RFB nº 2.229/2024, desde julho de 2026) além do numérico, e não se repete entre empresas não excluídas.
 - **RF-EMP-05** — Registros em órgãos: para cada órgão da lista fixa (Prefeitura, Ministério da Agricultura, ANVISA, SEMACE, IBAMA, Secretaria de Meio Ambiente, Conselho de Classe, Polícia Federal, Exército Brasileiro), indicar se a empresa **possui registro** ou **precisa obter**, com nº do registro e validade opcionais. Esses dados alimentam telas condicionais e relatórios. **(?)** relação órgão ↔ módulo (C15). A validade do registro deve gerar alerta como os prazos (C16, confirmado em 2026-12-03; ainda sem task).
+- **RF-ANX-01** — Anexos opcionais no prazo e no registro no órgão: arquivos PDF ou fotos, e o nº do documento. Tudo opcional (C13, C36).
 
 ### Prazos e alertas
 
@@ -62,7 +63,7 @@ Exemplo da cliente: indústria de alimentos (biscoito doce, biscoito salgado).
 
 **Versão básica primeiro (C11, 2026-12-03):** o módulo começa só com o registro de produção, para acompanhar as perdas:
 
-- **RF-QUA-00** — Ingredientes da empresa (A, B, C…) e registro de produção por lote: produto, número do lote, data, quantidade usada de cada ingrediente e volume total produzido. **(?)** unidades, ingredientes por produto e cálculo da perda (C35).
+- **RF-QUA-00** — Ingredientes da empresa (A, B, C…), comuns a todos os produtos, cada um com unidade (kg, g, t, L, mL, m³ ou unidade). Registro de produção por lote: produto, número do lote, data, quantidade usada de cada ingrediente e volume total produzido, com unidade. Perda do lote = total de ingredientes − volume produzido, calculada só quando tudo está na mesma unidade **[suposição]** (C35).
 
 Os requisitos abaixo, da conversa original, ficam para depois da versão básica.
 

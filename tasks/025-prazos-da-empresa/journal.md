@@ -45,3 +45,16 @@ Entradas em ordem cronológica, mais recentes no fim. Não apagar entradas antig
 - Ambiental fica só com Automonitoramento e ETE/ETA; Produtos Controlados fica só com o card "Estoque" (a lista de produtos já tem o aviso "Nenhum produto cadastrado"). O segmentado "Em aberto | Encerrados" e o botão "Novo prazo" saem dos módulos e passam para a lista de prazos da empresa.
 - Controle de Qualidade mostra um `EmptyState` com o ícone do módulo (`Icons.science_outlined`), título **"Produtos e lotes em breve"** e texto **"O cadastro de produtos, compras de matéria-prima, lotes e estoque chega numa próxima versão."** (usuário). Alternativa descartada: esconder o módulo da tela da empresa até a Fase 4 (quem habilitou o módulo não entenderia o sumiço).
 - Com isso, as dúvidas de tela da entrada de 2026-12-03 ("Task criada") estão fechadas. Resta só a do teste da migração, que é técnica e entra no plano.
+
+## 2026-12-03 — Plano técnico
+
+**Feito**
+- `plan.md` escrito a partir do código atual: arquivos afetados, contratos sem `module`, rotas `/empresas/:id/prazos/…`, `CompanyGate`, tela `CompanyDeadlinesScreen`, card "Prazos" com `SituationCounts`, `ModuleScreen` movida para `companies/presentation`, migração v7 → v8 e testes por arquivo.
+
+**Decidido**
+- Migração com `m.dropColumn(schema.deadlines, 'module')` (drift 2.35, SQLite embutido ≥ 3.35, nenhum índice ou FK na coluna). Alternativa registrada: `alterTable(TableMigration(...))`. Teste no padrão de `testWithDataIntegrity` dos passos anteriores, mais um teste de restauração de backup v7.
+- Três commits: (1) `CompanyGate` e funções de resumo, só adições; (2) a troca inteira, porque tirar o campo quebra a compilação de todas as telas ao mesmo tempo; (3) docs e fechamento.
+- O card mostra no título a contagem em aberto ("3 prazos em aberto") e à direita o resumo em `StatusText` ("1 vencido · 2 a vencer", no tom da pior situação). Só vigentes: sem texto à direita, como o `modulePending` de hoje.
+- A decisão de projeto vai como D020 no passo 3.
+
+**Status:** planejada.

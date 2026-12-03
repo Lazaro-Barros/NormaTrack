@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | rascunho |
+| **Status** | planejada |
 | **Fase** | 1 ([roadmap](../../docs/05-roadmap.md)); revisão do que foi entregue nas tasks 006 a 010 |
 | **Requisitos** | RF-PRZ-01/05, RF-EMP-02/03, RF-AMB-01/05/06, RF-PCT-01 |
 | **Depende de** | 006, 007, 008, 009, 010 (todas concluídas) |
@@ -46,4 +46,4 @@ Usando o app, o usuário percebeu que os prazos não têm relação com os módu
 
 ## Links
 
-- [Plano técnico](plan.md) · [Journal](journal.md) · [Protótipos](prototypes/)
+- [Plano técnico](plan.md) (ponto de partida para implementar) · [Journal](journal.md) · [Protótipos](prototypes/)

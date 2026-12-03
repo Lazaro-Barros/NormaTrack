@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><title>NormaTrack — ícones</title>
+<style>
+body{font-family:system-ui;background:#eef3f3;margin:24px;color:#163}
+.row{display:flex;gap:28px;align-items:center;margin-bottom:22px;background:#fff;padding:16px 20px;border-radius:12px}
+h2{width:130px;font-size:16px;margin:0}
+.big{width:200px;height:200px}
+.circ{border-radius:50%}.sq{border-radius:22%}
+.sym{width:200px;height:200px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/20px 20px}
+.dark{background:#222}
+small{display:block;text-align:center;font-size:11px;color:#678}
+</style>
+<body>
+<script>
+for (const [id,n] of [['a-escudo','A · Escudo'],['b-documento','B · Documento'],['c-calendario','C · Calendário'],['d-ciclo','D · Ciclo']]) {
+  document.write(`<div class="row"><h2>${n}</h2>
+  <div><img class="big" src="${id}-fundo.png"><small>1024 completo</small></div>
+  <div><img class="big circ" src="${id}-fundo.png"><small>máscara círculo</small></div>
+  <div><img class="sym" src="${id}-simbolo.png"><small>símbolo transparente</small></div>
+  <div><img width="48" class="circ" src="${id}-fundo.png"> <img width="48" class="sq" src="${id}-fundo.png"> <img width="32" class="circ" src="${id}-fundo.png"><small>48 / 48 / 32 px</small></div></div>`);
+}
+</script>

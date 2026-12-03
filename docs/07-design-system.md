@@ -107,6 +107,10 @@ Títulos de seção em frase normal, nunca em caixa alta (o sobretítulo da v0.1
 
 Traço de 1,8 px com cantos arredondados, no tamanho 20 (16 em chips, 24 em destaque). Usar `Icons.*_outlined` ou `lucide_icons`. Cada módulo tem um ícone fixo: folha (Ambiental), escudo (Produtos Controlados) e frasco (Controle de Qualidade).
 
+### Ícone do app
+
+Escudo branco com a metade direita em verde-água (`#DCEBEA`) e check vazado, sobre petróleo (`#0E5A63`). Não usa outras cores nem texto (task 026). A referência em 1024 px e o gerador ficam em [`docs/design/icone/`](design/icone/). `python3 docs/design/icone/gerar.py` regenera os recursos Android: ícone adaptativo com fundo `@color/ic_launcher_background`, camada de frente e monocromático (ícone temático), mais o `ic_launcher.png` legado. Para mudar o desenho, altere o script e rode de novo. Não edite os PNGs à mão.
+
 ## Componentes
 
 Cada componente vira um widget em `lib/app/widgets/` e é a única forma de desenhar aquele elemento.

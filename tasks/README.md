@@ -28,6 +28,7 @@ Status: `rascunho` · `planejada` · `em andamento` · `concluída` · `bloquead
 | 022 | [Distribuição por GitHub Releases e atualização no app](022-atualizacao-github-releases/) | RNF-07 | — | concluída |
 | 023 | [Cadastro de produtos controlados](023-cadastro-produtos-controlados/) | RF-PCT-02 | 3 | concluída |
 | 024 | [Lançamentos mensais de produtos controlados](024-lancamentos-produtos-controlados/) | RF-PCT-03 | 3 | concluída |
+| 025 | [Prazos da empresa, fora dos módulos](025-prazos-da-empresa/) | RF-PRZ-01/05, RF-EMP-02/03 | 1 | rascunho |
 
 ## Fase 2 — quebra em tasks (2026-11-26)
 

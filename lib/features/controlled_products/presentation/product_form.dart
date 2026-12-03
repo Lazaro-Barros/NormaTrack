@@ -18,17 +18,27 @@ Future<void> openProductForm(
   BuildContext context,
   String companyId, {
   ControlledProduct? product,
+  bool fieldsLocked = false,
 }) => Navigator.of(context).push<void>(
   MaterialPageRoute(
-    builder: (_) => _ProductForm(companyId: companyId, product: product),
+    builder: (_) => _ProductForm(
+      companyId: companyId,
+      product: product,
+      fieldsLocked: fieldsLocked,
+    ),
   ),
 );
 
 class _ProductForm extends ConsumerStatefulWidget {
-  const _ProductForm({required this.companyId, this.product});
+  const _ProductForm({
+    required this.companyId,
+    this.product,
+    required this.fieldsLocked,
+  });
 
   final String companyId;
   final ControlledProduct? product;
+  final bool fieldsLocked;
 
   @override
   ConsumerState<_ProductForm> createState() => _ProductFormState();
@@ -152,6 +162,7 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
                     const SizedBox(height: AppSpacing.md),
                     AppTextField(
                       label: 'Unidade',
+                      readOnly: widget.fieldsLocked,
                       controller: _unit,
                       required: true,
                       errorText: _submitted && _unit.text.trim().isEmpty
@@ -170,7 +181,10 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
                               : a.shortLabel,
                       },
                       selected: _authority,
-                      onChanged: _saving
+                      helperText: widget.fieldsLocked
+                          ? 'Unidade e órgão vinculados ao histórico.'
+                          : null,
+                      onChanged: _saving || widget.fieldsLocked
                           ? null
                           : (a) => setState(() => _authority = a),
                       errorText: _submitted && _authority == null

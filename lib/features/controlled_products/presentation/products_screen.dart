@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../app/router.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/app_action_bar.dart';
@@ -112,7 +115,7 @@ class _Products extends ConsumerWidget {
         NavRow(
           title: product.name,
           subtitle: '${product.authority.label} · ${product.unit}',
-          onTap: () => openProductForm(context, company.id, product: product),
+          onTap: () => context.go(AppRoutes.product(company.id, product.id)),
         ),
     ],
   );

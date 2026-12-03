@@ -14,6 +14,7 @@ import 'package:normatrack/features/companies/domain/company.dart';
 import 'package:normatrack/features/companies/domain/module_type.dart';
 import 'package:normatrack/features/controlled_products/data/local_controlled_product_repository.dart';
 import 'package:normatrack/features/controlled_products/domain/controlled_product.dart';
+import 'package:normatrack/features/controlled_products/domain/controlled_product_movement.dart';
 import 'package:normatrack/features/deadlines/data/local_deadline_repository.dart';
 import 'package:normatrack/features/deadlines/domain/deadline.dart';
 import 'package:normatrack/features/deadlines/domain/deadline_category.dart';
@@ -675,7 +676,7 @@ void main() {
       expect(await failureOf(service.undoRestore), BackupFailure.failed);
     });
   });
-  test('backup restaura o cadastro de produtos controlados', () async {
+  test('backup restaura produtos controlados e o diário de estoque', () async {
     final companyId = (await companies().create(
       const CompanyInput(
         legalName: 'Empresa com estoque',
@@ -696,14 +697,40 @@ void main() {
         authority: Authority.army,
       ),
     );
+    final product = (await products().watchProducts(companyId).first).single;
+    final date = DateTime(2026, 11, 26);
+    await products().recordMovement(
+      product,
+      type: MovementType.inbound,
+      date: date,
+      quantity: StockQuantity.tryParse('2,345')!,
+      invoiceNumber: '000',
+    );
+    await current.close();
+    current = open();
+    final reopened = await products()
+        .watchMovements(companyId, product.id)
+        .first;
+    expect(reopened.single.invoiceNumber, '000');
     final backup = await service.create();
-    final id = (await products().watchProducts(companyId).first).single.id;
-    await products().setArchived(companyId, id, true);
+    await products().recordMovement(
+      product,
+      type: MovementType.consumption,
+      date: date,
+      quantity: StockQuantity.tryParse('2,345')!,
+    );
+    await products().setArchived(companyId, product.id, true);
     await File(backup.path).copy(await service.stagingPath());
     await service.restore(await service.stagingPath());
     final restored = (await products().watchProducts(companyId).first).single;
-    expect(restored.id, id);
+    expect(restored.id, product.id);
     expect(restored.authority, Authority.army);
     expect(restored.isArchived, isFalse);
+    final records = await products()
+        .watchMovements(companyId, product.id)
+        .first;
+    expect(records.single.id, reopened.single.id);
+    expect(records.single.invoiceNumber, '000');
+    expect(StockHistory(records).available, BigInt.from(2345));
   });
 }

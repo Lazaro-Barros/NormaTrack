@@ -8,6 +8,7 @@ import '../features/companies/presentation/company_list_screen.dart';
 import '../features/companies/domain/module_type.dart';
 import '../features/companies/presentation/company_labels.dart';
 import '../features/controlled_products/presentation/products_screen.dart';
+import '../features/controlled_products/presentation/product_stock_screen.dart';
 import '../features/deadlines/presentation/dashboard_screen.dart';
 import '../features/deadlines/presentation/deadline_detail_screen.dart';
 import '../features/deadlines/presentation/deadline_form_screen.dart';
@@ -36,6 +37,8 @@ abstract final class AppRoutes {
       '/empresas/$companyId/modulos/${module.slug}';
   static String products(String companyId) =>
       '${module(companyId, ModuleType.controlledProducts)}/produtos';
+  static String product(String companyId, String productId) =>
+      '${products(companyId)}/$productId';
   static String newDeadline(String companyId, ModuleType module) =>
       '${AppRoutes.module(companyId, module)}/prazos/novo';
   static String deadline(String companyId, ModuleType module, String id) =>
@@ -163,6 +166,17 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.dashboard}) {
                               companyId: state.pathParameters['id']!,
                               slug: state.pathParameters['modulo']!,
                             ),
+                            routes: [
+                              GoRoute(
+                                path: ':produto',
+                                parentNavigatorKey: rootKey,
+                                builder: (context, state) => ProductStockScreen(
+                                  companyId: state.pathParameters['id']!,
+                                  slug: state.pathParameters['modulo']!,
+                                  productId: state.pathParameters['produto']!,
+                                ),
+                              ),
+                            ],
                           ),
                           GoRoute(
                             path: 'ruidos',

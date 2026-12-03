@@ -6734,6 +6734,644 @@ class ControlledProductsCompanion
   }
 }
 
+class $ControlledProductMovementsTable extends ControlledProductMovements
+    with
+        TableInfo<
+          $ControlledProductMovementsTable,
+          ControlledProductMovementRow
+        > {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ControlledProductMovementsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES controlled_products (id)',
+    ),
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, String> date =
+      GeneratedColumn<String>(
+        'date',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>(
+        $ControlledProductMovementsTable.$converterdate,
+      );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _milliunitsMeta = const VerificationMeta(
+    'milliunits',
+  );
+  @override
+  late final GeneratedColumn<int> milliunits = GeneratedColumn<int>(
+    'milliunits',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _invoiceNumberMeta = const VerificationMeta(
+    'invoiceNumber',
+  );
+  @override
+  late final GeneratedColumn<String> invoiceNumber = GeneratedColumn<String>(
+    'invoice_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    productId,
+    type,
+    date,
+    position,
+    milliunits,
+    invoiceNumber,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'controlled_product_movements';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ControlledProductMovementRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('milliunits')) {
+      context.handle(
+        _milliunitsMeta,
+        milliunits.isAcceptableOrUnknown(data['milliunits']!, _milliunitsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_milliunitsMeta);
+    }
+    if (data.containsKey('invoice_number')) {
+      context.handle(
+        _invoiceNumberMeta,
+        invoiceNumber.isAcceptableOrUnknown(
+          data['invoice_number']!,
+          _invoiceNumberMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {productId, date, position},
+  ];
+  @override
+  ControlledProductMovementRow map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ControlledProductMovementRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      date: $ControlledProductMovementsTable.$converterdate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}date'],
+        )!,
+      ),
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      milliunits: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}milliunits'],
+      )!,
+      invoiceNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}invoice_number'],
+      ),
+    );
+  }
+
+  @override
+  $ControlledProductMovementsTable createAlias(String alias) {
+    return $ControlledProductMovementsTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<DateTime, String> $converterdate =
+      const DateOnlyConverter();
+}
+
+class ControlledProductMovementRow extends DataClass
+    implements Insertable<ControlledProductMovementRow> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String productId;
+  final String type;
+  final DateTime date;
+  final int position;
+  final int milliunits;
+  final String? invoiceNumber;
+  const ControlledProductMovementRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.productId,
+    required this.type,
+    required this.date,
+    required this.position,
+    required this.milliunits,
+    this.invoiceNumber,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['product_id'] = Variable<String>(productId);
+    map['type'] = Variable<String>(type);
+    {
+      map['date'] = Variable<String>(
+        $ControlledProductMovementsTable.$converterdate.toSql(date),
+      );
+    }
+    map['position'] = Variable<int>(position);
+    map['milliunits'] = Variable<int>(milliunits);
+    if (!nullToAbsent || invoiceNumber != null) {
+      map['invoice_number'] = Variable<String>(invoiceNumber);
+    }
+    return map;
+  }
+
+  ControlledProductMovementsCompanion toCompanion(bool nullToAbsent) {
+    return ControlledProductMovementsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      productId: Value(productId),
+      type: Value(type),
+      date: Value(date),
+      position: Value(position),
+      milliunits: Value(milliunits),
+      invoiceNumber: invoiceNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(invoiceNumber),
+    );
+  }
+
+  factory ControlledProductMovementRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ControlledProductMovementRow(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      productId: serializer.fromJson<String>(json['productId']),
+      type: serializer.fromJson<String>(json['type']),
+      date: serializer.fromJson<DateTime>(json['date']),
+      position: serializer.fromJson<int>(json['position']),
+      milliunits: serializer.fromJson<int>(json['milliunits']),
+      invoiceNumber: serializer.fromJson<String?>(json['invoiceNumber']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'productId': serializer.toJson<String>(productId),
+      'type': serializer.toJson<String>(type),
+      'date': serializer.toJson<DateTime>(date),
+      'position': serializer.toJson<int>(position),
+      'milliunits': serializer.toJson<int>(milliunits),
+      'invoiceNumber': serializer.toJson<String?>(invoiceNumber),
+    };
+  }
+
+  ControlledProductMovementRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? productId,
+    String? type,
+    DateTime? date,
+    int? position,
+    int? milliunits,
+    Value<String?> invoiceNumber = const Value.absent(),
+  }) => ControlledProductMovementRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    productId: productId ?? this.productId,
+    type: type ?? this.type,
+    date: date ?? this.date,
+    position: position ?? this.position,
+    milliunits: milliunits ?? this.milliunits,
+    invoiceNumber: invoiceNumber.present
+        ? invoiceNumber.value
+        : this.invoiceNumber,
+  );
+  ControlledProductMovementRow copyWithCompanion(
+    ControlledProductMovementsCompanion data,
+  ) {
+    return ControlledProductMovementRow(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      type: data.type.present ? data.type.value : this.type,
+      date: data.date.present ? data.date.value : this.date,
+      position: data.position.present ? data.position.value : this.position,
+      milliunits: data.milliunits.present
+          ? data.milliunits.value
+          : this.milliunits,
+      invoiceNumber: data.invoiceNumber.present
+          ? data.invoiceNumber.value
+          : this.invoiceNumber,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ControlledProductMovementRow(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('productId: $productId, ')
+          ..write('type: $type, ')
+          ..write('date: $date, ')
+          ..write('position: $position, ')
+          ..write('milliunits: $milliunits, ')
+          ..write('invoiceNumber: $invoiceNumber')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    productId,
+    type,
+    date,
+    position,
+    milliunits,
+    invoiceNumber,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ControlledProductMovementRow &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.productId == this.productId &&
+          other.type == this.type &&
+          other.date == this.date &&
+          other.position == this.position &&
+          other.milliunits == this.milliunits &&
+          other.invoiceNumber == this.invoiceNumber);
+}
+
+class ControlledProductMovementsCompanion
+    extends UpdateCompanion<ControlledProductMovementRow> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> productId;
+  final Value<String> type;
+  final Value<DateTime> date;
+  final Value<int> position;
+  final Value<int> milliunits;
+  final Value<String?> invoiceNumber;
+  final Value<int> rowid;
+  const ControlledProductMovementsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.type = const Value.absent(),
+    this.date = const Value.absent(),
+    this.position = const Value.absent(),
+    this.milliunits = const Value.absent(),
+    this.invoiceNumber = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ControlledProductMovementsCompanion.insert({
+    required String id,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    required String productId,
+    required String type,
+    required DateTime date,
+    required int position,
+    required int milliunits,
+    this.invoiceNumber = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       productId = Value(productId),
+       type = Value(type),
+       date = Value(date),
+       position = Value(position),
+       milliunits = Value(milliunits);
+  static Insertable<ControlledProductMovementRow> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? productId,
+    Expression<String>? type,
+    Expression<String>? date,
+    Expression<int>? position,
+    Expression<int>? milliunits,
+    Expression<String>? invoiceNumber,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (productId != null) 'product_id': productId,
+      if (type != null) 'type': type,
+      if (date != null) 'date': date,
+      if (position != null) 'position': position,
+      if (milliunits != null) 'milliunits': milliunits,
+      if (invoiceNumber != null) 'invoice_number': invoiceNumber,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ControlledProductMovementsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? productId,
+    Value<String>? type,
+    Value<DateTime>? date,
+    Value<int>? position,
+    Value<int>? milliunits,
+    Value<String?>? invoiceNumber,
+    Value<int>? rowid,
+  }) {
+    return ControlledProductMovementsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      productId: productId ?? this.productId,
+      type: type ?? this.type,
+      date: date ?? this.date,
+      position: position ?? this.position,
+      milliunits: milliunits ?? this.milliunits,
+      invoiceNumber: invoiceNumber ?? this.invoiceNumber,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(
+        $ControlledProductMovementsTable.$converterdate.toSql(date.value),
+      );
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (milliunits.present) {
+      map['milliunits'] = Variable<int>(milliunits.value);
+    }
+    if (invoiceNumber.present) {
+      map['invoice_number'] = Variable<String>(invoiceNumber.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ControlledProductMovementsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('productId: $productId, ')
+          ..write('type: $type, ')
+          ..write('date: $date, ')
+          ..write('position: $position, ')
+          ..write('milliunits: $milliunits, ')
+          ..write('invoiceNumber: $invoiceNumber, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6753,6 +7391,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $MeasurementsTable measurements = $MeasurementsTable(this);
   late final $ControlledProductsTable controlledProducts =
       $ControlledProductsTable(this);
+  late final $ControlledProductMovementsTable controlledProductMovements =
+      $ControlledProductMovementsTable(this);
   late final Index companiesCnpjActive = Index(
     'companies_cnpj_active',
     'CREATE UNIQUE INDEX companies_cnpj_active ON companies (cnpj) WHERE cnpj IS NOT NULL AND deleted_at IS NULL',
@@ -6804,6 +7444,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     measurementParameters,
     measurements,
     controlledProducts,
+    controlledProductMovements,
     companiesCnpjActive,
     deadlinesCompanyDue,
     deadlinesStatusDue,
@@ -11997,6 +12638,32 @@ final class $$ControlledProductsTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<
+    $ControlledProductMovementsTable,
+    List<ControlledProductMovementRow>
+  >
+  _controlledProductMovementsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.controlledProductMovements,
+        aliasName:
+            'controlled_products__id__controlled_product_movements__product_id',
+      );
+
+  $$ControlledProductMovementsTableProcessedTableManager
+  get controlledProductMovementsRefs {
+    final manager = $$ControlledProductMovementsTableTableManager(
+      $_db,
+      $_db.controlledProductMovements,
+    ).filter((f) => f.productId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _controlledProductMovementsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ControlledProductsTableFilterComposer
@@ -12069,6 +12736,33 @@ class $$ControlledProductsTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> controlledProductMovementsRefs(
+    Expression<bool> Function($$ControlledProductMovementsTableFilterComposer f)
+    f,
+  ) {
+    final $$ControlledProductMovementsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.controlledProductMovements,
+          getReferencedColumn: (t) => t.productId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ControlledProductMovementsTableFilterComposer(
+                $db: $db,
+                $table: $db.controlledProductMovements,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
   }
 }
 
@@ -12202,6 +12896,35 @@ class $$ControlledProductsTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> controlledProductMovementsRefs<T extends Object>(
+    Expression<T> Function(
+      $$ControlledProductMovementsTableAnnotationComposer a,
+    )
+    f,
+  ) {
+    final $$ControlledProductMovementsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.controlledProductMovements,
+          getReferencedColumn: (t) => t.productId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ControlledProductMovementsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.controlledProductMovements,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$ControlledProductsTableTableManager
@@ -12217,7 +12940,10 @@ class $$ControlledProductsTableTableManager
           $$ControlledProductsTableUpdateCompanionBuilder,
           (ControlledProductRow, $$ControlledProductsTableReferences),
           ControlledProductRow,
-          PrefetchHooks Function({bool companyId})
+          PrefetchHooks Function({
+            bool companyId,
+            bool controlledProductMovementsRefs,
+          })
         > {
   $$ControlledProductsTableTableManager(
     _$AppDatabase db,
@@ -12293,7 +13019,481 @@ class $$ControlledProductsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({companyId = false}) {
+          prefetchHooksCallback:
+              ({companyId = false, controlledProductMovementsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (controlledProductMovementsRefs)
+                      db.controlledProductMovements,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (companyId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.companyId,
+                            referencedTable: $$ControlledProductsTableReferences
+                                ._companyIdTable(db),
+                            referencedColumn:
+                                $$ControlledProductsTableReferences
+                                    ._companyIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (controlledProductMovementsRefs)
+                        await $_getPrefetchedData<
+                          ControlledProductRow,
+                          $ControlledProductsTable,
+                          ControlledProductMovementRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ControlledProductsTableReferences
+                              ._controlledProductMovementsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ControlledProductsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).controlledProductMovementsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.productId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$ControlledProductsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ControlledProductsTable,
+      ControlledProductRow,
+      $$ControlledProductsTableFilterComposer,
+      $$ControlledProductsTableOrderingComposer,
+      $$ControlledProductsTableAnnotationComposer,
+      $$ControlledProductsTableCreateCompanionBuilder,
+      $$ControlledProductsTableUpdateCompanionBuilder,
+      (ControlledProductRow, $$ControlledProductsTableReferences),
+      ControlledProductRow,
+      PrefetchHooks Function({
+        bool companyId,
+        bool controlledProductMovementsRefs,
+      })
+    >;
+typedef $$ControlledProductMovementsTableCreateCompanionBuilder =
+    ControlledProductMovementsCompanion Function({
+      required String id,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      required String productId,
+      required String type,
+      required DateTime date,
+      required int position,
+      required int milliunits,
+      Value<String?> invoiceNumber,
+      Value<int> rowid,
+    });
+typedef $$ControlledProductMovementsTableUpdateCompanionBuilder =
+    ControlledProductMovementsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> productId,
+      Value<String> type,
+      Value<DateTime> date,
+      Value<int> position,
+      Value<int> milliunits,
+      Value<String?> invoiceNumber,
+      Value<int> rowid,
+    });
+
+final class $$ControlledProductMovementsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $ControlledProductMovementsTable,
+          ControlledProductMovementRow
+        > {
+  $$ControlledProductMovementsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ControlledProductsTable _productIdTable(_$AppDatabase db) =>
+      db.controlledProducts.createAlias(
+        'controlled_product_movements__product_id__controlled_products__id',
+      );
+
+  $$ControlledProductsTableProcessedTableManager get productId {
+    final $_column = $_itemColumn<String>('product_id')!;
+
+    final manager = $$ControlledProductsTableTableManager(
+      $_db,
+      $_db.controlledProducts,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ControlledProductMovementsTableFilterComposer
+    extends Composer<_$AppDatabase, $ControlledProductMovementsTable> {
+  $$ControlledProductMovementsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get date =>
+      $composableBuilder(
+        column: $table.date,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get milliunits => $composableBuilder(
+    column: $table.milliunits,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get invoiceNumber => $composableBuilder(
+    column: $table.invoiceNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ControlledProductsTableFilterComposer get productId {
+    final $$ControlledProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.controlledProducts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ControlledProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.controlledProducts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ControlledProductMovementsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ControlledProductMovementsTable> {
+  $$ControlledProductMovementsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get milliunits => $composableBuilder(
+    column: $table.milliunits,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get invoiceNumber => $composableBuilder(
+    column: $table.invoiceNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ControlledProductsTableOrderingComposer get productId {
+    final $$ControlledProductsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.controlledProducts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ControlledProductsTableOrderingComposer(
+            $db: $db,
+            $table: $db.controlledProducts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ControlledProductMovementsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ControlledProductMovementsTable> {
+  $$ControlledProductMovementsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<int> get milliunits => $composableBuilder(
+    column: $table.milliunits,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get invoiceNumber => $composableBuilder(
+    column: $table.invoiceNumber,
+    builder: (column) => column,
+  );
+
+  $$ControlledProductsTableAnnotationComposer get productId {
+    final $$ControlledProductsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.productId,
+          referencedTable: $db.controlledProducts,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ControlledProductsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.controlledProducts,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$ControlledProductMovementsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ControlledProductMovementsTable,
+          ControlledProductMovementRow,
+          $$ControlledProductMovementsTableFilterComposer,
+          $$ControlledProductMovementsTableOrderingComposer,
+          $$ControlledProductMovementsTableAnnotationComposer,
+          $$ControlledProductMovementsTableCreateCompanionBuilder,
+          $$ControlledProductMovementsTableUpdateCompanionBuilder,
+          (
+            ControlledProductMovementRow,
+            $$ControlledProductMovementsTableReferences,
+          ),
+          ControlledProductMovementRow,
+          PrefetchHooks Function({bool productId})
+        > {
+  $$ControlledProductMovementsTableTableManager(
+    _$AppDatabase db,
+    $ControlledProductMovementsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ControlledProductMovementsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$ControlledProductMovementsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ControlledProductMovementsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> productId = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<DateTime> date = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<int> milliunits = const Value.absent(),
+                Value<String?> invoiceNumber = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ControlledProductMovementsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                productId: productId,
+                type: type,
+                date: date,
+                position: position,
+                milliunits: milliunits,
+                invoiceNumber: invoiceNumber,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String productId,
+                required String type,
+                required DateTime date,
+                required int position,
+                required int milliunits,
+                Value<String?> invoiceNumber = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ControlledProductMovementsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                productId: productId,
+                type: type,
+                date: date,
+                position: position,
+                milliunits: milliunits,
+                invoiceNumber: invoiceNumber,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $ControlledProductMovementsTable,
+                    ControlledProductMovementRow
+                  >(table),
+                  $$ControlledProductMovementsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({productId = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -12313,15 +13513,17 @@ class $$ControlledProductsTableTableManager
                       dynamic
                     >
                   >(state) {
-                    if (companyId) {
+                    if (productId) {
                       state = state.withJoin(
                         currentTable: table,
-                        currentColumn: table.companyId,
-                        referencedTable: $$ControlledProductsTableReferences
-                            ._companyIdTable(db),
-                        referencedColumn: $$ControlledProductsTableReferences
-                            ._companyIdTable(db)
-                            .id,
+                        currentColumn: table.productId,
+                        referencedTable:
+                            $$ControlledProductMovementsTableReferences
+                                ._productIdTable(db),
+                        referencedColumn:
+                            $$ControlledProductMovementsTableReferences
+                                ._productIdTable(db)
+                                .id,
                       ) as T;
                     }
 
@@ -12336,19 +13538,22 @@ class $$ControlledProductsTableTableManager
       );
 }
 
-typedef $$ControlledProductsTableProcessedTableManager =
+typedef $$ControlledProductMovementsTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $ControlledProductsTable,
-      ControlledProductRow,
-      $$ControlledProductsTableFilterComposer,
-      $$ControlledProductsTableOrderingComposer,
-      $$ControlledProductsTableAnnotationComposer,
-      $$ControlledProductsTableCreateCompanionBuilder,
-      $$ControlledProductsTableUpdateCompanionBuilder,
-      (ControlledProductRow, $$ControlledProductsTableReferences),
-      ControlledProductRow,
-      PrefetchHooks Function({bool companyId})
+      $ControlledProductMovementsTable,
+      ControlledProductMovementRow,
+      $$ControlledProductMovementsTableFilterComposer,
+      $$ControlledProductMovementsTableOrderingComposer,
+      $$ControlledProductMovementsTableAnnotationComposer,
+      $$ControlledProductMovementsTableCreateCompanionBuilder,
+      $$ControlledProductMovementsTableUpdateCompanionBuilder,
+      (
+        ControlledProductMovementRow,
+        $$ControlledProductMovementsTableReferences,
+      ),
+      ControlledProductMovementRow,
+      PrefetchHooks Function({bool productId})
     >;
 
 class $AppDatabaseManager {
@@ -12377,4 +13582,10 @@ class $AppDatabaseManager {
       $$MeasurementsTableTableManager(_db, _db.measurements);
   $$ControlledProductsTableTableManager get controlledProducts =>
       $$ControlledProductsTableTableManager(_db, _db.controlledProducts);
+  $$ControlledProductMovementsTableTableManager
+  get controlledProductMovements =>
+      $$ControlledProductMovementsTableTableManager(
+        _db,
+        _db.controlledProductMovements,
+      );
 }

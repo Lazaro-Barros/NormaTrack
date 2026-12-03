@@ -8,7 +8,9 @@ import '../../../core/utils/id_generator.dart';
 import '../../companies/domain/authority.dart';
 import '../../companies/domain/module_type.dart';
 import '../domain/controlled_product.dart';
+import '../domain/controlled_product_movement.dart';
 import '../domain/controlled_product_repository.dart';
+import 'controlled_product_tables.dart';
 
 final controlledProductRepositoryProvider =
     Provider<ControlledProductRepository>(
@@ -76,8 +78,19 @@ class LocalControlledProductRepository implements ControlledProductRepository {
     String productId,
     ControlledProductInput input,
   ) => _db.transaction(() async {
-    await _requireProduct(companyId, productId);
+    final product = await _requireProduct(companyId, productId);
     final data = input.normalized();
+    final changesUnitOrAuthority =
+        product.unit != data.unit || product.authority != data.authority.code;
+    // TODO(RF-PCT-02): confirmar bloqueio dos campos que dão contexto ao histórico (C34).
+    if (changesUnitOrAuthority &&
+        await (_movementQuery(
+              companyId,
+              productId,
+            )..limit(1)).getSingleOrNull() !=
+            null) {
+      throw const ControlledProductException(ControlledProductFailure.locked);
+    }
     await (_db.update(
       _db.controlledProducts,
     )..where((t) => t.id.equals(productId))).write(
@@ -106,6 +119,103 @@ class LocalControlledProductRepository implements ControlledProductRepository {
           ),
         );
       });
+
+  SimpleSelectStatement<
+    ControlledProductMovements,
+    ControlledProductMovementRow
+  >
+  _movementQuery(String companyId, String productId) {
+    final products = _db.controlledProducts;
+    final scope = _db.selectOnly(products)
+      ..addColumns([products.id])
+      ..where(
+        products.id.equals(productId) &
+            products.companyId.equals(companyId) &
+            products.deletedAt.isNull(),
+      );
+    return _db.select(_db.controlledProductMovements)
+      ..where((t) => t.productId.isInQuery(scope) & t.deletedAt.isNull())
+      ..orderBy([
+        (t) => OrderingTerm.asc(t.date),
+        (t) => OrderingTerm.asc(t.position),
+      ]);
+  }
+
+  List<ControlledProductMovement> _mapMovements(
+    List<ControlledProductMovementRow> rows,
+  ) => [
+    for (final row in rows)
+      ControlledProductMovement(
+        id: row.id,
+        type: MovementType.fromCode(row.type),
+        date: row.date,
+        position: row.position,
+        quantity: StockQuantity.fromMilliunits(row.milliunits),
+        invoiceNumber: row.invoiceNumber,
+      ),
+  ];
+
+  @override
+  Stream<List<ControlledProductMovement>> watchMovements(
+    String companyId,
+    String productId,
+  ) => _movementQuery(companyId, productId).watch().map(_mapMovements);
+
+  @override
+  Future<void> recordMovement(
+    ControlledProduct product, {
+    required MovementType type,
+    required DateTime date,
+    required StockQuantity quantity,
+    String? invoiceNumber,
+  }) => _db.transaction(() async {
+    final current = await _requireProduct(product.companyId, product.id);
+    if (current.archivedAt != null) {
+      throw const ControlledProductException(
+        ControlledProductFailure.unavailable,
+      );
+    }
+    if (current.unit != product.unit ||
+        current.authority != product.authority.code) {
+      throw const ControlledProductException(ControlledProductFailure.locked);
+    }
+
+    final now = _clock();
+    final local = now.toLocal();
+    final today = DateTime(local.year, local.month, local.day);
+    final day = DateTime(date.year, date.month, date.day);
+    // TODO(RF-PCT-03): confirmar a janela de datas de lançamento (C34).
+    if (day.year < 1 || day.isAfter(today)) {
+      throw const MovementException(MovementFailure.invalidDate);
+    }
+    // TODO(RF-PCT-03): confirmar NF opcional em entradas (C33).
+    final invoice = invoiceNumber?.trim();
+    if (type == MovementType.consumption &&
+        invoice != null &&
+        invoice.isNotEmpty) {
+      throw const MovementException(MovementFailure.invalidInvoice);
+    }
+
+    final history = StockHistory(
+      _mapMovements(await _movementQuery(product.companyId, product.id).get()),
+    );
+    final position = history.positionFor(day, type, quantity);
+    await _db
+        .into(_db.controlledProductMovements)
+        .insert(
+          ControlledProductMovementsCompanion.insert(
+            id: _id(),
+            createdAt: now.toUtc(),
+            updatedAt: now.toUtc(),
+            productId: product.id,
+            type: type.code,
+            date: day,
+            position: position,
+            milliunits: quantity.milliunits,
+            invoiceNumber: Value(invoice == '' ? null : invoice),
+          ),
+        );
+  });
 
   Future<void> _requireCompany(String companyId) async {
     final company =

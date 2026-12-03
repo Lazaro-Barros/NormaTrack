@@ -63,7 +63,7 @@ erDiagram
     TreatmentStation ||--o{ MeasurementParameter : agrupa
     TreatmentStation ||--o{ TreatmentStationSchedule : "opera nos dias"
 
-    ControlledProduct ||--o{ ControlledProductEntry : movimenta
+    ControlledProduct ||--o{ ControlledProductMovement : movimenta
 
     Product ||--o{ RawMaterialPurchase : consome
     Product ||--o{ Batch : produz
@@ -137,12 +137,15 @@ erDiagram
     ControlledProduct {
         string authority "federal_police | army"
         string name
+        string unit
+        datetime archivedAt
     }
-    ControlledProductEntry {
-        string month "YYYY-MM"
-        decimal quantityUsed
-        string invoiceNumber
-        decimal closingStock
+    ControlledProductMovement {
+        string type "inbound | consumption"
+        date date
+        int position "ordem dentro da data"
+        int milliunits "quantidade em milésimos"
+        string invoiceNumber "opcional em entradas"
     }
     Product {
         string name
@@ -183,4 +186,5 @@ erDiagram
 - **Dias de medição da ETA** (task 017): ao menos um dia da semana; uma mudança vale a partir do dia em que é feita e o passado não muda. O dia só cobra lançamento se estava marcado na vigência daquela data (`TreatmentStation.chargesOn`).
 - **Lançamento e pendências de ETE/ETA** (task 020, C31): uma pendência por **estação** (o grupo do Painel e do módulo é a estação). A ETE cobra todo período da frequência dela; a ETA cobra só os dias de medição **da vigência que valia naquele dia** (`TreatmentStation.chargesOn`), então mudar os dias não altera o passado. Estação desativada ou excluída não cobra (nem o passado); o atraso não tem limite de dias. A ETA lança dia a dia: no dia sem medição prevista a tela avisa e aceita lançamento opcional, que não cobra nem atrasa. Valor lançado não negativo, até seis dígitos inteiros e duas casas; fora da faixa só avisa.
 - **Ainda não implementado:** notificações de medição (RF-AMB-08, task 021).
-- **Produtos controlados:** o estoque ao fim do mês é informado pela cliente, não calculado. **(?)** confirmar se deveria ser calculado a partir do estoque anterior e das entradas/saídas.
+- **Produtos controlados** (tasks 023 e 024): cada produto da empresa pertence a um único órgão, Polícia Federal ou Exército (C32). O produto começa com saldo zero. Entradas aumentam o saldo e consumos diminuem o saldo disponível. O resumo mensal deriva das movimentações datadas. O saldo de abertura é o fechamento do mês anterior. O fechamento é a abertura mais as entradas e menos os consumos. O saldo é calculado e os consumos devem respeitar o estoque disponível (C10).
+- **Diário de estoque** (task 024, C33/C34): registros com data civil local até hoje, em ordem de inclusão dentro de cada dia. Um lançamento retroativo deve preservar a cobertura de todos os consumos seguintes. Quantidades exatas com até três casas decimais, e NF opcional preservada como texto na entrada. Registros gravados ficam disponíveis para consulta após desativar o produto.

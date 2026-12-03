@@ -52,8 +52,8 @@ Mesma estrutura para as duas estações:
 Mesma estrutura para **Polícia Federal** e **Exército**:
 
 - **RF-PCT-01** — Licença como prazo com alerta de renovação.
-- **RF-PCT-02** — Cadastro dos produtos controlados da empresa.
-- **RF-PCT-03** — Lançamento **mensal** por produto: quantidade utilizada, número da nota fiscal e estoque ao fim do mês.
+- **RF-PCT-02** — Cadastro dos produtos controlados da empresa com nome, unidade e um único órgão (Polícia Federal ou Exército).
+- **RF-PCT-03** — Registro de entradas e consumos por produto e cálculo do saldo disponível. O produto cadastrado começa sem saldo até a primeira entrada. O app aceita novas entradas e consumos, respeitando o saldo, e apura o total utilizado e o fechamento do mês a partir das movimentações. O fluxo é o mesmo para PF e Exército.
 - **RF-PCT-04** — Relatório mensal exportável por órgão.
 
 ## Módulo Controle de Qualidade

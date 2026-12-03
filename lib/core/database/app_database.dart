@@ -26,13 +26,14 @@ part 'app_database.g.dart';
     MeasurementParameters,
     Measurements,
     ControlledProducts,
+    ControlledProductMovements,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   /// Versão do schema deste app. Backups com versão maior são recusados.
-  static const currentSchemaVersion = 6;
+  static const currentSchemaVersion = 7;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -85,6 +86,10 @@ class AppDatabase extends _$AppDatabase {
       from5To6: (m, schema) async {
         await m.createTable(schema.controlledProducts);
         await m.createIndex(schema.controlledProductsCompany);
+      },
+      // Task 024: diário de movimentações de estoque.
+      from6To7: (m, schema) async {
+        await m.createTable(schema.controlledProductMovements);
       },
     ),
     beforeOpen: (details) async {

@@ -31,6 +31,7 @@ const _tablesByVersion = {
   3: ['measurement_parameters', 'measurements'],
   5: ['treatment_stations', 'treatment_station_schedules'],
   6: ['controlled_products'],
+  7: ['controlled_product_movements'],
 };
 
 /// Backup e restauração do banco SQLite local (RNF-04): o backup é uma cópia

@@ -13,6 +13,7 @@ import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
+import 'generated/schema_v7.dart' as v7;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -455,6 +456,50 @@ void main() {
         );
         expect((await db.select(db.companyModules).getSingle()).enabled, 1);
         expect(await db.select(db.controlledProducts).get(), isEmpty);
+      },
+    );
+  });
+  test('migration from v6 to v7 preserves archived products', () async {
+    const at = '2026-12-02T12:00:00.000Z';
+    await verifier.testWithDataIntegrity(
+      oldVersion: 6,
+      newVersion: 7,
+      createOld: v6.DatabaseAtV6.new,
+      createNew: v7.DatabaseAtV7.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.companies,
+          const v6.CompaniesData(
+            id: 'empresa',
+            createdAt: at,
+            updatedAt: at,
+            legalName: 'Empresa anterior',
+          ),
+        );
+        batch.insert(
+          oldDb.controlledProducts,
+          const v6.ControlledProductsData(
+            id: 'produto',
+            companyId: 'empresa',
+            createdAt: at,
+            updatedAt: at,
+            name: 'Produto fictício',
+            unit: 'kg',
+            authority: 'army',
+            archivedAt: at,
+          ),
+        );
+      },
+      validateItems: (db) async {
+        final product = await db.select(db.controlledProducts).getSingle();
+        expect(product.id, 'produto');
+        expect(product.companyId, 'empresa');
+        expect(product.name, 'Produto fictício');
+        expect(product.unit, 'kg');
+        expect(product.authority, 'army');
+        expect(product.archivedAt, at);
+        expect(await db.select(db.controlledProductMovements).get(), isEmpty);
       },
     );
   });

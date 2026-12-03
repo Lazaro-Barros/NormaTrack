@@ -42,7 +42,7 @@ Entrega o padrão "prazo com alerta" para **todos** os módulos de uma vez.
 
 ## Fase 3 — Produtos controlados e relatórios Word
 
-- [ ] Produtos controlados e lançamentos mensais PF/Exército (RF-PCT-02/03)
+- [x] Produtos controlados e lançamentos mensais PF/Exército (RF-PCT-02/03) — tasks 023 e 024
 - [ ] Relatórios mensais por órgão (RF-PCT-04)
 - [ ] Exportação `.docx` com os modelos da cliente (RF-REL-02)
 

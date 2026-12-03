@@ -8,48 +8,43 @@ import '../domain/update.dart';
 /// Repositório (público) onde os releases saem. [docs/08-distribuicao.md]
 const updateRepository = 'Lazaro-Barros/NormaTrack';
 
-/// Lê o último release da API do GitHub (sem autenticação; o repositório é
-/// público) e o `.sha256` publicado ao lado do APK.
+/// Nome do manifesto publicado em todo release pelo `tool/release.sh`.
+const updateManifestName = 'update.json';
+
+/// Lê o `update.json` do último release pelo link
+/// `github.com/<repo>/releases/latest/download/update.json`.
+///
+/// Esse link redireciona para o arquivo do release mais novo e, ao contrário
+/// da API (`api.github.com`), não entra no limite de 60 consultas por hora
+/// por IP, que se esgota em redes móveis com IP compartilhado.
 class GithubUpdateSource implements UpdateSource {
   GithubUpdateSource({
     this.repository = updateRepository,
-    Uri? apiBase,
+    Uri? base,
     this.timeout = const Duration(seconds: 10),
     HttpClient Function()? clientFactory,
-  }) : apiBase = apiBase ?? Uri.parse('https://api.github.com'),
+  }) : base = base ?? Uri.parse('https://github.com'),
        _clientFactory = clientFactory ?? HttpClient.new;
 
   final String repository;
-  final Uri apiBase;
+  final Uri base;
   final Duration timeout;
   final HttpClient Function() _clientFactory;
+
+  Uri get manifestUrl =>
+      base.resolve('/$repository/releases/latest/download/$updateManifestName');
+
+  /// Pasta de downloads de uma tag: `<base>/<repo>/releases/download/<tag>/`.
+  Uri downloadDir(String tag) =>
+      base.resolve('/$repository/releases/download/$tag/');
 
   @override
   Future<UpdateInfo?> latest() async {
     final client = _clientFactory()..connectionTimeout = timeout;
     try {
-      final url = apiBase.resolve('/repos/$repository/releases/latest');
-      final body = await _get(client, url);
+      final body = await _get(client, manifestUrl);
       if (body == null) return null;
-      final release = parseLatestRelease(body);
-      if (release == null) return null;
-      final shaUrl = release.sha256Url;
-      String? sha;
-      if (shaUrl != null) {
-        // TODO(RNF-07): suposição — sem o .sha256 (ou se ele não baixar), a
-        // instalação segue sem conferir o arquivo.
-        try {
-          sha = parseSha256(await _get(client, Uri.parse(shaUrl)) ?? '');
-        } on UpdateCheckException {
-          sha = null;
-        }
-      }
-      return UpdateInfo(
-        version: release.version,
-        apkUrl: release.apkUrl,
-        sizeBytes: release.sizeBytes,
-        sha256: sha,
-      );
+      return parseUpdateManifest(body, downloadDir: downloadDir);
     } on UpdateCheckException {
       rethrow;
     } on TimeoutException catch (e) {
@@ -61,12 +56,11 @@ class GithubUpdateSource implements UpdateSource {
     }
   }
 
-  /// Corpo da resposta; `null` se 404 (ainda não há release).
+  /// Corpo da resposta (segue os redirecionamentos); `null` se 404 (ainda não
+  /// há release ou ele não tem `update.json`).
   Future<String?> _get(HttpClient client, Uri url) async {
     final request = await client.getUrl(url).timeout(timeout);
-    request.headers
-      ..set(HttpHeaders.acceptHeader, 'application/vnd.github+json')
-      ..set(HttpHeaders.userAgentHeader, 'NormaTrack');
+    request.headers.set(HttpHeaders.userAgentHeader, 'NormaTrack');
     final response = await request.close().timeout(timeout);
     if (response.statusCode == HttpStatus.notFound) {
       await response.drain<void>();
@@ -88,25 +82,23 @@ class GithubUpdateSource implements UpdateSource {
   }
 }
 
-/// O que interessa da resposta de `releases/latest`.
-class LatestRelease {
-  const LatestRelease({
-    required this.version,
-    required this.apkUrl,
-    required this.sizeBytes,
-    this.sha256Url,
-  });
+final _apkName = RegExp(r'^[A-Za-z0-9._-]+\.apk$');
+final _sha256 = RegExp(r'^[0-9a-fA-F]{64}$');
 
-  final AppVersion version;
-  final String apkUrl;
-  final int sizeBytes;
-  final String? sha256Url;
-}
-
-/// Interpreta o JSON de `releases/latest`. `null` se o release não serve:
-/// rascunho, pré-lançamento, tag que não é `vX.Y.Z` ou sem asset `.apk`.
-/// Lança [UpdateCheckException] se o JSON não for um objeto válido.
-LatestRelease? parseLatestRelease(String body) {
+/// Interpreta o `update.json`:
+///
+/// ```json
+/// {"version": "1.0.6", "apk": "NormaTrack-1.0.6.apk",
+///  "size": 25690112, "sha256": "<64 hex>"}
+/// ```
+///
+/// O APK é baixado de `downloadDir('v<version>')`. `null` se a versão não é
+/// `X.Y.Z` ou se falta o nome do APK. Lança [UpdateCheckException] se o JSON
+/// não for um objeto válido.
+UpdateInfo? parseUpdateManifest(
+  String body, {
+  required Uri Function(String tag) downloadDir,
+}) {
   final Object? json;
   try {
     json = jsonDecode(body);
@@ -116,39 +108,18 @@ LatestRelease? parseLatestRelease(String body) {
   if (json is! Map<String, Object?>) {
     throw const UpdateCheckException(UpdateCheckFailure.invalidResponse);
   }
-  if (json['draft'] == true || json['prerelease'] == true) return null;
-  final tag = json['tag_name'];
-  if (tag is! String) return null;
-  final version = AppVersion.tryParse(tag);
-  if (version == null) return null;
-  final assets = json['assets'];
-  if (assets is! List<Object?>) return null;
-  Map<String, Object?>? apk;
-  String? shaUrl;
-  for (final asset in assets) {
-    if (asset is! Map<String, Object?>) continue;
-    final name = asset['name'];
-    final url = asset['browser_download_url'];
-    if (name is! String || url is! String) continue;
-    if (name.endsWith('.apk')) {
-      apk ??= asset;
-    } else if (name.endsWith('.apk.sha256')) {
-      shaUrl ??= url;
-    }
-  }
-  if (apk == null) return null;
-  final size = apk['size'];
-  return LatestRelease(
+  final rawVersion = json['version'];
+  final apk = json['apk'];
+  if (rawVersion is! String || apk is! String) return null;
+  final version = AppVersion.tryParse(rawVersion);
+  if (version == null || !_apkName.hasMatch(apk)) return null;
+  final size = json['size'];
+  final sha = json['sha256'];
+  return UpdateInfo(
     version: version,
-    apkUrl: apk['browser_download_url']! as String,
+    apkUrl: downloadDir('v$version').resolve(apk).toString(),
     sizeBytes: size is int ? size : 0,
-    sha256Url: shaUrl,
+    // TODO(RNF-07): suposição — sem o hash, a instalação segue sem conferir.
+    sha256: sha is String && _sha256.hasMatch(sha) ? sha.toLowerCase() : null,
   );
-}
-
-/// Primeiro hash SHA-256 (64 dígitos hexadecimais) do texto de um `.sha256`;
-/// `null` se não houver. Aceita o formato `hash  arquivo` do `shasum`.
-String? parseSha256(String text) {
-  final match = RegExp(r'\b[0-9a-fA-F]{64}\b').firstMatch(text);
-  return match?.group(0)?.toLowerCase();
 }

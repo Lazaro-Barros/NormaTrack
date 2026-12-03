@@ -9,68 +9,86 @@ import 'package:ota_update/ota_update.dart';
 
 const sha = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
-String releaseJson({
-  String tag = 'v1.0.1',
-  bool draft = false,
-  bool prerelease = false,
-  List<Map<String, Object?>>? assets,
+String manifest({
+  Object? version = '1.0.6',
+  Object? apk = 'NormaTrack-1.0.6.apk',
+  Object? size = 25690112,
+  Object? sha256 = sha,
 }) => jsonEncode({
-  'tag_name': tag,
-  'draft': draft,
-  'prerelease': prerelease,
-  'assets':
-      assets ??
-      [
-        {
-          'name': 'NormaTrack-1.0.1.apk',
-          'browser_download_url': 'https://example.com/NormaTrack-1.0.1.apk',
-          'size': 24762368,
-        },
-        {
-          'name': 'NormaTrack-1.0.1.apk.sha256',
-          'browser_download_url': 'https://example.com/NormaTrack-1.0.1.sha',
-          'size': 65,
-        },
-      ],
+  'version': ?version,
+  'apk': ?apk,
+  'size': ?size,
+  'sha256': ?sha256,
 });
 
+Uri dir(String tag) =>
+    Uri.parse('https://github.com/o/r/releases/download/$tag/');
+
 void main() {
-  group('parseLatestRelease', () {
-    test('release completo', () {
-      final r = parseLatestRelease(releaseJson())!;
-      expect(r.version.toString(), '1.0.1');
-      expect(r.apkUrl, 'https://example.com/NormaTrack-1.0.1.apk');
-      expect(r.sizeBytes, 24762368);
-      expect(r.sha256Url, 'https://example.com/NormaTrack-1.0.1.sha');
+  group('parseUpdateManifest', () {
+    test('manifesto completo', () {
+      final info = parseUpdateManifest(manifest(), downloadDir: dir)!;
+      expect(info.version.toString(), '1.0.6');
+      expect(
+        info.apkUrl,
+        'https://github.com/o/r/releases/download/v1.0.6/NormaTrack-1.0.6.apk',
+      );
+      expect(info.sizeBytes, 25690112);
+      expect(info.sha256, sha);
     });
 
-    test('sem .sha256 continua válido', () {
-      final r = parseLatestRelease(
-        releaseJson(
-          assets: [
-            {
-              'name': 'app.apk',
-              'browser_download_url': 'https://example.com/app.apk',
-              'size': 5,
-            },
-          ],
-        ),
-      )!;
-      expect(r.sha256Url, isNull);
+    test(
+      'hash em maiúsculas é normalizado; hash inválido ou ausente é null',
+      () {
+        expect(
+          parseUpdateManifest(
+            manifest(sha256: sha.toUpperCase()),
+            downloadDir: dir,
+          )!.sha256,
+          sha,
+        );
+        expect(
+          parseUpdateManifest(
+            manifest(sha256: 'abc'),
+            downloadDir: dir,
+          )!.sha256,
+          isNull,
+        );
+        expect(
+          parseUpdateManifest(manifest(sha256: null), downloadDir: dir)!.sha256,
+          isNull,
+        );
+      },
+    );
+
+    test('sem tamanho vira 0', () {
+      expect(
+        parseUpdateManifest(manifest(size: null), downloadDir: dir)!.sizeBytes,
+        0,
+      );
     });
 
-    test('rascunho, pré-lançamento, tag inválida e sem apk são ignorados', () {
-      expect(parseLatestRelease(releaseJson(draft: true)), isNull);
-      expect(parseLatestRelease(releaseJson(prerelease: true)), isNull);
-      expect(parseLatestRelease(releaseJson(tag: 'nightly')), isNull);
-      expect(parseLatestRelease(releaseJson(tag: 'v1.0')), isNull);
-      expect(parseLatestRelease(releaseJson(assets: [])), isNull);
+    test('versão inválida ou APK ausente/estranho são ignorados', () {
+      for (final body in [
+        manifest(version: 'nightly'),
+        manifest(version: '1.0'),
+        manifest(version: null),
+        manifest(apk: null),
+        manifest(apk: '../x.apk'),
+        manifest(apk: 'NormaTrack.zip'),
+      ]) {
+        expect(
+          parseUpdateManifest(body, downloadDir: dir),
+          isNull,
+          reason: body,
+        );
+      }
     });
 
     test('JSON quebrado ou de outro formato é resposta inválida', () {
       for (final body in ['{', '[]', '"x"']) {
         expect(
-          () => parseLatestRelease(body),
+          () => parseUpdateManifest(body, downloadDir: dir),
           throwsA(
             isA<UpdateCheckException>().having(
               (e) => e.failure,
@@ -81,18 +99,6 @@ void main() {
           reason: body,
         );
       }
-    });
-  });
-
-  group('parseSha256', () {
-    test('só o hash ou no formato do shasum', () {
-      expect(parseSha256('$sha\n'), sha);
-      expect(parseSha256('${sha.toUpperCase()}  NormaTrack-1.0.1.apk'), sha);
-    });
-
-    test('sem hash', () {
-      expect(parseSha256(''), isNull);
-      expect(parseSha256('abc'), isNull);
     });
   });
 
@@ -142,6 +148,7 @@ void main() {
     late HttpServer server;
     late int Function(String path) statusFor;
     late String Function(String path) bodyFor;
+    late String? Function(String path) locationFor;
     final requested = <String>[];
     late bool hang;
 
@@ -150,11 +157,16 @@ void main() {
       hang = false;
       statusFor = (_) => 200;
       bodyFor = (_) => '';
+      locationFor = (_) => null;
       server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
         requested.add(request.uri.path);
         if (hang) return;
         request.response.statusCode = statusFor(request.uri.path);
+        final location = locationFor(request.uri.path);
+        if (location != null) {
+          request.response.headers.set(HttpHeaders.locationHeader, location);
+        }
         request.response.write(bodyFor(request.uri.path));
         await request.response.close();
       });
@@ -164,45 +176,29 @@ void main() {
 
     GithubUpdateSource source({Duration? timeout}) => GithubUpdateSource(
       repository: 'o/r',
-      apiBase: Uri.parse('http://127.0.0.1:${server.port}'),
+      base: Uri.parse('http://127.0.0.1:${server.port}'),
       timeout: timeout ?? const Duration(seconds: 5),
     );
 
-    String assets() => releaseJson(
-      assets: [
-        {
-          'name': 'a.apk',
-          'browser_download_url':
-              'http://127.0.0.1:${server.port}/download/a.apk',
-          'size': 10,
-        },
-        {
-          'name': 'a.apk.sha256',
-          'browser_download_url':
-              'http://127.0.0.1:${server.port}/download/a.sha',
-          'size': 65,
-        },
-      ],
-    );
-
-    test('release válido com hash', () async {
-      bodyFor = (path) => path.endsWith('.sha') ? '$sha  a.apk\n' : assets();
+    test('segue o redirecionamento do latest até o update.json', () async {
+      statusFor = (path) => path.contains('/latest/') ? 302 : 200;
+      locationFor = (path) => '/o/r/releases/download/v1.0.6/update.json';
+      bodyFor = (path) => path.contains('/latest/') ? '' : manifest();
       final info = await source().latest();
-      expect(info!.version.toString(), '1.0.1');
-      expect(info.sizeBytes, 10);
+      expect(requested, [
+        '/o/r/releases/latest/download/update.json',
+        '/o/r/releases/download/v1.0.6/update.json',
+      ]);
+      expect(info!.version.toString(), '1.0.6');
       expect(info.sha256, sha);
-      expect(requested.first, '/repos/o/r/releases/latest');
+      expect(
+        info.apkUrl,
+        'http://127.0.0.1:${server.port}'
+        '/o/r/releases/download/v1.0.6/NormaTrack-1.0.6.apk',
+      );
     });
 
-    test('.sha256 que falha não impede a atualização', () async {
-      bodyFor = (path) => assets();
-      statusFor = (path) => path.endsWith('.sha') ? 500 : 200;
-      final info = await source().latest();
-      expect(info, isNotNull);
-      expect(info!.sha256, isNull);
-    });
-
-    test('404 é "ainda não há release"', () async {
+    test('404 é "ainda não há release com update.json"', () async {
       statusFor = (_) => 404;
       expect(await source().latest(), isNull);
     });

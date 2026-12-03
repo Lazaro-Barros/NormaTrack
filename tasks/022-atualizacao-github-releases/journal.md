@@ -80,3 +80,18 @@ Entradas em ordem cronológica, mais recentes no fim. Não apagar entradas antig
 - Cada atualização passa por 3 a 4 telas do Android (permissão na primeira vez, Play Protect, "Update this app?"). É o preço de distribuir fora da Play Store; a Play Store com teste fechado evitaria isso.
 
 **Refs:** commits 2090590, a97aaf8, 061e24d, 9130edb, 2bdb125, b78fd97, 4753898 e seguintes · docs/decisoes.md#d019
+
+## 2026-12-03 — limite de consultas da API: app passa a ler `update.json`
+
+**Feito**
+- Releases `v1.0.4` (tasks 018 e 023; montado num worktree limpo da `main` porque a task 024 estava sem commit na pasta) e `v1.0.5` (task 024) publicados.
+- O usuário tentou atualizar no celular e recebeu "O GitHub limitou as consultas". Causa: a API sem token aceita 60 consultas por hora por IP, e em rede móvel o IP é compartilhado (CGNAT). Do Mac a cota estava intacta.
+- `GithubUpdateSource` agora lê `https://github.com/<repo>/releases/latest/download/update.json`, que redireciona para o arquivo do release mais novo e não passa pela API. O APK vem de `releases/download/v<versão>/<apk>`. `parseLatestRelease`/`parseSha256` deram lugar a `parseUpdateManifest`.
+- `tool/release.sh` gera e publica o `update.json` e, depois de publicar, confere que o link `latest/download/update.json` já aponta para a versão nova.
+- Testes do source refeitos (manifesto, validação do nome do APK, hash, redirecionamento 302 no servidor local). D019 e `docs/08-distribuicao.md` atualizados.
+
+**Decidido**
+- Manifesto próprio em vez de seguir o redirecionamento de `releases/latest` para ler a tag: traz tamanho e hash num único pedido, sem raspar HTML. O nome do APK é validado (`[A-Za-z0-9._-]+.apk`) para não montar URL arbitrária.
+- Sem volta para a API: quem está na 1.0.5 ou anterior usa a API uma última vez para chegar à 1.0.6 (ou instala pelo navegador).
+
+**Refs:** docs/decisoes.md#d019 · docs/08-distribuicao.md

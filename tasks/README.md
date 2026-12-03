@@ -29,7 +29,7 @@ Status: `rascunho` · `planejada` · `em andamento` · `concluída` · `bloquead
 | 023 | [Cadastro de produtos controlados](023-cadastro-produtos-controlados/) | RF-PCT-02 | 3 | concluída |
 | 024 | [Lançamentos mensais de produtos controlados](024-lancamentos-produtos-controlados/) | RF-PCT-03 | 3 | concluída |
 | 026 | [Ícone do app](026-icone-do-app/) | — | — | concluída |
-| 025 | [Prazos da empresa, fora dos módulos](025-prazos-da-empresa/) | RF-PRZ-01/05, RF-EMP-02/03 | 1 | planejada |
+| 025 | [Prazos da empresa, fora dos módulos](025-prazos-da-empresa/) | RF-PRZ-01/05, RF-EMP-02/03 | 1 | em andamento |
 
 ## Fase 2 — quebra em tasks (2026-11-26)
 

@@ -58,3 +58,24 @@ Entradas em ordem cronológica, mais recentes no fim. Não apagar entradas antig
 - A decisão de projeto vai como D020 no passo 3.
 
 **Status:** planejada.
+
+## 2026-12-03 — Retomada da implementação
+
+**Feito**
+- Conferidos o schema 7, a validação de módulo no repositório e os ramos do ModuleGate. Iniciado o passo 1 na main.
+
+## 2026-12-03 — Acesso à empresa e resumo de prazos
+
+**Feito**
+- Extraída a leitura da empresa para CompanyGate e adicionados os rótulos de contagem e situação. Testes cobrem a navegação e os casos de singular, plural e prazos vigentes.
+
+**Pendente / dúvidas**
+- O comando de verificação do plano para ModuleNotEnabledException também encontra MeasurementModuleNotEnabledException, que protege os lançamentos. A remoção prevista afeta somente a exceção de prazos.
+
+## 2026-12-03 — Versão encontrada no emulador
+
+**Feito**
+- O Android informou versão 1.0.3 (versionCode 2004) e o cadastro Empresa_Teste_Atualizacao apareceu na tela Empresas. A tag v1.0.3 declara schema 5. A main, versão 1.0.7+8, declara schema 7.
+
+**Pendente / dúvidas**
+- O roteiro pressupõe dados existentes em schema 7. Confirmar com o usuário a instalação intermediária da versão 1.0.7 por cima da 1.0.3, seguida de abertura e backup, antes de instalar a versão da task.

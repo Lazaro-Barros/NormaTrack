@@ -264,7 +264,8 @@ Para achar todos: `grep -rn "module: \|ModuleNotEnabled\|moduleDeadlines\|module
 
 - `dart run build_runner build --delete-conflicting-outputs` e `dart run drift_dev make-migrations` sem diferenças pendentes; `git status` mostra `drift_schema_v8.json` e `schema_v8.dart` versionados.
 - `dart format .`, `flutter analyze` e `flutter test` sem erros.
-- `grep -rn "\.module\b" lib/features/deadlines` sem resultados; `grep -rn "ModuleNotEnabledException" lib test` sem resultados.
+- `grep -rn "\.module\b" lib/features/deadlines` sem resultados; `rg -n -w "ModuleNotEnabledException" lib test` sem resultados.
+- Em 2026-12-03, o emulador tinha a versão 1.0.3 (schema 5). A preparação da base v7 para o ensaio aguarda confirmação do usuário.
 - No emulador, instalando por cima da versão atual (dados de teste existentes, schema 7):
   - Os prazos continuam lá, agora no card "Prazos" da empresa.
   - O Painel mostra os mesmos vencimentos, mais os de módulos desligados, se houver.

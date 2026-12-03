@@ -7,10 +7,37 @@ import 'package:normatrack/features/companies/presentation/company_labels.dart';
 import 'package:normatrack/features/deadlines/domain/deadline.dart';
 import 'package:normatrack/features/deadlines/domain/deadline_category.dart';
 import 'package:normatrack/features/deadlines/domain/deadline_status.dart';
+import 'package:normatrack/features/deadlines/domain/deadline_summary.dart';
 import 'package:normatrack/features/deadlines/domain/deadline_validation.dart';
 import 'package:normatrack/features/deadlines/presentation/deadline_labels.dart';
 
 void main() {
+  test('resumo e total de prazos em aberto da empresa', () {
+    const mixed = SituationCounts(overdue: 1, dueSoon: 2);
+    expect(companyDeadlineSummary(mixed), (
+      label: '1 vencido · 2 a vencer',
+      tone: StatusTone.overdue,
+    ));
+    expect(companyDeadlineSummary(const SituationCounts(overdue: 3)), (
+      label: '3 vencidos',
+      tone: StatusTone.overdue,
+    ));
+    expect(companyDeadlineSummary(const SituationCounts(dueSoon: 1)), (
+      label: '1 a vencer',
+      tone: StatusTone.dueSoon,
+    ));
+    expect(companyDeadlineSummary(const SituationCounts(current: 4)), isNull);
+    expect(
+      companyDeadlineCountLabel(const SituationCounts()),
+      'Nenhum prazo em aberto',
+    );
+    expect(
+      companyDeadlineCountLabel(const SituationCounts(current: 1)),
+      '1 prazo em aberto',
+    );
+    expect(companyDeadlineCountLabel(mixed), '3 prazos em aberto');
+  });
+
   final today = DateTime(2026, 9, 29);
   final at = DateTime.utc(2026, 1, 1);
 

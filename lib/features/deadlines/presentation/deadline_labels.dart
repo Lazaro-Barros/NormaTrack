@@ -6,6 +6,7 @@ import '../../../core/utils/date_format.dart';
 import '../domain/deadline.dart';
 import '../domain/deadline_category.dart';
 import '../domain/deadline_status.dart';
+import '../domain/deadline_summary.dart';
 import '../domain/deadline_validation.dart';
 
 StatusTone deadlineTone(DeadlineSituation s) => switch (s) {
@@ -194,3 +195,22 @@ String cycleRangeLabel(Deadline cycle, DateTime? previousDueDate) =>
 /// "Ciclo atual" para o primeiro da lista (mais novo); "Ciclo anterior" nos
 /// demais.
 String cycleTitle(int index) => index == 0 ? 'Ciclo atual' : 'Ciclo anterior';
+
+/// Contagem e pior situação dos prazos que exigem atenção.
+({String label, StatusTone tone})? companyDeadlineSummary(
+  SituationCounts counts,
+) {
+  final labels = [
+    if (counts.overdue > 0) _plural(counts.overdue, 'vencido', 'vencidos'),
+    if (counts.dueSoon > 0) '${counts.dueSoon} a vencer',
+  ];
+  if (labels.isEmpty) return null;
+  return (
+    label: labels.join(' · '),
+    tone: counts.overdue > 0 ? StatusTone.overdue : StatusTone.dueSoon,
+  );
+}
+
+String companyDeadlineCountLabel(SituationCounts counts) => counts.total == 0
+    ? 'Nenhum prazo em aberto'
+    : "${_plural(counts.total, 'prazo', 'prazos')} em aberto";

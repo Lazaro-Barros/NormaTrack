@@ -2,7 +2,6 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../companies/domain/authority.dart';
-import '../../companies/domain/module_type.dart';
 import '../domain/deadline.dart';
 import '../domain/deadline_category.dart';
 import '../domain/deadline_status.dart';
@@ -20,7 +19,6 @@ Deadline deadlineFromRows(
   return Deadline(
     id: row.id,
     companyId: row.companyId,
-    module: input.module,
     category: input.category,
     authority: input.authority,
     title: input.title,
@@ -39,7 +37,6 @@ DeadlineInput deadlineInputFromRow(
   DeadlineRow row,
   Iterable<DeadlineReminderRow> reminders,
 ) => DeadlineInput(
-  module: ModuleType.fromCode(row.module),
   category: DeadlineCategory.fromCode(row.category),
   authority: switch (row.authority) {
     final code? => Authority.fromCode(code),
@@ -54,7 +51,6 @@ DeadlineInput deadlineInputFromRow(
 /// Colunas de dados do prazo (sem id, empresa, estado, cadeia e timestamps).
 DeadlinesCompanion deadlineDataCompanion(DeadlineInput input) =>
     DeadlinesCompanion(
-      module: Value(input.module.code),
       category: Value(input.category.code),
       authority: Value(input.authority?.code),
       title: Value(input.title),

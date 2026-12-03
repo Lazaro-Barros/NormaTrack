@@ -37,7 +37,6 @@ void main() {
   }) => deadlines.seed(
     companyId,
     DeadlineInput(
-      module: ModuleType.environmental,
       category: category,
       authority: authority,
       title: title,
@@ -50,11 +49,7 @@ void main() {
         tester,
         repository: companies,
         deadlineRepository: deadlines,
-        initialLocation: AppRoutes.deadline(
-          company ?? companyId,
-          ModuleType.environmental,
-          id,
-        ),
+        initialLocation: AppRoutes.deadline(company ?? companyId, id),
       );
 
   testWidgets('leitura: faixa, banner, dados e histórico', (tester) async {
@@ -62,7 +57,7 @@ void main() {
     await pumpDetail(tester, d.id);
 
     expect(find.widgetWithText(BandTitle, 'Licença de Operação'), findsOne);
-    expect(find.text('Indústria Alfa Ltda · Ambiental'), findsOneWidget);
+    expect(find.text('Indústria Alfa Ltda'), findsOneWidget);
     expect(find.byType(StatusBanner), findsOneWidget);
     expect(find.text('Venceu há 3 dias'), findsOneWidget);
     expect(find.text('Alertas desde 29/04/2026'), findsOneWidget);
@@ -106,13 +101,13 @@ void main() {
     expect(find.text('Empresa não encontrada'), findsOneWidget);
   });
 
-  testWidgets('tocar no card do módulo abre o detalhe', (tester) async {
+  testWidgets('tocar no card da lista abre o detalhe', (tester) async {
     await seed();
     await pumpApp(
       tester,
       repository: companies,
       deadlineRepository: deadlines,
-      initialLocation: AppRoutes.module(companyId, ModuleType.environmental),
+      initialLocation: AppRoutes.deadlines(companyId),
     );
     await tester.tap(find.text('Licença de Operação'));
     await tester.pumpAndSettle();
@@ -260,11 +255,7 @@ void main() {
       tester,
       repository: companies,
       deadlineRepository: deadlines,
-      initialLocation: AppRoutes.deadline(
-        companyId,
-        ModuleType.environmental,
-        next.id,
-      ),
+      initialLocation: AppRoutes.deadline(companyId, next.id),
     );
     await openMenu(tester);
     await tester.tap(menuItem('Excluir prazo'));

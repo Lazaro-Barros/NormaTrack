@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:normatrack/features/companies/domain/module_type.dart';
 import 'package:normatrack/features/deadlines/domain/deadline.dart';
 import 'package:normatrack/features/deadlines/domain/deadline_category.dart';
 import 'package:normatrack/features/deadlines/domain/deadline_validation.dart';
@@ -11,7 +10,6 @@ void main() {
     List<int>? reminderDays,
     DateTime? dueDate,
   }) => DeadlineInput(
-    module: ModuleType.environmental,
     category: category,
     title: title,
     dueDate: dueDate ?? DateTime(2026, 11, 8),

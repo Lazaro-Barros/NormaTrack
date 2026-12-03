@@ -21,9 +21,6 @@ import '../../companies/data/company_tables.dart';
 class Deadlines extends Table with EntityColumns {
   TextColumn get companyId => text().references(Companies, #id)();
 
-  /// `ModuleType.code`.
-  TextColumn get module => text()();
-
   /// `DeadlineCategory.code`.
   TextColumn get category => text()();
 

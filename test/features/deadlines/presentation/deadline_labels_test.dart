@@ -50,7 +50,7 @@ void main() {
   }) => Deadline(
     id: 'd',
     companyId: 'c',
-    module: ModuleType.environmental,
+
     category: category,
     authority: authority,
     title: 'Prazo',
@@ -184,38 +184,6 @@ void main() {
     );
   });
 
-  group('modulePending', () {
-    test('vencidos têm prioridade', () {
-      final p = modulePending([
-        deadline(DateTime(2026, 9, 26)),
-        deadline(DateTime(2026, 10, 31)),
-      ], today)!;
-      expect(p.label, '1 vencido');
-      expect(p.tone, StatusTone.overdue);
-      expect(
-        modulePending([
-          deadline(DateTime(2026, 9, 26)),
-          deadline(DateTime(2026, 9, 20)),
-        ], today)!.label,
-        '2 vencidos',
-      );
-    });
-
-    test('a vencer', () {
-      final p = modulePending([
-        deadline(DateTime(2026, 10, 31)),
-        deadline(DateTime(2026, 9, 30)),
-      ], today)!;
-      expect(p.label, '2 a vencer');
-      expect(p.tone, StatusTone.dueSoon);
-    });
-
-    test('só vigentes ou nada', () {
-      expect(modulePending([deadline(DateTime(2028, 3, 15))], today), isNull);
-      expect(modulePending(const [], today), isNull);
-    });
-  });
-
   test('slug do módulo', () {
     for (final m in ModuleType.values) {
       expect(moduleFromSlug(m.slug), m);
@@ -268,7 +236,7 @@ void main() {
       final done = Deadline(
         id: 'd',
         companyId: 'c',
-        module: ModuleType.environmental,
+
         category: DeadlineCategory.labReport,
         title: 'Laudo',
         dueDate: DateTime(2026, 9, 26),

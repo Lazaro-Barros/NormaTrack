@@ -33,7 +33,6 @@ DeadlineInput normalizeDeadlineInput(DeadlineInput input) {
   final due = input.dueDate;
   final days = input.reminderDays ?? input.category.defaultReminderDays;
   return DeadlineInput(
-    module: input.module,
     category: input.category,
     authority: input.authority,
     title: input.title.trim().replaceAll(_spaces, ' '),

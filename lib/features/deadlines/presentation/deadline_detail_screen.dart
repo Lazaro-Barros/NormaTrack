@@ -7,7 +7,6 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/app_action_bar.dart';
 import '../../../app/widgets/band_title.dart';
 import '../../../app/widgets/confirm_dialog.dart';
-import '../../../app/widgets/empty_state.dart';
 import '../../../app/widgets/info_row.dart';
 import '../../../app/widgets/section_card.dart';
 import '../../../app/widgets/status_banner.dart';
@@ -15,9 +14,7 @@ import '../../../app/widgets/status_chip.dart';
 import '../../../core/today.dart';
 import '../../../core/utils/date_format.dart';
 import '../../companies/domain/company.dart';
-import '../../companies/domain/module_type.dart';
-import '../../companies/presentation/company_labels.dart';
-import '../../companies/presentation/company_providers.dart';
+import '../../companies/presentation/company_gate.dart';
 import '../data/local_deadline_repository.dart' show deadlineRepositoryProvider;
 import '../domain/deadline.dart';
 import '../domain/deadline_repository.dart';
@@ -30,63 +27,23 @@ import 'deadline_providers.dart';
 
 /// Detalhe do prazo: situação em destaque, dados, histórico de ciclos e ações
 /// (RF-PRZ-01/04, RF-AMB-06).
-class DeadlineDetailScreen extends ConsumerWidget {
+class DeadlineDetailScreen extends StatelessWidget {
   const DeadlineDetailScreen({
     super.key,
     required this.companyId,
-    required this.slug,
     required this.deadlineId,
   });
 
   final String companyId;
-  final String slug;
   final String deadlineId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final module = moduleFromSlug(slug);
-    if (module == null) {
-      return _message(
-        icon: Icons.help_outline,
-        title: 'Módulo não encontrado',
-        message: 'Volte e escolha o módulo de novo.',
-        actionLabel: 'Voltar',
-        onAction: () => context.go(AppRoutes.company(companyId)),
-      );
-    }
-    final company = ref.watch(companyProvider(companyId));
-    if (company case AsyncValue(value: final Company c)) {
-      return _Loaded(company: c, module: module, deadlineId: deadlineId);
-    }
-    if (company.hasValue || company.hasError) {
-      return _message(
-        icon: Icons.apartment_outlined,
-        title: 'Empresa não encontrada',
-        message: 'Ela pode ter sido excluída.',
-        actionLabel: 'Voltar',
-        onAction: () => context.go(AppRoutes.companies),
-      );
-    }
-    return const _Loading();
-  }
+  Widget build(BuildContext context) => CompanyGate(
+    companyId: companyId,
+    builder: (context, company) =>
+        _Loaded(company: company, deadlineId: deadlineId),
+  );
 }
-
-Widget _message({
-  required IconData icon,
-  required String title,
-  required String message,
-  required String actionLabel,
-  required VoidCallback onAction,
-}) => Scaffold(
-  appBar: AppBar(),
-  body: EmptyState(
-    icon: icon,
-    title: title,
-    message: message,
-    actionLabel: actionLabel,
-    onAction: onAction,
-  ),
-);
 
 class _Loading extends StatelessWidget {
   const _Loading();
@@ -99,14 +56,9 @@ class _Loading extends StatelessWidget {
 }
 
 class _Loaded extends ConsumerWidget {
-  const _Loaded({
-    required this.company,
-    required this.module,
-    required this.deadlineId,
-  });
+  const _Loaded({required this.company, required this.deadlineId});
 
   final Company company;
-  final ModuleType module;
   final String deadlineId;
 
   @override
@@ -115,40 +67,35 @@ class _Loaded extends ConsumerWidget {
     final d = async.value;
     if (d == null) {
       if (async.hasError) {
-        return _message(
+        return gateMessage(
           icon: Icons.error_outline,
           title: 'Não foi possível carregar o prazo',
           message: 'Tente abrir a tela de novo.',
           actionLabel: 'Voltar',
-          onAction: () => context.go(AppRoutes.module(company.id, module)),
+          onAction: () => context.go(AppRoutes.deadlines(company.id)),
         );
       }
       if (!async.hasValue) return const _Loading();
     }
-    if (d == null || d.companyId != company.id || d.module != module) {
-      return _message(
+    if (d == null || d.companyId != company.id) {
+      return gateMessage(
         icon: Icons.event_busy_outlined,
         title: 'Prazo não encontrado',
         message: 'Ele pode ter sido excluído.',
         actionLabel: 'Voltar',
-        onAction: () => context.go(AppRoutes.module(company.id, module)),
+        onAction: () => context.go(AppRoutes.deadlines(company.id)),
       );
     }
-    return _Detail(company: company, module: module, deadline: d);
+    return _Detail(company: company, deadline: d);
   }
 }
 
 enum _Action { renew, complete, cancel, reopen, delete }
 
 class _Detail extends ConsumerWidget {
-  const _Detail({
-    required this.company,
-    required this.module,
-    required this.deadline,
-  });
+  const _Detail({required this.company, required this.deadline});
 
   final Company company;
-  final ModuleType module;
   final Deadline deadline;
 
   @override
@@ -160,10 +107,7 @@ class _Detail extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: BandTitle(
-          title: d.title,
-          subtitle: '${company.displayName} · ${module.label}',
-        ),
+        title: BandTitle(title: d.title, subtitle: company.displayName),
         actions: [
           if (d.status != DeadlineStatus.renewed)
             PopupMenuButton<_Action>(
@@ -254,8 +198,7 @@ class _Detail extends ConsumerWidget {
         OutlinedButton.icon(
           icon: const Icon(Icons.edit_outlined),
           label: const Text('Editar'),
-          onPressed: () =>
-              context.go(AppRoutes.editDeadline(company.id, module, d.id)),
+          onPressed: () => context.go(AppRoutes.editDeadline(company.id, d.id)),
         ),
         Expanded(
           child: FilledButton.icon(
@@ -297,7 +240,7 @@ class _Detail extends ConsumerWidget {
           if (date == null) return;
           final next = await repo.renew(d.id, newDueDate: date);
           say('Prazo renovado');
-          router.go(AppRoutes.deadline(company.id, module, next.id));
+          router.go(AppRoutes.deadline(company.id, next.id));
         case _Action.complete:
           final date = await showCompleteSheet(context, today: today);
           if (date == null) return;
@@ -337,12 +280,11 @@ class _Detail extends ConsumerWidget {
           if (!ok) return;
           await repo.delete(d.id);
           say('Prazo excluído');
-          // Vindo do Painel (`push`), volta ao Painel; vindo do módulo, ao
-          // módulo.
+          // Vindo do Painel (`push`), volta ao Painel; pela empresa, volta à lista de prazos.
           if (router.canPop()) {
             router.pop();
           } else {
-            router.go(AppRoutes.module(company.id, module));
+            router.go(AppRoutes.deadlines(company.id));
           }
       }
     } on DeadlineNotFoundException {

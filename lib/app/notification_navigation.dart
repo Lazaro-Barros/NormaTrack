@@ -13,7 +13,5 @@ Future<void> openDeadlineFromNotification(
   final deadline = await repository.findById(deadlineId);
   router.go(AppRoutes.dashboard);
   if (deadline == null) return;
-  router.push(
-    AppRoutes.deadline(deadline.companyId, deadline.module, deadline.id),
-  );
+  router.push(AppRoutes.deadline(deadline.companyId, deadline.id));
 }

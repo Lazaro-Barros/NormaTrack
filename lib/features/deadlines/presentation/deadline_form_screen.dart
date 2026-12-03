@@ -22,8 +22,6 @@ import '../../companies/data/local_company_repository.dart'
 import '../../companies/domain/authority.dart';
 import '../../companies/domain/company.dart';
 import '../../companies/domain/company_repository.dart';
-import '../../companies/domain/module_type.dart';
-import '../../companies/presentation/company_labels.dart';
 import '../data/local_deadline_repository.dart' show deadlineRepositoryProvider;
 import '../domain/deadline.dart';
 import '../domain/deadline_category.dart';
@@ -35,7 +33,7 @@ import 'reminder_sheet.dart';
 enum _Field { title, dueDate, reminders }
 
 /// O que faltou ao abrir a tela.
-enum _Missing { module, company, deadline }
+enum _Missing { company, deadline }
 
 /// Valores comparados para saber se o formulário foi alterado.
 typedef _Snapshot = ({
@@ -51,12 +49,10 @@ class DeadlineFormScreen extends ConsumerStatefulWidget {
   const DeadlineFormScreen({
     super.key,
     required this.companyId,
-    required this.slug,
     this.deadlineId,
   });
 
   final String companyId;
-  final String slug;
   final String? deadlineId;
 
   @override
@@ -70,7 +66,6 @@ class _DeadlineFormScreenState extends ConsumerState<DeadlineFormScreen> {
   final _fieldKeys = {for (final f in _Field.values) f: GlobalKey()};
 
   Company? _company;
-  ModuleType? _module;
   DeadlineCategory _category = DeadlineCategory.license;
   Authority? _authority;
   DateTime? _dueDate;
@@ -101,7 +96,6 @@ class _DeadlineFormScreenState extends ConsumerState<DeadlineFormScreen> {
   }
 
   Future<void> _load() async {
-    var module = moduleFromSlug(widget.slug);
     final company = await ref
         .read(companyRepositoryProvider)
         .findById(widget.companyId);
@@ -112,17 +106,14 @@ class _DeadlineFormScreenState extends ConsumerState<DeadlineFormScreen> {
     if (!mounted) return;
     setState(() {
       _loading = false;
-      if (module == null) {
-        _missing = _Missing.module;
-      } else if (company == null) {
+      if (company == null) {
         _missing = _Missing.company;
-      } else if (id != null && deadline == null) {
+      } else if (id != null &&
+          (deadline == null || deadline.companyId != company.id)) {
         _missing = _Missing.deadline;
       }
       if (_missing != null) return;
       if (deadline != null) {
-        // O módulo gravado vale mais que o da rota.
-        module = deadline.module;
         _category = deadline.category;
         _authority = deadline.authority;
         _title.text = deadline.title;
@@ -131,7 +122,6 @@ class _DeadlineFormScreenState extends ConsumerState<DeadlineFormScreen> {
         _remindersEdited = true;
       }
       _company = company;
-      _module = module;
       _initial = _snapshot();
     });
   }
@@ -226,9 +216,7 @@ class _DeadlineFormScreenState extends ConsumerState<DeadlineFormScreen> {
     };
     if (errors.isNotEmpty) return _showErrors(errors);
 
-    final module = _module!;
     final input = DeadlineInput(
-      module: module,
       category: _category,
       authority: _authority,
       title: _title.text,
@@ -256,7 +244,7 @@ class _DeadlineFormScreenState extends ConsumerState<DeadlineFormScreen> {
       messenger.showSnackBar(const SnackBar(content: Text('Prazo salvo')));
       context.canPop()
           ? context.pop()
-          : context.go(AppRoutes.module(companyId, module));
+          : context.go(AppRoutes.deadlines(companyId));
     } on DeadlineValidationException catch (e) {
       if (!mounted) return;
       _showErrors({
@@ -269,13 +257,6 @@ class _DeadlineFormScreenState extends ConsumerState<DeadlineFormScreen> {
             error,
           ),
       });
-    } on ModuleNotEnabledException {
-      if (!mounted) return;
-      _saved = true;
-      leave(
-        'O módulo foi desligado nesta empresa',
-        AppRoutes.company(companyId),
-      );
     } on CompanyNotFoundException {
       if (!mounted) return;
       _saved = true;
@@ -283,7 +264,7 @@ class _DeadlineFormScreenState extends ConsumerState<DeadlineFormScreen> {
     } on DeadlineNotFoundException {
       if (!mounted) return;
       _saved = true;
-      leave('Prazo não encontrado', AppRoutes.module(companyId, module));
+      leave('Prazo não encontrado', AppRoutes.deadlines(companyId));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -306,7 +287,6 @@ class _DeadlineFormScreenState extends ConsumerState<DeadlineFormScreen> {
   @override
   Widget build(BuildContext context) {
     final company = _company;
-    final module = _module;
     final ready = !_loading && _missing == null;
     final title = _isEditing ? 'Editar prazo' : 'Novo prazo';
     return PopScope(
@@ -321,12 +301,7 @@ class _DeadlineFormScreenState extends ConsumerState<DeadlineFormScreen> {
             tooltip: 'Fechar',
             onPressed: () => Navigator.maybePop(context),
           ),
-          title: BandTitle(
-            title: title,
-            subtitle: company == null || module == null
-                ? null
-                : '${company.displayName} · ${module.label}',
-          ),
+          title: BandTitle(title: title, subtitle: company?.displayName),
           bottom: ready
               ? PreferredSize(
                   preferredSize: const Size.fromHeight(
@@ -378,11 +353,6 @@ class _DeadlineFormScreenState extends ConsumerState<DeadlineFormScreen> {
   Widget _missingState(BuildContext context, _Missing missing) {
     final companyId = widget.companyId;
     final (title, message, route) = switch (missing) {
-      _Missing.module => (
-        'Módulo não encontrado',
-        'Volte e escolha o módulo de novo.',
-        AppRoutes.company(companyId),
-      ),
       _Missing.company => (
         'Empresa não encontrada',
         'Ela pode ter sido excluída.',
@@ -391,7 +361,7 @@ class _DeadlineFormScreenState extends ConsumerState<DeadlineFormScreen> {
       _Missing.deadline => (
         'Prazo não encontrado',
         'Ele pode ter sido excluído.',
-        AppRoutes.module(companyId, moduleFromSlug(widget.slug)!),
+        AppRoutes.deadlines(companyId),
       ),
     };
     return EmptyState(

@@ -46,12 +46,10 @@ void main() {
   DeadlineInput input({
     String title = 'Licença de Operação',
     DeadlineCategory category = DeadlineCategory.license,
-    ModuleType module = ModuleType.environmental,
     Authority? authority = Authority.semace,
     DateTime? dueDate,
     List<int>? reminderDays,
   }) => DeadlineInput(
-    module: module,
     category: category,
     authority: authority,
     title: title,
@@ -96,17 +94,12 @@ void main() {
       );
     });
 
-    test('módulo não habilitado', () async {
-      final c = await company('Alfa');
-      expect(
-        () => repo.create(c, input(module: ModuleType.controlledProducts)),
-        throwsA(isA<ModuleNotEnabledException>()),
-      );
+    test('empresa sem módulo pode criar e editar prazo', () async {
+      final c = await company('Alfa', modules: {});
       final d = await repo.create(c, input());
-      expect(
-        () => repo.update(d.id, input(module: ModuleType.qualityControl)),
-        throwsA(isA<ModuleNotEnabledException>()),
-      );
+      final updated = await repo.update(d.id, input(title: 'Alterado'));
+      expect(updated.title, 'Alterado');
+      expect(await repo.watchUpcoming().first, [updated]);
     });
 
     test('update troca campos e mantém createdAt', () async {
@@ -120,13 +113,12 @@ void main() {
         d.id,
         input(
           title: 'Licença PF',
-          module: ModuleType.controlledProducts,
+
           authority: Authority.federalPolice,
           dueDate: DateTime(2027, 3, 1),
         ),
       );
       expect(updated.title, 'Licença PF');
-      expect(updated.module, ModuleType.controlledProducts);
       expect(updated.authority, Authority.federalPolice);
       expect(updated.dueDate, DateTime(2027, 3, 1));
       expect(updated.createdAt, d.createdAt);
@@ -349,7 +341,7 @@ void main() {
   });
 
   group('listagens', () {
-    test('watchByCompany filtra por módulo e estado e ordena', () async {
+    test('watchByCompany filtra por empresa e estado e ordena', () async {
       final c = await company(
         'Alfa',
         modules: {ModuleType.environmental, ModuleType.controlledProducts},
@@ -369,7 +361,7 @@ void main() {
       );
       final pf = await repo.create(
         c,
-        input(module: ModuleType.controlledProducts, title: 'Licença PF'),
+        input(category: DeadlineCategory.maintenance, title: 'Licença PF'),
       );
       await repo.create(other, input());
       final cancelled = await repo.create(c, input(title: 'Cancelado'));
@@ -383,13 +375,6 @@ void main() {
       ]);
       expect(
         (await repo
-                .watchByCompany(c, module: ModuleType.controlledProducts)
-                .first)
-            .map((d) => d.id),
-        [pf.id],
-      );
-      expect(
-        (await repo
                 .watchByCompany(c, statuses: {DeadlineStatus.cancelled})
                 .first)
             .map((d) => d.id),
@@ -397,57 +382,50 @@ void main() {
       );
     });
 
-    test(
-      'watchUpcoming só com prazos em aberto de empresas e módulos ativos',
-      () async {
-        final active = await company('Alfa');
-        final archived = await company('Beta');
-        final deleted = await company('Gama');
-        final disabled = await company(
-          'Delta',
-          modules: {ModuleType.environmental, ModuleType.qualityControl},
-        );
+    test('watchUpcoming só com prazos em aberto de empresas ativas, inclusive com módulo desligado', () async {
+      final active = await company('Alfa');
+      final archived = await company('Beta');
+      final deleted = await company('Gama');
+      final disabled = await company(
+        'Delta',
+        modules: {ModuleType.environmental, ModuleType.qualityControl},
+      );
 
-        final open = await repo.create(active, input(title: 'Aberto'));
-        final completed = await repo.create(
-          active,
-          input(category: DeadlineCategory.labReport, title: 'Concluído'),
-        );
-        await repo.complete(completed.id, completedOn: DateTime(2026, 9, 1));
-        final cancelled = await repo.create(active, input(title: 'Cancelado'));
-        await repo.cancel(cancelled.id);
-        final renewed = await repo.create(active, input(title: 'Renovado'));
-        final next = await repo.renew(
-          renewed.id,
-          newDueDate: DateTime(2030, 1, 1),
-        );
+      final open = await repo.create(active, input(title: 'Aberto'));
+      final completed = await repo.create(
+        active,
+        input(category: DeadlineCategory.labReport, title: 'Concluído'),
+      );
+      await repo.complete(completed.id, completedOn: DateTime(2026, 9, 1));
+      final cancelled = await repo.create(active, input(title: 'Cancelado'));
+      await repo.cancel(cancelled.id);
+      final renewed = await repo.create(active, input(title: 'Renovado'));
+      final next = await repo.renew(
+        renewed.id,
+        newDueDate: DateTime(2030, 1, 1),
+      );
 
-        await repo.create(archived, input());
-        await companies.archive(archived);
-        await repo.create(deleted, input());
-        await companies.delete(deleted);
-        final quality = await repo.create(
-          disabled,
-          input(module: ModuleType.qualityControl, title: 'Qualidade'),
-        );
-        final kept = await repo.create(disabled, input(title: 'Ambiental'));
-        final base = (await companies.findById(disabled))!.toInput();
-        await companies.update(
-          disabled,
-          CompanyInput(
-            legalName: base.legalName,
-            enabledModules: {ModuleType.environmental},
-          ),
-        );
+      await repo.create(archived, input());
+      await companies.archive(archived);
+      await repo.create(deleted, input());
+      await companies.delete(deleted);
+      final quality = await repo.create(disabled, input(title: 'Qualidade'));
+      final kept = await repo.create(disabled, input(title: 'Ambiental'));
+      final base = (await companies.findById(disabled))!.toInput();
+      await companies.update(
+        disabled,
+        CompanyInput(
+          legalName: base.legalName,
+          enabledModules: {ModuleType.environmental},
+        ),
+      );
 
-        final upcoming = await repo.watchUpcoming().first;
-        expect(
-          upcoming.map((d) => d.id),
-          unorderedEquals([open.id, next.id, kept.id]),
-        );
-        expect(upcoming.map((d) => d.id), isNot(contains(quality.id)));
-      },
-    );
+      final upcoming = await repo.watchUpcoming().first;
+      expect(
+        upcoming.map((d) => d.id),
+        unorderedEquals([open.id, next.id, kept.id, quality.id]),
+      );
+    });
 
     test('watchUpcoming emite de novo depois de renovar', () async {
       final c = await company('Alfa');

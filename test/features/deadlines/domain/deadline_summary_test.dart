@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:normatrack/features/companies/domain/module_type.dart';
 import 'package:normatrack/features/deadlines/domain/deadline.dart';
 import 'package:normatrack/features/deadlines/domain/deadline_category.dart';
 import 'package:normatrack/features/deadlines/domain/deadline_status.dart';
@@ -17,7 +16,7 @@ void main() {
   }) => Deadline(
     id: id,
     companyId: 'c1',
-    module: ModuleType.environmental,
+
     category: category,
     title: id,
     dueDate: dueDate,

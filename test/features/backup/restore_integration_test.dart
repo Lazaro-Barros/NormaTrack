@@ -79,7 +79,6 @@ void main() {
           .create(
             c.id,
             DeadlineInput(
-              module: ModuleType.environmental,
               category: DeadlineCategory.license,
               title: title,
               dueDate: DateTime.utc(2026, 11, 13),

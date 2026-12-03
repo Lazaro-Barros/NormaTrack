@@ -27,13 +27,13 @@ void main() {
     )).id;
   });
 
-  /// Abre pelo módulo, para que salvar e fechar voltem para ele.
+  /// Abre pela lista, para que salvar e fechar voltem para ela.
   Future<void> openNew(WidgetTester tester) async {
     await pumpApp(
       tester,
       repository: companies,
       deadlineRepository: deadlines,
-      initialLocation: AppRoutes.module(companyId, env),
+      initialLocation: AppRoutes.deadlines(companyId),
     );
     await tester.tap(find.text('Novo prazo'));
     await tester.pumpAndSettle();
@@ -78,7 +78,7 @@ void main() {
     await openNew(tester);
 
     expect(find.widgetWithText(BandTitle, 'Novo prazo'), findsOne);
-    expect(find.text('Alfa · Ambiental'), findsOneWidget);
+    expect(find.text('Alfa'), findsOneWidget);
     expect(reminderRows(), findsNWidgets(5));
     expect(find.text('150 dias antes'), findsOneWidget);
     expect(find.text('Primeiro alerta'), findsOneWidget);
@@ -160,7 +160,7 @@ void main() {
     expect(deadlines.all, isEmpty);
   });
 
-  testWidgets('salvar cria o prazo e volta ao módulo', (tester) async {
+  testWidgets('salvar cria o prazo e volta à lista', (tester) async {
     await openNew(tester);
     await tester.enterText(fieldLabeled('Título'), '  Licença de Operação ');
     await pickDay(tester, '30');
@@ -173,7 +173,7 @@ void main() {
     expect(saved.category, DeadlineCategory.license);
     expect(saved.reminderDays, [150, 30, 10, 3, 0]);
     expect(find.text('Prazo salvo'), findsOneWidget);
-    expect(find.widgetWithText(BandTitle, 'Ambiental'), findsOne);
+    expect(find.widgetWithText(BandTitle, 'Prazos'), findsOne);
     expect(find.text('Licença de Operação'), findsOneWidget);
     expect(find.text('amanhã'), findsOneWidget);
   });
@@ -182,7 +182,6 @@ void main() {
     final d = await deadlines.seed(
       companyId,
       DeadlineInput(
-        module: env,
         category: DeadlineCategory.labReport,
         authority: Authority.semace,
         title: 'Laudo da ETE',
@@ -194,7 +193,7 @@ void main() {
       tester,
       repository: companies,
       deadlineRepository: deadlines,
-      initialLocation: AppRoutes.editDeadline(companyId, env, d.id),
+      initialLocation: AppRoutes.editDeadline(companyId, d.id),
     );
 
     expect(find.widgetWithText(BandTitle, 'Editar prazo'), findsOne);
@@ -226,7 +225,7 @@ void main() {
 
     await tester.tap(find.text('Descartar'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(BandTitle, 'Ambiental'), findsOne);
+    expect(find.widgetWithText(BandTitle, 'Prazos'), findsOne);
   });
 
   testWidgets('prazo inexistente', (tester) async {
@@ -234,7 +233,7 @@ void main() {
       tester,
       repository: companies,
       deadlineRepository: deadlines,
-      initialLocation: AppRoutes.editDeadline(companyId, env, 'nada'),
+      initialLocation: AppRoutes.editDeadline(companyId, 'nada'),
     );
     expect(find.text('Prazo não encontrado'), findsOneWidget);
   });

@@ -8,7 +8,6 @@ import '../../../core/utils/clock.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/search_text.dart';
 import '../../companies/domain/company_repository.dart';
-import '../../companies/domain/module_type.dart';
 import '../domain/deadline.dart';
 import '../domain/deadline_repository.dart';
 import '../domain/deadline_status.dart';
@@ -41,24 +40,19 @@ class LocalDeadlineRepository implements DeadlineRepository {
   $DeadlinesTable get _deadlines => _db.deadlines;
   $DeadlineRemindersTable get _reminders => _db.deadlineReminders;
   $CompaniesTable get _companies => _db.companies;
-  $CompanyModulesTable get _modules => _db.companyModules;
 
   // Leitura -----------------------------------------------------------------
 
   @override
   Stream<List<Deadline>> watchByCompany(
     String companyId, {
-    ModuleType? module,
     Set<DeadlineStatus> statuses = const {DeadlineStatus.active},
   }) => _watchList(() async {
     final query = _db.select(_deadlines)
       ..where((d) {
-        var where =
-            d.companyId.equals(companyId) &
+        return d.companyId.equals(companyId) &
             d.deletedAt.isNull() &
             d.status.isIn(statuses.map((s) => s.code));
-        if (module != null) where &= d.module.equals(module.code);
-        return where;
       });
     return _assemble(await query.get());
   });
@@ -68,19 +62,11 @@ class LocalDeadlineRepository implements DeadlineRepository {
     final query =
         _db.select(_deadlines).join([
           innerJoin(_companies, _companies.id.equalsExp(_deadlines.companyId)),
-          innerJoin(
-            _modules,
-            _modules.companyId.equalsExp(_deadlines.companyId) &
-                _modules.moduleType.equalsExp(_deadlines.module),
-          ),
         ])..where(
           _deadlines.deletedAt.isNull() &
               _deadlines.status.equals(DeadlineStatus.active.code) &
               _companies.deletedAt.isNull() &
-              _companies.archivedAt.isNull() &
-              // TODO(RF-EMP-02): prazos de módulo desabilitado somem do painel (C20).
-              _modules.enabled.equals(true) &
-              _modules.deletedAt.isNull(),
+              _companies.archivedAt.isNull(),
         );
     final rows = await query.get();
     return _assemble([for (final r in rows) r.readTable(_deadlines)]);
@@ -102,13 +88,13 @@ class LocalDeadlineRepository implements DeadlineRepository {
       _watch(() => _loadHistory(id))
           .distinct(const ListEquality<Deadline>().equals);
 
-  /// Reexecuta [load] sempre que prazos, lembretes, empresas ou módulos mudam.
+  /// Reexecuta [load] sempre que prazos, lembretes ou empresas mudam.
   /// O SQL precisa ser único no app: o drift reaproveita streams com o mesmo
   /// SQL e variáveis, sem olhar `readsFrom` (D008).
   Stream<T> _watch<T>(Future<T> Function() load) => _db
       .customSelect(
         'SELECT 1 AS deadlines_changed',
-        readsFrom: {_deadlines, _reminders, _companies, _modules},
+        readsFrom: {_deadlines, _reminders, _companies},
       )
       .watch()
       .asyncMap((_) => load());
@@ -194,7 +180,6 @@ class LocalDeadlineRepository implements DeadlineRepository {
                   ..where((c) => c.id.equals(companyId) & c.deletedAt.isNull()))
                 .getSingleOrNull();
         if (company == null) throw CompanyNotFoundException(companyId);
-        await _checkModuleEnabled(companyId, data.module);
         final id = _newId();
         await _insertDeadline(id: id, companyId: companyId, data: data);
         return (await findById(id))!;
@@ -205,7 +190,6 @@ class LocalDeadlineRepository implements DeadlineRepository {
       _db.transaction(() async {
         final current = await _requireLive(id);
         final data = _validated(input);
-        await _checkModuleEnabled(current.companyId, data.module);
         final before = current.toInput();
         if (before == data) return current;
 
@@ -245,7 +229,6 @@ class LocalDeadlineRepository implements DeadlineRepository {
           id: nextId,
           companyId: current.companyId,
           data: DeadlineInput(
-            module: input.module,
             category: input.category,
             authority: input.authority,
             title: input.title,
@@ -418,19 +401,6 @@ class LocalDeadlineRepository implements DeadlineRepository {
     final errors = validateDeadline(data);
     if (errors.isNotEmpty) throw DeadlineValidationException(errors);
     return data;
-  }
-
-  Future<void> _checkModuleEnabled(String companyId, ModuleType module) async {
-    final row =
-        await (_db.select(_modules)..where(
-              (m) =>
-                  m.companyId.equals(companyId) &
-                  m.moduleType.equals(module.code) &
-                  m.enabled.equals(true) &
-                  m.deletedAt.isNull(),
-            ))
-            .getSingleOrNull();
-    if (row == null) throw ModuleNotEnabledException(companyId, module);
   }
 
   void _requireStatus(

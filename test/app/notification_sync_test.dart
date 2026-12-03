@@ -25,7 +25,6 @@ void main() {
   late String alfa;
 
   DeadlineInput input(String title, DateTime due) => DeadlineInput(
-    module: ModuleType.environmental,
     category: DeadlineCategory.license,
     title: title,
     dueDate: due,
@@ -89,6 +88,18 @@ void main() {
     expect(plannedDeadlines(), isEmpty);
 
     final d = await deadlines.seed(alfa, input('Nova', DateTime(2026, 12, 1)));
+    await settle();
+    expect(plannedDeadlines(), {d.id});
+  });
+
+  test('desligar o módulo mantém a notificação do prazo', () async {
+    final d = await deadlines.seed(
+      alfa,
+      input('Licença', DateTime(2026, 12, 1)),
+    );
+    activate();
+    await settle();
+    await companies.update(alfa, const CompanyInput(legalName: 'Alfa'));
     await settle();
     expect(plannedDeadlines(), {d.id});
   });

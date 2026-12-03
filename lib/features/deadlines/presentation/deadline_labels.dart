@@ -65,7 +65,7 @@ String reminderLabel(int days) => days == 0
     ? 'No dia do vencimento'
     : '${_plural(days, 'dia', 'dias')} antes';
 
-/// Título de seção na tela do módulo.
+/// Título de seção na lista de prazos.
 String categoryPluralLabel(DeadlineCategory c) => switch (c) {
   DeadlineCategory.license => 'Licenças',
   DeadlineCategory.labReport => 'Laudos',
@@ -86,35 +86,6 @@ String deadlineFieldMessage(DeadlineFieldError e) =>
         'A nova data deve ser depois do vencimento atual',
       (DeadlineField.dueDate, _) => 'Informe o vencimento',
     };
-
-/// Pior situação dos prazos em aberto de um módulo, com a contagem: vencidos
-/// antes de a vencer. `null` se só há vigentes (ou nada).
-({String label, StatusTone tone})? modulePending(
-  Iterable<Deadline> open,
-  DateTime today,
-) {
-  var overdue = 0;
-  var dueSoon = 0;
-  for (final d in open) {
-    switch (d.situationOn(today)) {
-      case DeadlineSituation.overdue:
-        overdue++;
-      case DeadlineSituation.dueSoon:
-        dueSoon++;
-      case _:
-    }
-  }
-  if (overdue > 0) {
-    return (
-      label: _plural(overdue, 'vencido', 'vencidos'),
-      tone: StatusTone.overdue,
-    );
-  }
-  if (dueSoon > 0) {
-    return (label: '$dueSoon a vencer', tone: StatusTone.dueSoon);
-  }
-  return null;
-}
 
 /// Rótulo do chip de situação.
 String situationLabel(DeadlineSituation s) => switch (s) {

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:normatrack/core/utils/search_text.dart';
 import 'package:normatrack/features/companies/domain/company_repository.dart';
-import 'package:normatrack/features/companies/domain/module_type.dart';
 import 'package:normatrack/features/deadlines/domain/deadline.dart';
 import 'package:normatrack/features/deadlines/domain/deadline_repository.dart';
 import 'package:normatrack/features/deadlines/domain/deadline_status.dart';
@@ -35,20 +34,16 @@ class FakeDeadlineRepository implements DeadlineRepository {
   @override
   Stream<List<Deadline>> watchByCompany(
     String companyId, {
-    ModuleType? module,
     Set<DeadlineStatus> statuses = const {DeadlineStatus.active},
   }) => _watch(
     () => _sorted([
       for (final d in all)
-        if (d.companyId == companyId &&
-            statuses.contains(d.status) &&
-            (module == null || d.module == module))
-          d,
+        if (d.companyId == companyId && statuses.contains(d.status)) d,
     ]),
   );
 
   /// Como o real quando há [companies]: só prazos de empresa viva, não
-  /// arquivada e com o módulo habilitado; reage também a mudanças de empresa.
+  /// arquivada; reage também a mudanças de empresa.
   @override
   Stream<List<Deadline>> watchUpcoming() => _watch(
     () => _sorted([
@@ -74,9 +69,6 @@ class FakeDeadlineRepository implements DeadlineRepository {
     if (companies != null) {
       final company = await companies.findById(companyId);
       if (company == null) throw CompanyNotFoundException(companyId);
-      if (!company.hasModule(data.module)) {
-        throw ModuleNotEnabledException(companyId, data.module);
-      }
     }
     final id = 'd${_nextId++}';
     _deadlines[id] = _build(id, companyId, data);
@@ -126,7 +118,6 @@ class FakeDeadlineRepository implements DeadlineRepository {
       nextId,
       current.companyId,
       DeadlineInput(
-        module: input.module,
         category: input.category,
         authority: input.authority,
         title: input.title,
@@ -219,7 +210,7 @@ class FakeDeadlineRepository implements DeadlineRepository {
     final companies = this.companies;
     if (companies == null) return true;
     for (final c in companies.all) {
-      if (c.id == d.companyId) return !c.isArchived && c.hasModule(d.module);
+      if (c.id == d.companyId) return !c.isArchived;
     }
     return false;
   }
@@ -295,7 +286,7 @@ class FakeDeadlineRepository implements DeadlineRepository {
   }) => Deadline(
     id: id,
     companyId: companyId,
-    module: d.module,
+
     category: d.category,
     authority: d.authority,
     title: d.title,

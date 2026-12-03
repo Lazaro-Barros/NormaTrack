@@ -531,7 +531,6 @@ void main() {
       await deadlines.create(
         c.id,
         DeadlineInput(
-          module: ModuleType.environmental,
           category: DeadlineCategory.license,
           title: 'Licença',
           dueDate: DateTime(2026, 10, 31),

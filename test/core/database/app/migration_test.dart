@@ -14,6 +14,7 @@ import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
+import 'generated/schema_v8.dart' as v8;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -500,6 +501,74 @@ void main() {
         expect(product.authority, 'army');
         expect(product.archivedAt, at);
         expect(await db.select(db.controlledProductMovements).get(), isEmpty);
+      },
+    );
+  });
+  test('migration from v7 to v8 keeps deadlines', () async {
+    const at = '2026-12-03T12:00:00.000Z';
+    const first = v7.DeadlinesData(
+      id: 'first',
+      companyId: 'c',
+      module: 'environmental',
+      category: 'license',
+      authority: 'semace',
+      title: 'Licença',
+      dueDate: '2026-12-31',
+      status: 'renewed',
+      createdAt: at,
+      updatedAt: at,
+    );
+    final next = first.copyWith(
+      id: 'next',
+      module: 'quality_control',
+      status: 'active',
+      dueDate: '2027-12-31',
+      previousDeadlineId: const Value('first'),
+    );
+    const reminder = v7.DeadlineRemindersData(
+      id: 'r',
+      deadlineId: 'next',
+      daysBefore: 30,
+      createdAt: at,
+      updatedAt: at,
+    );
+    await verifier.testWithDataIntegrity(
+      oldVersion: 7,
+      newVersion: 8,
+      createOld: v7.DatabaseAtV7.new,
+      createNew: v8.DatabaseAtV8.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, db) {
+        batch.insert(
+          db.companies,
+          const v7.CompaniesData(
+            id: 'c',
+            legalName: 'Alfa',
+            createdAt: at,
+            updatedAt: at,
+          ),
+        );
+        batch.insertAll(db.deadlines, [first, next]);
+        batch.insert(db.deadlineReminders, reminder);
+      },
+      validateItems: (db) async {
+        expect(
+          (await db.select(db.deadlines).get()).map((r) => r.toJson()),
+          unorderedEquals([
+            for (final old in [first, next]) old.toJson()..remove('module'),
+          ]),
+        );
+        expect(
+          (await db.select(db.deadlineReminders).getSingle()).toJson(),
+          reminder.toJson(),
+        );
+        final columns = await db
+            .customSelect('PRAGMA table_info(deadlines)')
+            .get();
+        expect(
+          columns.map((r) => r.read<String>('name')),
+          isNot(contains('module')),
+        );
       },
     );
   });

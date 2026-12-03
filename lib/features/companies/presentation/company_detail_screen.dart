@@ -14,7 +14,7 @@ import '../../../app/widgets/section_card.dart';
 import '../../../app/widgets/status_text.dart';
 import '../../../core/today.dart';
 import '../../../core/utils/br_documents.dart';
-import '../../deadlines/domain/deadline.dart';
+import '../../deadlines/domain/deadline_summary.dart';
 import '../../deadlines/presentation/deadline_labels.dart';
 import '../../deadlines/presentation/deadline_providers.dart';
 import '../data/local_company_repository.dart' show companyRepositoryProvider;
@@ -76,10 +76,11 @@ class _Detail extends ConsumerWidget {
     void edit() => context.go(AppRoutes.editCompany(company.id));
     final deadlines =
         ref.watch(companyDeadlinesProvider(company.id)).value ?? const [];
+    final counts = SituationCounts.of(deadlines, today);
+    final summary = companyDeadlineSummary(counts);
 
     return Scaffold(
       appBar: AppBar(
-        // TODO(RF-PRZ-05): resumo de situação (pílulas) na faixa.
         title: BandTitle(
           title: company.displayName,
           subtitle: subtitle.isEmpty ? null : subtitle,
@@ -98,7 +99,30 @@ class _Detail extends ConsumerWidget {
           bottom: AppSpacing.xl,
         ),
         children: [
-          _modules(context, deadlines, today, edit),
+          SectionCard(
+            title: 'Prazos',
+            children: [
+              NavRow(
+                leadingIcon: Icons.event_outlined,
+                title: companyDeadlineCountLabel(counts),
+                trailing: summary == null
+                    ? null
+                    : ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.sizeOf(context).width / 3,
+                        ),
+                        child: StatusText(
+                          label: summary.label,
+                          tone: summary.tone,
+                        ),
+                      ),
+                stackTrailing: true,
+                onTap: () => context.go(AppRoutes.deadlines(company.id)),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          _modules(context, edit),
           const SizedBox(height: AppSpacing.lg),
           _authorities(today, edit),
           const SizedBox(height: AppSpacing.lg),
@@ -129,42 +153,19 @@ class _Detail extends ConsumerWidget {
     );
   }
 
-  /// Cada módulo abre a tela dele e mostra a pior situação dos prazos em
-  /// aberto (RF-EMP-03).
-  Widget _modules(
-    BuildContext context,
-    List<Deadline> deadlines,
-    DateTime today,
-    VoidCallback edit,
-  ) {
+  Widget _modules(BuildContext context, VoidCallback edit) {
     final modules = ModuleType.values.where(company.hasModule).toList();
     return SectionCard(
       title: 'Módulos',
       children: [
         for (final module in modules)
-          _moduleRow(context, module, deadlines, today),
+          NavRow(
+            leadingIcon: module.icon,
+            title: module.label,
+            onTap: () => context.go(AppRoutes.module(company.id, module)),
+          ),
         if (modules.isEmpty) NavRow(title: 'Habilitar módulos', onTap: edit),
       ],
-    );
-  }
-
-  Widget _moduleRow(
-    BuildContext context,
-    ModuleType module,
-    List<Deadline> deadlines,
-    DateTime today,
-  ) {
-    final pending = modulePending(
-      deadlines.where((d) => d.module == module),
-      today,
-    );
-    return NavRow(
-      leadingIcon: module.icon,
-      title: module.label,
-      trailing: pending == null
-          ? null
-          : StatusText(label: pending.label, tone: pending.tone),
-      onTap: () => context.go(AppRoutes.module(company.id, module)),
     );
   }
 

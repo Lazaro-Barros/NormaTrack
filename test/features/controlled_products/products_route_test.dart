@@ -21,7 +21,7 @@ void main() {
     expect(find.text('Novo produto'), findsNothing);
   });
 
-  testWidgets('módulo habilitado oferece acesso ao cadastro junto aos prazos', (
+  testWidgets('módulo habilitado oferece acesso ao cadastro de produtos', (
     tester,
   ) async {
     final companies = FakeCompanyRepository();
@@ -40,6 +40,6 @@ void main() {
       ),
     );
     expect(find.text('Produtos cadastrados'), findsOneWidget);
-    expect(find.text('Novo prazo'), findsOneWidget);
+    expect(find.text('Novo prazo'), findsNothing);
   });
 }

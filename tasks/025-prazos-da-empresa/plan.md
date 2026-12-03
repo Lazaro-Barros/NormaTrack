@@ -207,7 +207,7 @@ SectionCard(
 )
 ```
 
-`counts = SituationCounts.of(deadlines, today)`, com `deadlines` do `companyDeadlinesProvider` como hoje. O card aparece sempre, mesmo sem módulos e com a empresa arquivada. As linhas de módulo perdem o `trailing` (não há mais situação de prazo por módulo); remover `modulePending` e o parâmetro `deadlines` de `_modules`/`_moduleRow`.
+`counts = SituationCounts.of(deadlines, today)`, com `deadlines` do `companyDeadlinesProvider` como hoje. Na verificação do passo 2, o resumo misto excedeu a largura do NavRow no teste de 390 px. O usuário aprovou limitar a largura do StatusText ao espaço disponível, mantendo-o à direita e permitindo quebra de linha. O card aparece sempre, mesmo sem módulos e com a empresa arquivada. As linhas de módulo perdem o `trailing` (não há mais situação de prazo por módulo); remover `modulePending` e o parâmetro `deadlines` de `_modules`/`_moduleRow`.
 
 **Prazos da empresa (`company_deadlines_screen.dart`).** `CompanyDeadlinesScreen({required String companyId})` → `CompanyGate` → `_Deadlines(company)`. É a `_Deadlines` de hoje com estas mudanças:
 - `BandTitle(title: 'Prazos', subtitle: company.displayName)`.
@@ -242,7 +242,7 @@ Dentro de `:id`, ao lado de `editar`, `relatorio` e `modulos/:modulo`: `GoRoute(
 
 | Arquivo | Cobre |
 |---|---|
-| `test/core/database/app/migration_test.dart` | gerado para a v8 + teste manual `migration from v7 to v8 keeps deadlines` com `verifier.testWithDataIntegrity(oldVersion: 7, newVersion: 8, …)`. Na v7, inserir uma empresa, um prazo `renewed` (`module: 'environmental'`, `category: 'license'`, `authority: 'semace'`), o ciclo seguinte `active` apontando para ele (`module: 'quality'`), e um lembrete. Na v8, conferir os dois prazos com todos os campos, o `previous_deadline_id`, o lembrete e que `PRAGMA table_info(deadlines)` não tem `module` |
+| `test/core/database/app/migration_test.dart` | gerado para a v8 + teste manual `migration from v7 to v8 keeps deadlines` com `verifier.testWithDataIntegrity(oldVersion: 7, newVersion: 8, …)`. Na v7, inserir uma empresa, um prazo `renewed` (`module: 'environmental'`, `category: 'license'`, `authority: 'semace'`), o ciclo seguinte `active` apontando para ele (`module: 'quality_control'`), e um lembrete. Na v8, conferir os dois prazos com todos os campos, o `previous_deadline_id`, o lembrete e que `PRAGMA table_info(deadlines)` não tem `module` |
 | `test/core/database/schema_test.dart` | sem mudança (deve continuar verde) |
 | `test/features/backup/data/local_backup_service_test.dart` | novo `backup v7 com prazo é migrado para a versão atual`, no padrão do teste v4: `verifier.schemaAt(7)`, `INSERT` em `companies` e em `deadlines` com `module`, `PRAGMA user_version = 7`, `VACUUM INTO`, `inspect` → `schemaVersion` 7, `restore`, `validateDatabaseSchema` e o prazo lido pelo `LocalDeadlineRepository` |
 | `test/features/deadlines/data/local_deadline_repository_test.dart` | remover `module:` dos inputs e os testes de `ModuleNotEnabledException`. Novo: `watchUpcoming` inclui prazo de empresa **sem nenhum módulo** e de módulo desligado; continua sem empresa arquivada nem excluída. Novo: `watchByCompany` devolve prazos de todas as categorias sem filtro. `renew` copia categoria e órgão |
@@ -265,7 +265,7 @@ Para achar todos: `grep -rn "module: \|ModuleNotEnabled\|moduleDeadlines\|module
 - `dart run build_runner build --delete-conflicting-outputs` e `dart run drift_dev make-migrations` sem diferenças pendentes; `git status` mostra `drift_schema_v8.json` e `schema_v8.dart` versionados.
 - `dart format .`, `flutter analyze` e `flutter test` sem erros.
 - `grep -rn "\.module\b" lib/features/deadlines` sem resultados; `rg -n -w "ModuleNotEnabledException" lib test` sem resultados.
-- Em 2026-12-03, o emulador tinha a versão 1.0.3 (schema 5). A preparação da base v7 para o ensaio aguarda confirmação do usuário.
+- Em 2026-12-03, o emulador tinha a versão 1.0.3 (schema 5). O usuário autorizou instalar a 1.0.7 por cima, abrir o app e gerar o backup em schema 7 antes da atualização para v8.
 - No emulador, instalando por cima da versão atual (dados de teste existentes, schema 7):
   - Os prazos continuam lá, agora no card "Prazos" da empresa.
   - O Painel mostra os mesmos vencimentos, mais os de módulos desligados, se houver.

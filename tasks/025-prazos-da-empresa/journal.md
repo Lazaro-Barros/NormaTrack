@@ -79,3 +79,38 @@ Entradas em ordem cronológica, mais recentes no fim. Não apagar entradas antig
 
 **Pendente / dúvidas**
 - O roteiro pressupõe dados existentes em schema 7. Confirmar com o usuário a instalação intermediária da versão 1.0.7 por cima da 1.0.3, seguida de abertura e backup, antes de instalar a versão da task.
+
+## 2026-12-03 — Preparação do Android e migração
+
+**Feito**
+- Com autorização do usuário, instalada a versão 1.0.7 sobre a 1.0.3. A empresa de teste permaneceu cadastrada. O Painel estava vazio e a empresa estava sem módulos.
+- Gerados o schema v8 e o passo de migração. O código persistido de Controle de Qualidade é quality_control. O teste usa esse valor.
+- Atualizada também a instrução do Painel vazio, que ainda mandava cadastrar prazos dentro de um módulo.
+
+## 2026-12-03 — Verificação do card de prazos
+
+**Feito**
+- Build runner e make-migrations geraram o schema 8. A análise passou. Na suíte, a migração v7 → v8 com dois ciclos e um lembrete e a restauração do backup v7 passaram.
+- O teste de Produtos Controlados ainda esperava o botão Novo prazo. Atualizada a expectativa para o fluxo da task.
+
+**Pendente / dúvidas**
+- No teste do card a 390 px, a combinação “1 vencido · 1 a vencer” estourou a Row em 75 px. NavRow oferece espaço ilimitado ao trailing em escala normal. O plano não especifica alternativa. Proposta para aprovação: limitar a largura do StatusText para que o texto quebre à direita, preservando a contagem e os componentes existentes. Passo 2 sem commit.
+
+**Verificação da base Android**
+- O backup pré-atualização está em Download/NormaTrack-task025-v7.ntbackup no emulador. Um receptor de compartilhamento temporário gravou o arquivo localmente. Conferidos no SQLite: integrity_check = ok, user_version = 7, Licenca_v7 com vencimento em 03/12/2026 e cinco lembretes. O emulador segue com o app v7 para o teste de instalação por cima.
+
+## 2026-12-03 — Largura do resumo aprovada
+
+**Decidido**
+- Conforme autorizado, o resumo tem largura limitada no NavRow e pode quebrar linha. Com fonte ampliada, o comportamento de empilhamento do próprio widget continua disponível.
+
+## 2026-12-03 — Passo 2 conferido no emulador
+
+**Feito**
+- `dart format .`, `flutter analyze` e `flutter test` verdes (803 testes). As buscas do plano por `.module` em `lib/features/deadlines` e por `ModuleNotEnabledException` não retornam nada.
+- APK de release instalado por cima da 1.0.7 (schema 7) no emulador. O app abriu sem erro na migração v7 → v8.
+- O Painel mostra Licenca_v7 (vence em 03/12/2027) e o toque abre o detalhe com a faixa só com a empresa. Os dois ciclos (o anterior, renovado, venceu em 03/12/2026) e os cinco lembretes foram preservados.
+- A tela da empresa mostra o card "Prazos" ("1 prazo em aberto") acima dos módulos. A lista "Prazos" tem a seção Licenças, "Em aberto | Encerrados" e "Novo prazo". O Ambiental mostra só Automonitoramento. O Controle de Qualidade mostra o aviso "Produtos e lotes em breve".
+
+**Pendente / dúvidas**
+- No emulador não foram refeitas uma a uma as ações de criar, editar, renovar, concluir, cancelar, reabrir e excluir, nem a restauração do backup v7. Elas ficam cobertas pelos testes de widget e por `restore_integration_test` (backup v7 restaurado em v8).

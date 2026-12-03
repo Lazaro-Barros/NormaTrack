@@ -137,7 +137,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         icon: Icons.space_dashboard_outlined,
         title: 'Nenhum prazo em aberto',
         message:
-            'Cadastre prazos no módulo de uma empresa para acompanhar os '
+            'Cadastre prazos na tela de uma empresa para acompanhar os '
             'vencimentos aqui.',
         actionLabel: 'Ver empresas',
         onAction: () => context.go(AppRoutes.companies),
@@ -208,8 +208,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       statusLead: display.lead,
       statusText: display.text,
       // TODO(RF-PRZ-05): `push` para voltar ao Painel com o filtro (C23).
-      onTap: () =>
-          context.push(AppRoutes.deadline(d.companyId, d.module, d.id)),
+      onTap: () => context.push(AppRoutes.deadline(d.companyId, d.id)),
     );
   }
 

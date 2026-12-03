@@ -50,9 +50,7 @@ class ModuleGate extends StatelessWidget {
           : gateMessage(
               icon: module.icon,
               title: 'Módulo desligado',
-              message:
-                  'Ligue o módulo no cadastro da empresa para ver os '
-                  'prazos.',
+              message: 'Ligue o módulo no cadastro da empresa para usá-lo.',
               actionLabel: 'Editar empresa',
               onAction: () => context.go(AppRoutes.editCompany(companyId)),
             ),

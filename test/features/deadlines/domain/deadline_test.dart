@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:normatrack/features/companies/domain/authority.dart';
-import 'package:normatrack/features/companies/domain/module_type.dart';
 import 'package:normatrack/features/deadlines/domain/deadline.dart';
 import 'package:normatrack/features/deadlines/domain/deadline_category.dart';
 import 'package:normatrack/features/deadlines/domain/deadline_status.dart';
@@ -15,7 +14,7 @@ void main() {
   }) => Deadline(
     id: 'd1',
     companyId: 'c1',
-    module: ModuleType.environmental,
+
     category: DeadlineCategory.license,
     authority: Authority.semace,
     title: 'Licença de Operação',
@@ -111,7 +110,6 @@ void main() {
     expect(
       deadline().toInput(),
       DeadlineInput(
-        module: ModuleType.environmental,
         category: DeadlineCategory.license,
         authority: Authority.semace,
         title: 'Licença de Operação',

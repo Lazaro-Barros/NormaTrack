@@ -229,16 +229,15 @@ void main() {
     expect(find.widgetWithText(BandTitle, 'Editar empresa'), findsOne);
   });
 
-  group('pendências por módulo', () {
+  group('prazos da empresa', () {
     Future<void> pumpWith(WidgetTester tester, List<DateTime> dueDates) async {
       final repo = FakeCompanyRepository(now: testNow);
-      final company = await repo.seed(alfa);
+      final company = await repo.seed(const CompanyInput(legalName: 'Alfa'));
       final deadlines = FakeDeadlineRepository(now: testNow, companies: repo);
       for (final (i, due) in dueDates.indexed) {
         await deadlines.seed(
           company.id,
           DeadlineInput(
-            module: ModuleType.environmental,
             category: DeadlineCategory.license,
             title: 'Licença $i',
             dueDate: due,
@@ -254,9 +253,26 @@ void main() {
     }
 
     testWidgets('vencido tem prioridade sobre a vencer', (tester) async {
+      await pumpWith(tester, [
+        DateTime(2026, 9, 26),
+        DateTime(2026, 10, 31),
+        DateTime(2028, 1, 1),
+      ]);
+      expect(find.text('3 prazos em aberto'), findsOneWidget);
+      expect(find.text('1 vencido · 1 a vencer'), findsOneWidget);
+    });
+
+    testWidgets('card vazio sem módulos', (tester) async {
+      await pumpWith(tester, []);
+      expect(find.text('Nenhum prazo em aberto'), findsOneWidget);
+    });
+
+    testWidgets('resumo completo com fonte ampliada', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await pumpWith(tester, [DateTime(2026, 9, 26), DateTime(2026, 10, 31)]);
-      expect(find.text('1 vencido'), findsOneWidget);
-      expect(find.textContaining('a vencer'), findsNothing);
+      expect(find.text('1 vencido · 1 a vencer'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('só a vencer', (tester) async {
@@ -264,16 +280,16 @@ void main() {
       expect(find.text('2 a vencer'), findsOneWidget);
     });
 
-    testWidgets('só vigentes não mostram nada; tocar abre o módulo', (
+    testWidgets('só vigentes não mostram nada; tocar abre os prazos', (
       tester,
     ) async {
       await pumpWith(tester, [DateTime(2028, 3, 15)]);
       expect(find.textContaining('vencid'), findsNothing);
       expect(find.textContaining('a vencer'), findsNothing);
 
-      await tester.tap(find.text('Ambiental'));
+      await tester.tap(find.text('1 prazo em aberto'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(BandTitle, 'Ambiental'), findsOne);
+      expect(find.widgetWithText(BandTitle, 'Prazos'), findsOne);
       expect(find.text('Licença 0'), findsOneWidget);
     });
   });

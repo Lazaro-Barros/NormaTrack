@@ -61,12 +61,7 @@ void main() {
     DeadlineCategory category = DeadlineCategory.license,
   }) => deadlines.seed(
     companyId,
-    DeadlineInput(
-      module: ModuleType.environmental,
-      category: category,
-      title: title,
-      dueDate: due,
-    ),
+    DeadlineInput(category: category, title: title, dueDate: due),
   );
 
   Future<void> seedAll() async {
@@ -229,47 +224,52 @@ void main() {
     expect(find.text('Nenhum prazo a vencer'), findsOneWidget);
   });
 
-  testWidgets('arquivada, módulo desligado e encerrados não aparecem', (
-    tester,
-  ) async {
-    await seedAll();
-    final gama = (await companies.seed(
-      const CompanyInput(
-        legalName: 'Gama Bebidas Ltda',
-        enabledModules: {ModuleType.environmental},
-      ),
-    )).id;
-    await seed(gama, 'Licença da Gama', DateTime(2026, 10, 1));
-    await companies.update(
-      gama,
-      const CompanyInput(legalName: 'Gama Bebidas Ltda'),
-    );
-    final delta = (await companies.seed(
-      const CompanyInput(
-        legalName: 'Delta Química Ltda',
-        enabledModules: {ModuleType.environmental},
-      ),
-    )).id;
-    await seed(delta, 'Licença da Delta', DateTime(2026, 10, 2));
-    await companies.archive(delta);
-    final done = await seed(
-      alfa,
-      'Laudo concluído',
-      DateTime(2026, 10, 3),
-      category: DeadlineCategory.labReport,
-    );
-    await deadlines.complete(done.id, completedOn: DateTime(2026, 9, 28));
-    final cancelled = await seed(
-      alfa,
-      'Licença cancelada',
-      DateTime(2026, 9, 1),
-    );
-    await deadlines.cancel(cancelled.id);
+  testWidgets(
+    'módulo desligado mantém prazo, arquivada e encerrados ficam fora',
+    (tester) async {
+      await seedAll();
+      final gama = (await companies.seed(
+        const CompanyInput(
+          legalName: 'Gama Bebidas Ltda',
+          enabledModules: {ModuleType.environmental},
+        ),
+      )).id;
+      await seed(gama, 'Licença da Gama', DateTime(2026, 10, 1));
+      await companies.update(
+        gama,
+        const CompanyInput(legalName: 'Gama Bebidas Ltda'),
+      );
+      final delta = (await companies.seed(
+        const CompanyInput(
+          legalName: 'Delta Química Ltda',
+          enabledModules: {ModuleType.environmental},
+        ),
+      )).id;
+      await seed(delta, 'Licença da Delta', DateTime(2026, 10, 2));
+      await companies.archive(delta);
+      final done = await seed(
+        alfa,
+        'Laudo concluído',
+        DateTime(2026, 10, 3),
+        category: DeadlineCategory.labReport,
+      );
+      await deadlines.complete(done.id, completedOn: DateTime(2026, 9, 28));
+      final cancelled = await seed(
+        alfa,
+        'Licença cancelada',
+        DateTime(2026, 9, 1),
+      );
+      await deadlines.cancel(cancelled.id);
 
-    await pumpDashboard(tester);
-    expect(cardTitles(tester), all);
-    expectCounts(tester, 1, 2, 1);
-  });
+      await pumpDashboard(tester);
+      expect(cardTitles(tester), [
+        all.first,
+        'Licença da Gama',
+        ...all.skip(1),
+      ]);
+      expectCounts(tester, 1, 3, 1);
+    },
+  );
 
   testWidgets('atualiza sozinha ao criar e ao arquivar', (tester) async {
     await seedAll();

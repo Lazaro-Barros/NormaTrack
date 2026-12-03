@@ -12,7 +12,8 @@ import '../features/controlled_products/presentation/product_stock_screen.dart';
 import '../features/deadlines/presentation/dashboard_screen.dart';
 import '../features/deadlines/presentation/deadline_detail_screen.dart';
 import '../features/deadlines/presentation/deadline_form_screen.dart';
-import '../features/deadlines/presentation/module_screen.dart';
+import '../features/companies/presentation/module_screen.dart';
+import '../features/deadlines/presentation/company_deadlines_screen.dart';
 import '../features/measurements/presentation/noise_launch_screen.dart';
 import '../features/measurements/presentation/noise_points_screen.dart';
 import '../features/measurements/domain/measurement_frequency.dart';
@@ -39,12 +40,12 @@ abstract final class AppRoutes {
       '${module(companyId, ModuleType.controlledProducts)}/produtos';
   static String product(String companyId, String productId) =>
       '${products(companyId)}/$productId';
-  static String newDeadline(String companyId, ModuleType module) =>
-      '${AppRoutes.module(companyId, module)}/prazos/novo';
-  static String deadline(String companyId, ModuleType module, String id) =>
-      '${AppRoutes.module(companyId, module)}/prazos/$id';
-  static String editDeadline(String companyId, ModuleType module, String id) =>
-      '${deadline(companyId, module, id)}/editar';
+  static String deadlines(String companyId) => '${company(companyId)}/prazos';
+  static String newDeadline(String companyId) => '${deadlines(companyId)}/novo';
+  static String deadline(String companyId, String id) =>
+      '${deadlines(companyId)}/$id';
+  static String editDeadline(String companyId, String id) =>
+      '${deadline(companyId, id)}/editar';
 
   /// Lançamento de ruídos; [week] abre a semana que contém a data.
   static String noise(String companyId, {DateTime? week}) =>
@@ -151,13 +152,47 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.dashboard}) {
                         ),
                       ),
                       GoRoute(
+                        path: 'prazos',
+                        parentNavigatorKey: rootKey,
+                        builder: (context, state) => CompanyDeadlinesScreen(
+                          companyId: state.pathParameters['id']!,
+                        ),
+                        // `novo` antes de `:prazo`.
+                        routes: [
+                          GoRoute(
+                            path: 'novo',
+                            parentNavigatorKey: rootKey,
+                            builder: (context, state) => DeadlineFormScreen(
+                              companyId: state.pathParameters['id']!,
+                            ),
+                          ),
+                          GoRoute(
+                            path: ':prazo',
+                            parentNavigatorKey: rootKey,
+                            builder: (context, state) => DeadlineDetailScreen(
+                              companyId: state.pathParameters['id']!,
+                              deadlineId: state.pathParameters['prazo']!,
+                            ),
+                            routes: [
+                              GoRoute(
+                                path: 'editar',
+                                parentNavigatorKey: rootKey,
+                                builder: (context, state) => DeadlineFormScreen(
+                                  companyId: state.pathParameters['id']!,
+                                  deadlineId: state.pathParameters['prazo'],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      GoRoute(
                         path: 'modulos/:modulo',
                         parentNavigatorKey: rootKey,
                         builder: (context, state) => ModuleScreen(
                           companyId: state.pathParameters['id']!,
                           slug: state.pathParameters['modulo']!,
                         ),
-                        // `novo` antes de `:prazo`.
                         routes: [
                           GoRoute(
                             path: 'produtos',
@@ -243,34 +278,6 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.dashboard}) {
                                   companyId: state.pathParameters['id']!,
                                   slug: state.pathParameters['modulo']!,
                                   stationId: state.pathParameters['estacao']!,
-                                ),
-                              ),
-                            ],
-                          ),
-                          GoRoute(
-                            path: 'prazos/novo',
-                            parentNavigatorKey: rootKey,
-                            builder: (context, state) => DeadlineFormScreen(
-                              companyId: state.pathParameters['id']!,
-                              slug: state.pathParameters['modulo']!,
-                            ),
-                          ),
-                          GoRoute(
-                            path: 'prazos/:prazo',
-                            parentNavigatorKey: rootKey,
-                            builder: (context, state) => DeadlineDetailScreen(
-                              companyId: state.pathParameters['id']!,
-                              slug: state.pathParameters['modulo']!,
-                              deadlineId: state.pathParameters['prazo']!,
-                            ),
-                            routes: [
-                              GoRoute(
-                                path: 'editar',
-                                parentNavigatorKey: rootKey,
-                                builder: (context, state) => DeadlineFormScreen(
-                                  companyId: state.pathParameters['id']!,
-                                  slug: state.pathParameters['modulo']!,
-                                  deadlineId: state.pathParameters['prazo'],
                                 ),
                               ),
                             ],

@@ -1,21 +1,17 @@
 import '../../companies/domain/company_repository.dart';
-import '../../companies/domain/module_type.dart';
 import 'deadline.dart';
 import 'deadline_status.dart';
 import 'deadline_validation.dart';
 
 abstract interface class DeadlineRepository {
-  /// Não excluídos da empresa, com [statuses] (padrão: só em aberto), do
-  /// módulo se informado. Ordem: vencimento, título (sem acento/caixa), id.
+  /// Não excluídos da empresa, com [statuses] (padrão: só em aberto). Ordem: vencimento, título (sem acento/caixa), id.
   Stream<List<Deadline>> watchByCompany(
     String companyId, {
-    ModuleType? module,
     Set<DeadlineStatus> statuses = const {DeadlineStatus.active},
   });
 
   /// Próximos vencimentos de todas as empresas (RF-PRZ-05): em aberto, não
-  /// excluídos, de empresas não excluídas e não arquivadas, com o módulo
-  /// habilitado. Mesma ordem de [watchByCompany].
+  /// excluídos, de empresas não excluídas e não arquivadas. Mesma ordem de [watchByCompany].
   Stream<List<Deadline>> watchUpcoming();
 
   /// `null` se não existe ou está excluído.
@@ -27,12 +23,11 @@ abstract interface class DeadlineRepository {
   /// mais antigo. Vazio se [id] não existe ou está excluído.
   Stream<List<Deadline>> watchHistory(String id);
 
-  /// Lança [DeadlineValidationException], [CompanyNotFoundException] ou
-  /// [ModuleNotEnabledException].
+  /// Lança [DeadlineValidationException] ou [CompanyNotFoundException].
   Future<Deadline> create(String companyId, DeadlineInput input);
 
   /// Qualquer status; não muda o status. Lança [DeadlineValidationException],
-  /// [DeadlineNotFoundException] ou [ModuleNotEnabledException].
+  /// [DeadlineNotFoundException].
   Future<Deadline> update(String id, DeadlineInput input);
 
   /// Fecha o ciclo e abre o próximo (RF-PRZ-04). Só em aberto. Lança
@@ -79,16 +74,6 @@ final class DeadlineNotFoundException extends DeadlineException {
 
   @override
   String toString() => 'DeadlineNotFoundException($id)';
-}
-
-final class ModuleNotEnabledException extends DeadlineException {
-  const ModuleNotEnabledException(this.companyId, this.module);
-
-  final String companyId;
-  final ModuleType module;
-
-  @override
-  String toString() => 'ModuleNotEnabledException($companyId, ${module.code})';
 }
 
 final class InvalidDeadlineTransitionException extends DeadlineException {

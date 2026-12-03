@@ -30,7 +30,6 @@ void main() {
     report = await deadlines.seed(
       alfa.id,
       DeadlineInput(
-        module: ModuleType.environmental,
         category: DeadlineCategory.labReport,
         title: 'Laudo da ETE',
         dueDate: DateTime(2026, 10, 11),

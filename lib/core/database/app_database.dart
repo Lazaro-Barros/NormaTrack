@@ -33,7 +33,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   /// Versão do schema deste app. Backups com versão maior são recusados.
-  static const currentSchemaVersion = 7;
+  static const currentSchemaVersion = 8;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -90,6 +90,10 @@ class AppDatabase extends _$AppDatabase {
       // Task 024: diário de movimentações de estoque.
       from6To7: (m, schema) async {
         await m.createTable(schema.controlledProductMovements);
+      },
+      // Task 025: prazo sem módulo.
+      from7To8: (m, schema) async {
+        await m.dropColumn(schema.deadlines, 'module');
       },
     ),
     beforeOpen: (details) async {

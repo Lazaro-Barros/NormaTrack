@@ -2464,15 +2464,6 @@ class $DeadlinesTable extends Deadlines
       'REFERENCES companies (id)',
     ),
   );
-  static const VerificationMeta _moduleMeta = const VerificationMeta('module');
-  @override
-  late final GeneratedColumn<String> module = GeneratedColumn<String>(
-    'module',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
   static const VerificationMeta _categoryMeta = const VerificationMeta(
     'category',
   );
@@ -2552,7 +2543,6 @@ class $DeadlinesTable extends Deadlines
     updatedAt,
     deletedAt,
     companyId,
-    module,
     category,
     authority,
     title,
@@ -2607,14 +2597,6 @@ class $DeadlinesTable extends Deadlines
       );
     } else if (isInserting) {
       context.missing(_companyIdMeta);
-    }
-    if (data.containsKey('module')) {
-      context.handle(
-        _moduleMeta,
-        module.isAcceptableOrUnknown(data['module']!, _moduleMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_moduleMeta);
     }
     if (data.containsKey('category')) {
       context.handle(
@@ -2684,10 +2666,6 @@ class $DeadlinesTable extends Deadlines
         DriftSqlType.string,
         data['${effectivePrefix}company_id'],
       )!,
-      module: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}module'],
-      )!,
       category: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}category'],
@@ -2743,9 +2721,6 @@ class DeadlineRow extends DataClass implements Insertable<DeadlineRow> {
   final DateTime? deletedAt;
   final String companyId;
 
-  /// `ModuleType.code`.
-  final String module;
-
   /// `DeadlineCategory.code`.
   final String category;
 
@@ -2764,7 +2739,6 @@ class DeadlineRow extends DataClass implements Insertable<DeadlineRow> {
     required this.updatedAt,
     this.deletedAt,
     required this.companyId,
-    required this.module,
     required this.category,
     this.authority,
     required this.title,
@@ -2783,7 +2757,6 @@ class DeadlineRow extends DataClass implements Insertable<DeadlineRow> {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
     }
     map['company_id'] = Variable<String>(companyId);
-    map['module'] = Variable<String>(module);
     map['category'] = Variable<String>(category);
     if (!nullToAbsent || authority != null) {
       map['authority'] = Variable<String>(authority);
@@ -2815,7 +2788,6 @@ class DeadlineRow extends DataClass implements Insertable<DeadlineRow> {
           ? const Value.absent()
           : Value(deletedAt),
       companyId: Value(companyId),
-      module: Value(module),
       category: Value(category),
       authority: authority == null && nullToAbsent
           ? const Value.absent()
@@ -2843,7 +2815,6 @@ class DeadlineRow extends DataClass implements Insertable<DeadlineRow> {
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
       companyId: serializer.fromJson<String>(json['companyId']),
-      module: serializer.fromJson<String>(json['module']),
       category: serializer.fromJson<String>(json['category']),
       authority: serializer.fromJson<String?>(json['authority']),
       title: serializer.fromJson<String>(json['title']),
@@ -2864,7 +2835,6 @@ class DeadlineRow extends DataClass implements Insertable<DeadlineRow> {
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
       'companyId': serializer.toJson<String>(companyId),
-      'module': serializer.toJson<String>(module),
       'category': serializer.toJson<String>(category),
       'authority': serializer.toJson<String?>(authority),
       'title': serializer.toJson<String>(title),
@@ -2881,7 +2851,6 @@ class DeadlineRow extends DataClass implements Insertable<DeadlineRow> {
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
     String? companyId,
-    String? module,
     String? category,
     Value<String?> authority = const Value.absent(),
     String? title,
@@ -2895,7 +2864,6 @@ class DeadlineRow extends DataClass implements Insertable<DeadlineRow> {
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     companyId: companyId ?? this.companyId,
-    module: module ?? this.module,
     category: category ?? this.category,
     authority: authority.present ? authority.value : this.authority,
     title: title ?? this.title,
@@ -2913,7 +2881,6 @@ class DeadlineRow extends DataClass implements Insertable<DeadlineRow> {
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       companyId: data.companyId.present ? data.companyId.value : this.companyId,
-      module: data.module.present ? data.module.value : this.module,
       category: data.category.present ? data.category.value : this.category,
       authority: data.authority.present ? data.authority.value : this.authority,
       title: data.title.present ? data.title.value : this.title,
@@ -2936,7 +2903,6 @@ class DeadlineRow extends DataClass implements Insertable<DeadlineRow> {
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('companyId: $companyId, ')
-          ..write('module: $module, ')
           ..write('category: $category, ')
           ..write('authority: $authority, ')
           ..write('title: $title, ')
@@ -2955,7 +2921,6 @@ class DeadlineRow extends DataClass implements Insertable<DeadlineRow> {
     updatedAt,
     deletedAt,
     companyId,
-    module,
     category,
     authority,
     title,
@@ -2973,7 +2938,6 @@ class DeadlineRow extends DataClass implements Insertable<DeadlineRow> {
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt &&
           other.companyId == this.companyId &&
-          other.module == this.module &&
           other.category == this.category &&
           other.authority == this.authority &&
           other.title == this.title &&
@@ -2989,7 +2953,6 @@ class DeadlinesCompanion extends UpdateCompanion<DeadlineRow> {
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
   final Value<String> companyId;
-  final Value<String> module;
   final Value<String> category;
   final Value<String?> authority;
   final Value<String> title;
@@ -3004,7 +2967,6 @@ class DeadlinesCompanion extends UpdateCompanion<DeadlineRow> {
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
     this.companyId = const Value.absent(),
-    this.module = const Value.absent(),
     this.category = const Value.absent(),
     this.authority = const Value.absent(),
     this.title = const Value.absent(),
@@ -3020,7 +2982,6 @@ class DeadlinesCompanion extends UpdateCompanion<DeadlineRow> {
     required DateTime updatedAt,
     this.deletedAt = const Value.absent(),
     required String companyId,
-    required String module,
     required String category,
     this.authority = const Value.absent(),
     required String title,
@@ -3033,7 +2994,6 @@ class DeadlinesCompanion extends UpdateCompanion<DeadlineRow> {
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt),
        companyId = Value(companyId),
-       module = Value(module),
        category = Value(category),
        title = Value(title),
        dueDate = Value(dueDate),
@@ -3044,7 +3004,6 @@ class DeadlinesCompanion extends UpdateCompanion<DeadlineRow> {
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
     Expression<String>? companyId,
-    Expression<String>? module,
     Expression<String>? category,
     Expression<String>? authority,
     Expression<String>? title,
@@ -3060,7 +3019,6 @@ class DeadlinesCompanion extends UpdateCompanion<DeadlineRow> {
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
       if (companyId != null) 'company_id': companyId,
-      if (module != null) 'module': module,
       if (category != null) 'category': category,
       if (authority != null) 'authority': authority,
       if (title != null) 'title': title,
@@ -3079,7 +3037,6 @@ class DeadlinesCompanion extends UpdateCompanion<DeadlineRow> {
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
     Value<String>? companyId,
-    Value<String>? module,
     Value<String>? category,
     Value<String?>? authority,
     Value<String>? title,
@@ -3095,7 +3052,6 @@ class DeadlinesCompanion extends UpdateCompanion<DeadlineRow> {
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
       companyId: companyId ?? this.companyId,
-      module: module ?? this.module,
       category: category ?? this.category,
       authority: authority ?? this.authority,
       title: title ?? this.title,
@@ -3124,9 +3080,6 @@ class DeadlinesCompanion extends UpdateCompanion<DeadlineRow> {
     }
     if (companyId.present) {
       map['company_id'] = Variable<String>(companyId.value);
-    }
-    if (module.present) {
-      map['module'] = Variable<String>(module.value);
     }
     if (category.present) {
       map['category'] = Variable<String>(category.value);
@@ -3167,7 +3120,6 @@ class DeadlinesCompanion extends UpdateCompanion<DeadlineRow> {
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('companyId: $companyId, ')
-          ..write('module: $module, ')
           ..write('category: $category, ')
           ..write('authority: $authority, ')
           ..write('title: $title, ')
@@ -9411,7 +9363,6 @@ typedef $$DeadlinesTableCreateCompanionBuilder = DeadlinesCompanion Function({
   required DateTime updatedAt,
   Value<DateTime?> deletedAt,
   required String companyId,
-  required String module,
   required String category,
   Value<String?> authority,
   required String title,
@@ -9427,7 +9378,6 @@ typedef $$DeadlinesTableUpdateCompanionBuilder = DeadlinesCompanion Function({
   Value<DateTime> updatedAt,
   Value<DateTime?> deletedAt,
   Value<String> companyId,
-  Value<String> module,
   Value<String> category,
   Value<String?> authority,
   Value<String> title,
@@ -9525,11 +9475,6 @@ class $$DeadlinesTableFilterComposer
 
   ColumnFilters<DateTime> get deletedAt => $composableBuilder(
     column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get module => $composableBuilder(
-    column: $table.module,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9666,11 +9611,6 @@ class $$DeadlinesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get module => $composableBuilder(
-    column: $table.module,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get category => $composableBuilder(
     column: $table.category,
     builder: (column) => ColumnOrderings(column),
@@ -9768,9 +9708,6 @@ class $$DeadlinesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
-
-  GeneratedColumn<String> get module =>
-      $composableBuilder(column: $table.module, builder: (column) => column);
 
   GeneratedColumn<String> get category =>
       $composableBuilder(column: $table.category, builder: (column) => column);
@@ -9903,7 +9840,6 @@ class $$DeadlinesTableTableManager
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<String> companyId = const Value.absent(),
-                Value<String> module = const Value.absent(),
                 Value<String> category = const Value.absent(),
                 Value<String?> authority = const Value.absent(),
                 Value<String> title = const Value.absent(),
@@ -9918,7 +9854,6 @@ class $$DeadlinesTableTableManager
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
                 companyId: companyId,
-                module: module,
                 category: category,
                 authority: authority,
                 title: title,
@@ -9935,7 +9870,6 @@ class $$DeadlinesTableTableManager
                 required DateTime updatedAt,
                 Value<DateTime?> deletedAt = const Value.absent(),
                 required String companyId,
-                required String module,
                 required String category,
                 Value<String?> authority = const Value.absent(),
                 required String title,
@@ -9950,7 +9884,6 @@ class $$DeadlinesTableTableManager
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
                 companyId: companyId,
-                module: module,
                 category: category,
                 authority: authority,
                 title: title,

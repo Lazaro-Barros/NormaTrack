@@ -2,7 +2,6 @@ import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 
 import '../../companies/domain/authority.dart';
-import '../../companies/domain/module_type.dart';
 import 'deadline_category.dart';
 import 'deadline_status.dart';
 
@@ -16,7 +15,6 @@ DateTime reminderDate(DateTime dueDate, int daysBefore) =>
 @immutable
 class DeadlineInput {
   const DeadlineInput({
-    required this.module,
     required this.category,
     this.authority,
     required this.title,
@@ -24,9 +22,6 @@ class DeadlineInput {
     this.reminderDays,
   });
 
-  final ModuleType module;
-
-  // TODO(RF-PRZ-01): categorias permitidas por módulo (C20).
   final DeadlineCategory category;
   final Authority? authority;
   final String title;
@@ -40,7 +35,6 @@ class DeadlineInput {
   @override
   bool operator ==(Object other) =>
       other is DeadlineInput &&
-      other.module == module &&
       other.category == category &&
       other.authority == authority &&
       other.title == title &&
@@ -49,7 +43,6 @@ class DeadlineInput {
 
   @override
   int get hashCode => Object.hash(
-    module,
     category,
     authority,
     title,
@@ -59,7 +52,7 @@ class DeadlineInput {
 
   @override
   String toString() =>
-      'DeadlineInput(${module.code}, ${category.code}, $title, $dueDate, '
+      'DeadlineInput(${category.code}, $title, $dueDate, '
       '$reminderDays)';
 }
 
@@ -73,7 +66,6 @@ class Deadline {
   Deadline({
     required this.id,
     required this.companyId,
-    required this.module,
     required this.category,
     this.authority,
     required this.title,
@@ -89,7 +81,6 @@ class Deadline {
 
   final String id;
   final String companyId;
-  final ModuleType module;
   final DeadlineCategory category;
   final Authority? authority;
   final String title;
@@ -152,7 +143,6 @@ class Deadline {
 
   /// Para editar: `toInput()` → alterar → `update()`.
   DeadlineInput toInput() => DeadlineInput(
-    module: module,
     category: category,
     authority: authority,
     title: title,

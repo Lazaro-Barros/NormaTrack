@@ -141,7 +141,6 @@ void main() {
         final licenca = await deadlines().create(
           alfa,
           DeadlineInput(
-            module: ModuleType.environmental,
             category: DeadlineCategory.license,
             title: 'Licença de operação',
             dueDate: DateTime.utc(2026, 12, 1),
@@ -388,6 +387,36 @@ void main() {
         await current.select(current.measurementParameters).get(),
         isEmpty,
       );
+    });
+
+    test('backup v7 com prazo e lembrete é restaurado', () async {
+      const at = '2026-12-03T12:00:00.000Z';
+      final schema = await SchemaVerifier(GeneratedHelper()).schemaAt(7);
+      final staging = await service.stagingPath();
+      schema.rawDatabase
+        ..execute(
+          "INSERT INTO companies (id,created_at,updated_at,legal_name) VALUES ('c', ?, ?, 'Alfa')",
+          [at, at],
+        )
+        ..execute(
+          "INSERT INTO deadlines (id,created_at,updated_at,company_id,module,category,title,due_date,status) VALUES ('d', ?, ?, 'c','quality_control','license','Licença','2027-03-31','active')",
+          [at, at],
+        )
+        ..execute(
+          "INSERT INTO deadline_reminders (id,created_at,updated_at,deadline_id,days_before) VALUES ('r', ?, ?, 'd',30)",
+          [at, at],
+        )
+        ..execute('PRAGMA user_version = 7')
+        ..execute('VACUUM INTO ?', [staging])
+        ..close();
+      expect((await service.inspect(staging)).schemaVersion, 7);
+      await service.restore(staging);
+      await current.validateDatabaseSchema();
+      final restored = (await deadlines().findById('d'))!;
+      expect(restored.title, 'Licença');
+      expect(restored.companyId, 'c');
+      expect(restored.dueDate, DateTime(2027, 3, 31));
+      expect(restored.reminderDays, [30]);
     });
 
     test('backup v3 com medições faz ida e volta', () async {

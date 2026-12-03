@@ -114,3 +114,21 @@ Entradas em ordem cronológica, mais recentes no fim. Não apagar entradas antig
 
 **Pendente / dúvidas**
 - No emulador não foram refeitas uma a uma as ações de criar, editar, renovar, concluir, cancelar, reabrir e excluir, nem a restauração do backup v7. Elas ficam cobertas pelos testes de widget e por `restore_integration_test` (backup v7 restaurado em v8).
+
+## 2026-12-03 — Docs e fechamento
+
+**Feito**
+- `docs/03-dominio.md`: `Deadline` sem `module` no diagrama, regra "Prazo da empresa" e "Próximos vencimentos" sem depender de módulo.
+- `docs/07-design-system.md`: linha Empresa com a seção "Prazos", linha nova "Prazos da empresa", linha Módulo só com os lançamentos e o aviso do Controle de Qualidade, faixa do detalhe só com a empresa.
+- Wireframes: `PrazosEmpresa.dc.html` novo, copiado da parte de prazos do `ModuloAmbiental` e organizado em Licenças, Laudos e Manutenções. `ModuloAmbiental` ficou sem o segmentado, os prazos e o FAB. `EmpresaDetalhe` ganhou a seção "Prazos", e as linhas de módulo perderam o subtítulo, como no app. `PrazoDetalhe` mostra só a empresa na faixa. O "voltar" de `PrazoDetalhe`, `PrazoForm` e `PrazoLembrete` aponta para `PrazosEmpresa`. Os quatro foram conferidos no navegador.
+- `docs/decisoes.md`: D020. `docs/06-perguntas-em-aberto.md`: C20 marcada como implementada. `docs/05-roadmap.md`: item de módulos aponta para esta task.
+- Critérios de aceite marcados. Status → concluída.
+
+**Como verificar**
+- `flutter test` (migração v7 → v8, restauração do backup v7, telas e rotas novas) e, no aparelho, instalar por cima de uma versão com schema 7: os prazos aparecem no card "Prazos" da empresa e no Painel.
+
+**Pendente / dúvidas**
+- O canvas dos wireframes no Claude (link em `docs/07-design-system.md`) não foi republicado. Ele ainda mostra o layout antigo até ser atualizado.
+- C20 segue com duas suposições sem confirmação da cliente: a nova data de uma renovação é posterior à anterior, e excluir o ciclo atual reabre o anterior.
+
+**Refs:** commit ee11e16 · [D020](../../docs/decisoes.md#d020--prazos-da-empresa-sem-módulo)

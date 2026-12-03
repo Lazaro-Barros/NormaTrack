@@ -170,3 +170,12 @@ O app não vai para a Play Store. O APK `arm64-v8a` é assinado com uma **keysto
 - *Por quê:* um único usuário final, sem custo de conta de desenvolvedor, e a atualização acontece dentro do app, sem outro aplicativo a instalar. O repositório público dispensa embutir um token no app.
 - *Regras:* só se oferece release com versão **maior** que a instalada; manifesto com versão fora de `X.Y.Z` ou sem nome de `.apk` é ignorado; o SHA-256 é conferido quando existe; o `versionCode` sobe a cada release. A keystore não pode se perder: mudar de assinatura obriga desinstalar o app e perde os dados locais.
 - *Descartado:* Firebase App Distribution (exige o app Firebase App Tester e conta Google); download próprio com `open_filex` (mais código para o mesmo resultado); token do GitHub embutido (inseguro); atualização silenciosa (o Android não permite fora da Play Store); a API `api.github.com/.../releases/latest`, usada até a 1.0.5 (limite de 60 consultas por hora por IP sem token, que se esgota em rede móvel com IP compartilhado: o usuário recebeu "O GitHub limitou as consultas" em 2026-12-03).
+
+## D020 — Prazos da empresa, sem módulo
+
+**Status:** aceita · 2026-12-03 (task 025)
+
+O prazo pertence à **empresa**, não a um módulo. O campo `module` de `Deadline` foi removido (migração v7 → v8). O prazo é classificado pela categoria (licença, laudo, manutenção) e pelo órgão (`authority`). A tela da empresa tem a seção "Prazos", fora dos módulos, que abre "Prazos da empresa" (`/empresas/:id/prazos`). Os módulos mostram só os lançamentos. O Painel e as notificações consideram todo prazo em aberto de empresa não arquivada nem excluída, sem cruzar com os módulos habilitados.
+
+- *Por quê:* o prazo é da empresa diante de um órgão. O módulo só confundia e fazia o Controle de Qualidade mostrar "Novo prazo" com licença, laudo e manutenção, que a cliente não descreveu para esse módulo (RF-QUA-01..07). Substitui as suposições da C20 sobre "qualquer categoria em qualquer módulo" e "prazo de módulo desabilitado some do Painel".
+- *Descartado:* manter `module` opcional para uma ligação futura; agrupar ou filtrar a lista por órgão; esconder o Controle de Qualidade até a Fase 4 (ele mostra um aviso).

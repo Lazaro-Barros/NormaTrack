@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| **Status** | em andamento |
+| **Status** | concluída |
 | **Fase** | 1 ([roadmap](../../docs/05-roadmap.md)); revisão do que foi entregue nas tasks 006 a 010 |
 | **Requisitos** | RF-PRZ-01/05, RF-EMP-02/03, RF-AMB-01/05/06, RF-PCT-01 |
 | **Depende de** | 006, 007, 008, 009, 010 (todas concluídas) |
-| **Wireframe** | [EmpresaDetalhe](../../docs/design/wireframes/EmpresaDetalhe.dc.html), [ModuloAmbiental](../../docs/design/wireframes/ModuloAmbiental.dc.html), [PrazoDetalhe](../../docs/design/wireframes/PrazoDetalhe.dc.html) (a atualizar) |
+| **Wireframe** | [EmpresaDetalhe](../../docs/design/wireframes/EmpresaDetalhe.dc.html), [ModuloAmbiental](../../docs/design/wireframes/ModuloAmbiental.dc.html), [PrazoDetalhe](../../docs/design/wireframes/PrazoDetalhe.dc.html), [PrazosEmpresa](../../docs/design/wireframes/PrazosEmpresa.dc.html) |
 
 ## Objetivo
 
@@ -35,14 +35,14 @@ Usando o app, o usuário percebeu que os prazos não têm relação com os módu
 
 ## Critérios de aceite
 
-- [ ] `Deadline` não tem mais o campo módulo. A migração v7 → v8 preserva todos os prazos, lembretes e ciclos de renovação, e tem teste.
-- [ ] Um backup `.ntbackup` gerado na versão anterior (schema 7) é restaurado sem perder prazos.
-- [ ] A tela da empresa tem a entrada "Prazos" fora dos módulos, com o resumo da situação, mesmo sem nenhum módulo habilitado.
-- [ ] A lista de prazos da empresa mantém categorias, "Em aberto | Encerrados", criação, edição, detalhe, renovação, conclusão, cancelamento e exclusão.
-- [ ] Nenhuma tela de módulo mostra prazos. O Controle de Qualidade mostra um estado vazio.
-- [ ] O Painel e as notificações mostram os prazos em aberto de empresas ativas, sem depender de módulo habilitado. Tocar num prazo do Painel ou numa notificação abre o detalhe na rota nova.
-- [ ] Docs e wireframes atualizados, com a decisão registrada e a C20 revista.
-- [ ] `dart format .`, `flutter analyze` e `flutter test` sem erros
+- [x] `Deadline` não tem mais o campo módulo. A migração v7 → v8 preserva todos os prazos, lembretes e ciclos de renovação, e tem teste.
+- [x] Um backup `.ntbackup` gerado na versão anterior (schema 7) é restaurado sem perder prazos.
+- [x] A tela da empresa tem a entrada "Prazos" fora dos módulos, com o resumo da situação, mesmo sem nenhum módulo habilitado.
+- [x] A lista de prazos da empresa mantém categorias, "Em aberto | Encerrados", criação, edição, detalhe, renovação, conclusão, cancelamento e exclusão.
+- [x] Nenhuma tela de módulo mostra prazos. O Controle de Qualidade mostra um estado vazio.
+- [x] O Painel e as notificações mostram os prazos em aberto de empresas ativas, sem depender de módulo habilitado. Tocar num prazo do Painel ou numa notificação abre o detalhe na rota nova.
+- [x] Docs e wireframes atualizados, com a decisão registrada e a C20 revista.
+- [x] `dart format .`, `flutter analyze` e `flutter test` sem erros
 
 ## Links
 

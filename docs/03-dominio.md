@@ -93,7 +93,6 @@ erDiagram
         bool enabled
     }
     Deadline {
-        string module "ModuleType"
         string category "license | lab_report | maintenance"
         string authority "Authority (ver D007) | null"
         string title
@@ -178,7 +177,8 @@ erDiagram
 - **Situação de um prazo** é derivada de `dueDate`, do maior lembrete e do estado, em relação à data atual. Em aberto: *vigente* → *a vencer* (do primeiro alerta até o dia do vencimento, inclusive) → *vencido* (a partir do dia seguinte). Fechado: *renovado*, *concluído* ou *cancelado*.
 - **Renovar** cria um novo `Deadline` com a nova data, apontando para o anterior, e marca o anterior como `renewed`. A nova data é posterior à anterior (C20). Excluir o ciclo em aberto desfaz a renovação: o anterior volta a `active` (C20).
 - **Concluir** vale para laudo e manutenção (RF-AMB-06): estado `completed` com `completedOn`. Concluído e cancelado podem ser reabertos.
-- **Próximos vencimentos** (RF-PRZ-05): prazos em aberto de empresas não arquivadas, com o módulo habilitado (C20).
+- **Prazo da empresa** (D020): o prazo pertence à empresa, não a um módulo. É classificado pela categoria e pelo órgão (`authority`), e aparece mesmo sem nenhum módulo habilitado.
+- **Próximos vencimentos** (RF-PRZ-05): prazos em aberto de empresas não arquivadas nem excluídas, sem depender de módulo habilitado (D020).
 - **Medições** (task 013, [D015](decisoes.md#d015--medições-genéricas-por-período)): um parâmetro pertence a uma empresa e a um contexto (`noise`, `waste`, `effluent`, `water`), com frequência própria (nos de estação, a da estação). O período é identificado pela data de início: o próprio dia (diária), a segunda-feira da semana ISO (semanal), o dia 1 ou 16 (quinzenal, suposição C8) ou o dia 1 (mensal). Uma medição viva por parâmetro e período. Sem valor, a justificativa é obrigatória ("sem medição no período", C26). Período futuro não aceita lançamento; passado e atual podem ser lançados, editados ou apagados. Limites mínimo e máximo opcionais, estritos (igual ao limite está dentro). Mudar a frequência de um parâmetro com medições é recusado.
 - **Pendências de lançamento** (C26) são **calculadas**: para cada empresa, contexto e frequência, do período de início do parâmetro até o período atual, um período é pendente se algum parâmetro não arquivado que já cobrava não tem medição (valor ou justificativa). O período atual é "A lançar"; os anteriores, "Atrasado". Parâmetro arquivado não cobra (nem o passado); empresa arquivada, excluída ou com o módulo desligado não aparece. Excluir a empresa exclui logicamente os parâmetros e as medições.
 - **Resíduos** (task 016, [D016](decisoes.md#d016--resíduos-na-base-de-medições)): cada tipo de resíduo é um parâmetro do contexto `waste`, com classe obrigatória (Classe I = perigosos, II-A, II-B; C7), unidade kg, frequência semanal ou mensal e sem limites. O lançamento de um tipo num período tem a quantidade **gerada** (`value`) e a **armazenada** (`stored`), as duas obrigatórias juntas e não negativas (0 vale), ou "sem medição" com justificativa. As duas são só digitadas, sem cálculo entre elas; o campo “Armazenada” registra o total informado do que ficou no depósito mais o que entrou no período (C29). O relatório exporta esse valor por lançamento. O preenchimento dos registros antigos precisa ser confirmado antes de qualquer recálculo ou consolidação entre períodos. Nome do tipo único na empresa, mesmo em classes diferentes. Tipos semanais e mensais cobram em separado (uma linha por frequência no módulo e no Painel).

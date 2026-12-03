@@ -23,3 +23,25 @@ Entradas em ordem cronológica, mais recentes no fim. Não apagar entradas antig
 - O que a faixa do detalhe mostra no lugar de "Empresa · Módulo": só a empresa, ou "Empresa · Órgão".
 - Texto do estado vazio do Controle de Qualidade, e se Produtos Controlados sem produtos precisa de um estado vazio novo.
 - A migração precisa descartar a coluna com `TableMigration` do drift (SQLite) e o teste deve usar o schema v7 salvo. Confirmar no plano como as tasks anteriores testaram migração.
+
+## 2026-12-03 — Refinamento: entrada "Prazos" na tela da empresa
+
+**Decidido**
+- A entrada "Prazos" é um **card com resumo** no topo da tela da empresa, acima dos módulos (usuário). O card mostra a contagem por situação (ex.: "2 a vencer · 1 vencido") e abre a lista de prazos da empresa. Alternativa descartada: uma `NavRow` acima dos módulos.
+
+## 2026-12-03 — Refinamento: agrupamento da lista de prazos
+
+**Decidido**
+- A lista de prazos da empresa continua agrupada **por categoria** (Licenças, Laudos, Manutenções), como na tela de módulo de hoje (usuário). **Sem filtro por órgão** nesta task. Alternativas descartadas: seções por órgão (prazo sem órgão cairia em "Sem órgão") e filtro por órgão (a lista de uma empresa é curta).
+
+## 2026-12-03 — Refinamento: faixa do detalhe do prazo
+
+**Decidido**
+- A faixa do detalhe do prazo mostra **só o nome da empresa** no lugar de "Empresa · Módulo" (usuário). O órgão continua só no card de dados, seguindo o princípio "Uma informação, um lugar" do design system. Alternativa descartada: "Empresa · Órgão".
+
+## 2026-12-03 — Refinamento: módulos sem prazos
+
+**Decidido**
+- Ambiental fica só com Automonitoramento e ETE/ETA; Produtos Controlados fica só com o card "Estoque" (a lista de produtos já tem o aviso "Nenhum produto cadastrado"). O segmentado "Em aberto | Encerrados" e o botão "Novo prazo" saem dos módulos e passam para a lista de prazos da empresa.
+- Controle de Qualidade mostra um `EmptyState` com o ícone do módulo (`Icons.science_outlined`), título **"Produtos e lotes em breve"** e texto **"O cadastro de produtos, compras de matéria-prima, lotes e estoque chega numa próxima versão."** (usuário). Alternativa descartada: esconder o módulo da tela da empresa até a Fase 4 (quem habilitou o módulo não entenderia o sumiço).
+- Com isso, as dúvidas de tela da entrada de 2026-12-03 ("Task criada") estão fechadas. Resta só a do teste da migração, que é técnica e entra no plano.
